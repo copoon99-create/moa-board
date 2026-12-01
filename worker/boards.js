@@ -20,10 +20,17 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const MAX_POSTS = 30;
 const MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Mobile Safari/537.36";
 
+// Cloudflare에서 디시·엠팍으로 가는 연결이 가끔 수십 초씩 멈춘다. 한 번에 이 시간까지만 기다린다
+const TIMEOUT = 15000;
+const wait = ms => AbortSignal.timeout(ms || TIMEOUT);
+const timeoutMsg = e => e && (e.name === "TimeoutError" || e.name === "AbortError") ? "응답 없음" : (e && e.message) || String(e);
+
 async function get(url, referer) {
-  const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9", ...(referer ? { Referer: referer } : {}) } });
+  let r;
+  try { r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9", ...(referer ? { Referer: referer } : {}) }, signal: wait() }); }
+  catch (e) { throw new Error(timeoutMsg(e)); }
   if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.text();
+  try { return await r.text(); } catch (e) { throw new Error(timeoutMsg(e)); }
 }
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
@@ -128,26 +135,42 @@ export function parseDcMobile(html, key) {
   return posts.filter(p => p.title);
 }
 
+// PC 목록과 모바일 목록을 동시에 부른다. 한쪽 연결이 멈춰도 다른 쪽이 오면 그걸 쓴다.
+// PC 목록이 말머리·사진·추천 수까지 있어서 더 낫다. 모바일이 먼저 와도 PC를 1.5초 더 기다려 본다.
+const dcBase = new Map(); // 갤러리마다 PC 목록이 열린 주소 (같은 Worker 안에서 다음부터 그것부터 부른다)
+const PC_BASES = ["https://gall.dcinside.com/mgallery/board/lists/", "https://gall.dcinside.com/board/lists/", "https://gall.dcinside.com/mini/board/lists/"];
 async function dc(b, opts = {}) {
   const errors = [];
-  if (!opts.mobileOnly) {
-    for (const base of ["https://gall.dcinside.com/mgallery/board/lists/", "https://gall.dcinside.com/board/lists/", "https://gall.dcinside.com/mini/board/lists/"]) {
+  const pc = async () => {
+    const known = dcBase.get(b.key);
+    for (const base of known ? [known, ...PC_BASES.filter(x => x !== known)] : PC_BASES) {
       let html;
-      try { html = await get(base + "?id=" + encodeURIComponent(b.key) + (b.recommend ? "&exception_mode=recommend" : "") + (opts.page > 1 ? "&page=" + opts.page : "")); } catch (e) { errors.push("PC " + e.message); continue; }
+      try { html = await get(base + "?id=" + encodeURIComponent(b.key) + (b.recommend ? "&exception_mode=recommend" : "") + (opts.page > 1 ? "&page=" + opts.page : "")); }
+      catch (e) { errors.push("PC " + e.message); if (e.message === "응답 없음") break; continue; }
       const posts = parseDc(html, b.key);
-      if (posts.length) return posts;
+      if (posts.length) { dcBase.set(b.key, base); return posts; }
     }
-  }
+    throw new Error("PC 목록 없음");
+  };
+  const mobile = async () => {
+    try {
+      const q = [b.recommend ? "recommend=1" : "", opts.page > 1 ? "page=" + opts.page : ""].filter(Boolean).join("&");
+      const r = await fetch("https://m.dcinside.com/board/" + encodeURIComponent(b.key) + (q ? "?" + q : ""), {
+        headers: { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9", Referer: "https://m.dcinside.com/" }, signal: wait() });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const posts = parseDcMobile(await r.text(), b.key);
+      if (posts.length) return posts;
+      errors.push("모바일 목록 비어 있음");
+    } catch (e) { errors.push("모바일 " + timeoutMsg(e)); }
+    throw new Error("모바일 목록 없음");
+  };
+  const p = opts.mobileOnly ? Promise.reject(new Error("건너뜀")) : pc(), m = mobile();
+  p.catch(() => {}); m.catch(() => {});
   try {
-    const q = [b.recommend ? "recommend=1" : "", opts.page > 1 ? "page=" + opts.page : ""].filter(Boolean).join("&");
-    const r = await fetch("https://m.dcinside.com/board/" + encodeURIComponent(b.key) + (q ? "?" + q : ""), {
-      headers: { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9", Referer: "https://m.dcinside.com/" } });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const posts = parseDcMobile(await r.text(), b.key);
-    if (posts.length) return posts;
-    errors.push("모바일 목록 비어 있음");
-  } catch (e) { errors.push("모바일 " + e.message); }
-  throw new Error("디시 목록을 찾지 못함 (" + errors.slice(-3).join(", ") + ")");
+    return await Promise.any([p, m.then(mp => Promise.race([p.catch(() => mp), new Promise(z => setTimeout(() => z(mp), 1500))]))]);
+  } catch {
+    throw new Error("디시 목록을 찾지 못함 (" + errors.slice(-3).join(", ") + ")");
+  }
 }
 export const dcForTest = dc;
 
@@ -186,13 +209,16 @@ export function parseMlbpark(html) {
 
 // 엠팍 목록 페이지는 커서(160KB) 글 목록 표가 끝나는 곳까지만 받고 끊는다
 async function getUntil(url, doneRe) {
-  const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" } });
+  let r;
+  try { r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" }, signal: wait() }); }
+  catch (e) { throw new Error(timeoutMsg(e)); }
   if (!r.ok) throw new Error("HTTP " + r.status);
   if (!r.body) return r.text();
   const reader = r.body.getReader(), dec = new TextDecoder();
   let text = "";
   for (;;) {
-    const { done, value } = await reader.read();
+    let done, value;
+    try { ({ done, value } = await reader.read()); } catch (e) { throw new Error(timeoutMsg(e)); }
     if (done) break;
     text += dec.decode(value, { stream: true });
     if (doneRe.test(text)) { reader.cancel().catch(() => {}); break; }
@@ -205,7 +231,7 @@ const mlbTimes = new Map(); // 같은 Worker 안에서는 한 번 읽은 글 시
 async function mlbparkTime(url) {
   if (mlbTimes.has(url)) return mlbTimes.get(url);
   try {
-    const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" } });
+    const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" }, signal: wait(8000) });
     if (!r.ok || !r.body) return "";
     const reader = r.body.getReader(), dec = new TextDecoder();
     let text = "", time = "";
@@ -224,7 +250,12 @@ async function mlbparkTime(url) {
 }
 
 async function mlbpark(b, opts = {}) {
-  const posts = parseMlbpark(await getUntil(b.best ? b.url : `https://mlbpark.donga.com/mp/b.php?b=${b.key}&m=list` + (opts.page > 1 ? `&p=${(opts.page - 1) * 30 + 1}` : ""), /tbl_type01[\s\S]*?<\/table>/));
+  const url = b.best ? b.url : `https://mlbpark.donga.com/mp/b.php?b=${b.key}&m=list` + (opts.page > 1 ? `&p=${(opts.page - 1) * 30 + 1}` : "");
+  // 가끔 연결이 깨지므로(HTTP 525 등) 한 번 실패하면 한 번 더 부른다. 응답이 아예 없을 때는 다시 안 부른다
+  let html;
+  try { html = await getUntil(url, /tbl_type01[\s\S]*?<\/table>/); }
+  catch (e) { if (e.message === "응답 없음") throw e; html = await getUntil(url, /tbl_type01[\s\S]*?<\/table>/); }
+  const posts = parseMlbpark(html);
   // 베스트 목록은 날짜만 있어서, 글마다 앞부분만 읽어 작성 시각(contentWriteDate)을 가져온다
   if (b.best) {
     posts.length = Math.min(posts.length, BEST_MAX);

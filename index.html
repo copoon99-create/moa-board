@@ -889,8 +889,8 @@ const NAMES={"dc-marvelsnap":"마블 스냅 갤러리","dc-bh":"보호직 갤러
   "hot-mlb-like":"불펜 최다추천","hot-mlb-view":"불펜 최다조회","hot-mlb-reply":"불펜 최다댓글"};
 function setDocs(m,docs){docs=docs.filter(d=>d.id!=="fm-realestate");docsBy[m]=docs;if(m==="new")saveLast();if(m===mode){feedDocs=docs;renderFeed()}else renderSide()}
 function applyFeed(j){setDocs("new",(j.boards||[]).filter(d=>(d.posts||[]).length||d.error))}
-// 오래 걸리는 게시판은 15초에서 끊는다 (새로고침 버튼이 한없이 잠기지 않게)
-const limit=()=>(window.AbortSignal&&AbortSignal.timeout)?{signal:AbortSignal.timeout(15000)}:{};
+// 오래 걸리는 게시판은 25초에서 끊는다 (새로고침 버튼이 한없이 잠기지 않게)
+const limit=()=>(window.AbortSignal&&AbortSignal.timeout)?{signal:AbortSignal.timeout(25000)}:{};
 // 어느 글 종류를 불러오는 중인지 기억해 둔다 (같은 것을 두 번 부르지 않게, 왼쪽 칸에 "불러오는 중" 표시)
 async function loadFeed(fresh,m=mode,only){
   loadingM[m]=(loadingM[m]||0)+1;
@@ -928,7 +928,10 @@ async function loadFeedNow(fresh,m,only){
         if(r instanceof Error&&(r.name==="TimeoutError"||r.name==="AbortError")){got[id]=fail(id,"응답이 너무 늦어요");show();return false}
         if(!(r instanceof Response)||!r.ok){await new Promise(z=>setTimeout(z,1500));r=await fetch(API+"?board="+id+"&fresh=1",Object.assign({cache:"no-store"},limit()))}
         if(!r.ok){got[id]=fail(id,"서버 응답 "+r.status);show();return false}
-        const j=await r.json(); got[id]=merge(id,j); show(); return !!(j.posts||[]).length;
+        const j=await r.json(); got[id]=merge(id,j); show();
+        // 서버가 게시판이 느려서 저장해 둔 글을 먼저 보냈으면, 뒤에서 읽은 새 글을 20초 뒤에 한 번 더 받아 온다
+        if(j.pending&&!only)setTimeout(()=>loadFeed(false,m,[id]),20000);
+        return !!(j.posts||[]).length;
       }catch(e){got[id]=fail(id,"연결 실패");show();return false}
     }));
     if(results.some(Boolean)) return true;
