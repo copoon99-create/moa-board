@@ -12,7 +12,7 @@ import { LIBS, searchLib } from "./ebook.js";
 import { DurableObject } from "cloudflare:workers";
 
 const CACHE_SECONDS = 60; // 1분 안에 다시 열면 같은 결과를 바로 보여준다
-const STALE_SECONDS = 1800; // 그보다 오래된 결과도 30분까지는 먼저 보여주고 뒤에서 새로 읽는다
+const STALE_SECONDS = 1800; // 지난 쪽(2쪽 이상)은 30분까지 먼저 보여주고 뒤에서 새로 읽는다
 
 export default {
   async fetch(request, env, ctx) {
@@ -27,27 +27,15 @@ export default {
     const board = id && BOARDS.concat(HOT).find(b => b.id === id);
     if (id && !board) return new Response(JSON.stringify({ error: "없는 게시판" }), { status: 404, headers });
 
-    const cache = caches.default;
     const page = Math.min(20, Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1));
+    if (board && page === 1) return new Response(await latest(board, env, ctx, url.searchParams.has("fresh")), { headers });
+
+    const cache = caches.default;
     const key = new Request(url.origin + "/api?board=" + encodeURIComponent(id) + (page > 1 ? "&page=" + page : ""));
     // 1분 넘게 지난 결과도 일단 바로 보여주고, 뒤에서 새로 읽어 저장해 둔다 (느린 게시판도 바로 뜨게)
     const refresh = async () => {
       const body = JSON.stringify(board ? await collectOne(board, undefined, page) : await collect());
       const ok = /"posts":\[\{/.test(body);
-      // 이번에 못 읽었으면, 저장해 둔 정상 결과를 오류로 덮지 않고 그 결과에 오류 표시만 붙여 돌려준다
-      if (!ok && board) {
-        const old = await cache.match(key);
-        if (old) {
-          try {
-            const o = JSON.parse(await old.text());
-            if ((o.posts || []).length) {
-              o.error = JSON.parse(body).error || "새로 못 읽었어요";
-              o.stale = true;
-              return JSON.stringify(o);
-            }
-          } catch {}
-        }
-      }
       await cache.put(key, new Response(body, { headers: { ...headers, "Cache-Control": `max-age=${ok ? STALE_SECONDS : CACHE_SECONDS}`, "X-Fetched-At": String(Date.now()) } }));
       return body;
     };
@@ -61,7 +49,53 @@ export default {
     }
     return new Response(await refresh(), { headers });
   },
+
+  // 5분마다 게시판 4개씩 돌아가며 미리 읽어 둔다 (게시판마다 15분에 한 번. 사람이 열 때 기다리지 않게)
+  async scheduled(event, env, ctx) {
+    const list = BOARDS.concat(HOT).filter(b => b.kind !== "fmkorea");
+    const n = Math.floor(event.scheduledTime / 300e3);
+    const pick = [0, 1, 2, 3].map(i => list[(n * 4 + i) % list.length]);
+    await Promise.all(pick.map(b => update(b, env).catch(() => {})));
+  },
 };
+
+// ===== 게시판 첫 쪽: 마지막으로 잘 읽은 결과를 Durable Object에 저장해 두고 바로 보여준다 =====
+// Cloudflare에서 디시·엠팍으로 가는 연결이 가끔 수십 초씩 멈추기 때문에(2026-12), 사람이 기다리지 않게 한다.
+const FEED = "__feed__"; // 연동 코드(영문 소문자·숫자)와 겹치지 않는 이름
+const feedStore = env => env.READS.get(env.READS.idFromName(FEED));
+const sleep = ms => new Promise(z => setTimeout(z, ms));
+const running = new Map(); // 같은 게시판을 동시에 두 번 읽지 않게
+
+// 게시판을 새로 읽어서, 글이 있으면 저장한다. 돌려주는 값은 화면에 보낼 JSON 글자
+function update(board, env) {
+  if (running.has(board.id)) return running.get(board.id);
+  const job = (async () => {
+    const r = await collectOne(board);
+    if ((r.posts || []).length) { await feedStore(env).putFeed(board.id, JSON.stringify(r)).catch(() => {}); return JSON.stringify(r); }
+    // 못 읽었으면 저장해 둔 글에 오류 표시만 붙여 돌려준다
+    const saved = await feedStore(env).getFeed(board.id).catch(() => null);
+    if (saved) { const o = JSON.parse(saved.body); o.error = r.error || "새로 못 읽었어요"; o.stale = true; return JSON.stringify(o); }
+    return JSON.stringify(r);
+  })().finally(() => running.delete(board.id));
+  running.set(board.id, job);
+  return job;
+}
+
+async function latest(board, env, ctx, fresh) {
+  const saved = await feedStore(env).getFeed(board.id).catch(() => null);
+  const age = saved ? Date.now() - saved.at : Infinity;
+  if (saved && !fresh && age < CACHE_SECONDS * 1000) return saved.body;
+  const job = update(board, env);
+  ctx.waitUntil(job.catch(() => {}));
+  // 저장해 둔 글이 있으면 잠깐만 기다리고, 그래도 안 오면 저장해 둔 글을 먼저 보여준다 (새 글은 뒤에서 계속 읽는다)
+  const limit = !saved ? 20000 : fresh ? 10000 : 2500;
+  const got = await Promise.race([job.catch(() => null), sleep(limit).then(() => null)]);
+  if (got) return got;
+  if (!saved) return JSON.stringify({ id: board.id, name: board.name, url: board.url, posts: [], error: "게시판 응답이 너무 느려요" });
+  const o = JSON.parse(saved.body);
+  o.pending = true; // 화면이 잠시 뒤 한 번 더 물어보게
+  return JSON.stringify(o);
+}
 
 async function ebook(url, headers, ctx) {
   const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
@@ -112,6 +146,10 @@ async function prefs(request, url, env, headers) {
 }
 
 export class ReadStore extends DurableObject {
+  // 게시판 마지막 결과 (이름이 __feed__ 인 저장소 하나만 쓴다)
+  async getFeed(id) { return (await this.ctx.storage.get("feed:" + id)) || null; }
+  async putFeed(id, body) { await this.ctx.storage.put("feed:" + id, { body, at: Date.now() }); }
+
   async prefs(put) {
     const cur = await this.ctx.storage.get("prefs");
     if (put && !(cur && cur.t >= put.t)) { await this.ctx.storage.put("prefs", put); return put; }

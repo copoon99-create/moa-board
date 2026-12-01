@@ -2,6 +2,10 @@ name = "moa-board"
 main = "worker/index.js"
 compatibility_date = "2026-09-01"
 
+# 5분마다 게시판을 미리 읽어 둔다 (worker/index.js의 scheduled)
+[triggers]
+crons = ["*/5 * * * *"]
+
 [assets]
 directory = "."
 binding = "ASSETS"
