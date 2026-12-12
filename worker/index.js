@@ -1,5 +1,6 @@
 // Cloudflare Worker: /api 로 요청하면 그 자리에서 게시판들을 읽어 JSON으로 돌려준다.
-//   /api?board=<id>  게시판 하나 (페이지는 게시판마다 따로 불러서 먼저 온 것부터 보여준다)
+//   /api?feed=new 또는 hot  저장된 첫 쪽 묶음 (없는 게시판은 브라우저가 따로 요청)
+//   /api?board=<id>  게시판 하나
 //   /api?board=<id>&page=2  더 지난 글 (아래로 내릴 때)
 //   /api?board=hot-<id>  인기글 (개념글, 불펜 베스트)
 //   /api             게시판 전부
@@ -22,6 +23,24 @@ export default {
     if (url.pathname === "/api/read") return reads(request, url, env, headers);
     if (url.pathname === "/api/prefs") return prefs(request, url, env, headers);
     if (url.pathname !== "/api") return env.ASSETS.fetch(request);
+
+    const feed = url.searchParams.get("feed");
+    if (feed === "new" || feed === "hot") {
+      const list = feed === "hot" ? HOT : BOARDS.filter(b => b.kind !== "fmkorea");
+      const saved = await feedStore(env).getFeeds(list.map(b => b.id));
+      const boards = [];
+      for (const [i, row] of saved.entries()) {
+        if (!row) continue;
+        boards.push(JSON.parse(row.body));
+        // 요청한 탭의 목록은 그대로 두고 다음 방문을 위해서만 갱신한다.
+        if (Date.now() - row.at >= CACHE_SECONDS * 1000) {
+          ctx.waitUntil(update(list[i], env).catch(() => {}));
+        }
+      }
+      // 완전한 공개 글 목록만 같은 브라우저의 다른 탭에서 잠깐 재사용한다.
+      const policy = boards.length === list.length ? "private, max-age=20" : "no-store";
+      return new Response(JSON.stringify({ boards }), { headers: { ...headers, "Cache-Control": policy } });
+    }
 
     const id = url.searchParams.get("board") || "";
     const board = id && BOARDS.concat(HOT).find(b => b.id === id);
@@ -87,13 +106,14 @@ async function latest(board, env, ctx, fresh) {
   if (saved && !fresh && age < CACHE_SECONDS * 1000) return saved.body;
   const job = update(board, env);
   ctx.waitUntil(job.catch(() => {}));
-  // 저장해 둔 글이 있으면 잠깐만 기다리고, 그래도 안 오면 저장해 둔 글을 먼저 보여준다 (새 글은 뒤에서 계속 읽는다)
-  const limit = !saved ? 20000 : fresh ? 10000 : 2500;
+  if (saved && !fresh) return saved.body;
+  // 수동 새로고침과 저장본이 없는 게시판만 원본 응답을 기다린다.
+  const limit = saved ? 10000 : 20000;
   const got = await Promise.race([job.catch(() => null), sleep(limit).then(() => null)]);
   if (got) return got;
   if (!saved) return JSON.stringify({ id: board.id, name: board.name, url: board.url, posts: [], error: "게시판 응답이 너무 느려요" });
   const o = JSON.parse(saved.body);
-  o.pending = true; // 화면이 잠시 뒤 한 번 더 물어보게
+  o.pending = true;
   return JSON.stringify(o);
 }
 
@@ -148,6 +168,11 @@ async function prefs(request, url, env, headers) {
 export class ReadStore extends DurableObject {
   // 게시판 마지막 결과 (이름이 __feed__ 인 저장소 하나만 쓴다)
   async getFeed(id) { return (await this.ctx.storage.get("feed:" + id)) || null; }
+  async getFeeds(ids) {
+    const keys = ids.map(id => "feed:" + id);
+    const rows = await this.ctx.storage.get(keys);
+    return keys.map(key => rows.get(key) || null);
+  }
   async putFeed(id, body) { await this.ctx.storage.put("feed:" + id, { body, at: Date.now() }); }
 
   async prefs(put) {
