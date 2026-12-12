@@ -48,12 +48,12 @@ a{color:inherit}
 .cols{display:flex;flex-direction:column;gap:14px}
 .side{display:contents}
 .o1{order:1}.o2{order:2}.feedp{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
-/* 폴드 펼친 화면(폭 약 840px)부터 두 칸 */
-@media (min-width:720px){
+/* 펼친 폴드와 PC는 두 칸. 분할 화면은 실제 창 너비에 맞춘다. */
+@media (min-width:680px){
   .wrap{max-width:1180px}
   .cols{display:grid;grid-template-columns:minmax(260px,32%) minmax(0,1fr);gap:14px;align-items:start}
   .cols>*{min-width:0}
-  .side{display:flex;flex-direction:column;gap:14px;position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;scrollbar-width:thin}
+  .side{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--hh,80px) + 10px);max-height:calc(100vh - var(--hh,80px) - 22px);max-height:calc(100dvh - var(--hh,80px) - 22px);overflow:auto;scrollbar-width:thin}
 }
 /* 게시판 원래 페이지: 접어두는 칸 */
 .boards summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -215,7 +215,7 @@ li.read .hd{opacity:.6}
 .hotlist li.read .title,.hotlist li.read .cm,.hotlist li.read .meta,.hotlist li.read .bn{color:var(--faint)}
 .hotside .empty{padding:14px 12px;font-size:13px}
 .hotside{order:3}
-@media (max-width:719px){.hotside{display:none!important}}
+@media (max-width:679px){.hotside{display:none!important}}
 /* 오래된 목록이면 새로고침 버튼을 눈에 띄게 */
 .refresh.stale{background:var(--accent);color:var(--accent-fg)}
 .refresh.stale:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
@@ -253,7 +253,7 @@ li.read .hd{opacity:.6}
 .emptyb .btn{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .emptyb a.btn{text-decoration:none}
 /* 휴대폰: 글이 첫 화면에 더 많이 보이게 위쪽을 줄인다 */
-@media (max-width:719px){
+@media (max-width:679px){
   .sub{display:none}
   header{padding:10px 16px 9px}
   body:not(.editing) .o1{padding:10px}
@@ -268,12 +268,69 @@ li.read .hd{opacity:.6}
   .tabs.atend{-webkit-mask-image:none;mask-image:none}
   body.editing .o5,body.editing .o6{order:2}
 }
+/* 한 손으로 쓰는 표지 화면과 분할 화면 */
+@media (max-width:679px){
+  .wrap{padding-inline:10px;gap:10px}
+  .cols{gap:10px}
+  header{margin-inline:-10px;padding:8px 10px;gap:6px}
+  .titlerow{gap:5px 8px}
+  h1{font-size:18px}
+  .views .vbtn{font-size:12px;padding:9px 8px}
+  #editBtn{padding:10px 12px}
+  .panel.feedp{padding:12px;gap:10px}
+  .feed li{gap:7px}
+  .feed li a{padding:10px 0}
+  .feed .badge{width:5.3em;margin-top:10px;padding-inline:3px}
+  .feedp .segb{font-size:14px;padding:8px 11px}
+  .feedp .refresh{padding:10px 11px}
+  body:not(.editing) #slist.atend{mask-image:none;-webkit-mask-image:none}
+}
+@media (max-width:374px){
+  .feedp .segb{padding-inline:8px}
+  .feedp .refresh{padding-inline:8px;gap:3px}
+  .feedp .ptools{gap:4px}
+  .panel.feedp{padding-inline:10px}
+  .views .vbtn{padding-inline:6px}
+  .seg.small .segb{padding-inline:8px}
+}
+/* 안쪽 화면에서는 목록에 폭을 더 주고 게시판 선택 줄은 한 줄로 유지한다. */
+@media (min-width:680px) and (max-width:979px){
+  .wrap{padding-inline:12px;gap:10px}
+  header{margin-inline:-12px;padding:9px 12px}
+  .cols{grid-template-columns:clamp(214px,28vw,268px) minmax(0,1fr);gap:10px}
+  .side{gap:10px}
+  .side .panel,.feedp{padding:13px}
+  .side .shortcuts li a{padding-right:8px;gap:4px}
+  .side .shortcuts .name{font-size:12px}
+  .side .phead,.side .syncbox .row,.side .seg.small{flex-wrap:wrap}
+  .side .seg.small{border-radius:14px}
+  .side .segb{padding-inline:7px}
+  .side .syncbox input{min-width:90px}
+  .side .syncbox .scode{font-size:18px}
+  .side .name{overflow-wrap:anywhere}
+  .side .shortcuts li{max-width:100%}
+  .side .shortcuts .name{white-space:normal}
+  .side .foot{min-width:0}
+  body.editing #list li{flex-wrap:wrap}
+  body.editing #list li a{flex-basis:100%}
+  .feedp .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs .tab{padding-inline:9px}
+}
+.feedp .phead{flex-wrap:wrap}
+.feedp .segb,.refresh{white-space:nowrap}
+.feed .meta,.feed .hd{overflow-wrap:anywhere;white-space:normal}
+.feed .hd{max-width:100%}
+.feed li{scroll-margin-top:calc(var(--hh,80px) + 60px)}
 /* 손가락으로 누르는 화면: 누르는 곳을 넉넉하게 */
 @media (pointer:coarse){
   .vbtn{padding:8px 13px}
   .shortcuts li a{min-height:38px}
   .ctrl button{min-width:40px;min-height:36px}
   .tab{padding:9px 14px}
+  .tab,.feedp .segb,.iconbtn,.refresh,.views .vbtn,#editBtn{min-height:40px}
+  .iconbtn{width:40px}
+  .feed .badge{min-height:26px}
+  .feed .badge::before{inset:-8px -3px}
 }
 </style>
 
@@ -486,10 +543,10 @@ document.getElementById("addForm").addEventListener("submit",e=>{
 });
 document.getElementById("resetBtn").onclick=()=>{if(!confirm("바로가기와 게시판을 처음 목록으로 되돌릴까요? 직접 넣은 것은 지워져요."))return;data=clone();save();render()};
 // 다른 탭에서 편집하면 이 탭도 따라간다 (서로 덮어쓰지 않게)
-window.addEventListener("storage",e=>{if(e.key===KEY){data=load();render()}});
+
 render();
 
-/* 최근 글: posts.json(30분마다 GitHub Actions가 갱신)을 모아 시간순으로 */
+/* 최근 글과 인기글. 첫 화면에는 저장된 게시판 묶음을 사용한다. */
 const PAGE_SHOW=40;
 let feedDocs=[], tab="all", shown=PAGE_SHOW, mode="new", newN=0, hidN=0, query="";
 /* 지난번 뒤 새 글: 게시판마다 지난번에 본 가장 새 글의 시각을 기억해 두고, 그보다 새 글에 N 표시.
@@ -516,7 +573,7 @@ function titleBits(ti,p,o={}){
 }
 const docsBy={new:[],hot:[]};
 // 펼친 폴드·PC처럼 두 칸으로 보이는 화면 (왼쪽 칸에 인기글을 같이 보여준다)
-const wide=matchMedia("(min-width:720px)"), loadingM={};
+const wide=matchMedia("(min-width:680px)"), loadingM={};
 function ago(iso){
   const t=Date.parse(iso); if(!t) return "";
   const m=Math.round((Date.now()-t)/60000);
@@ -538,9 +595,11 @@ let readSet=new Set();
 try{readSet=new Set((JSON.parse(localStorage.getItem(READ_KEY))||[]).map(canon))}catch(e){}
 // 저장하기 전에 다른 탭이 저장한 읽은 글을 먼저 합친다 (탭이 여러 개 열려 있어도 서로 지우지 않게)
 function storedRead(){try{return (JSON.parse(localStorage.getItem(READ_KEY))||[]).map(canon)}catch(e){return[]}}
-function saveRead(){readSet=new Set([...storedRead(),...readSet]);try{localStorage.setItem(READ_KEY,JSON.stringify([...readSet].slice(-3000)))}catch(e){}}
-window.addEventListener("storage",e=>{if(e.key!==READ_KEY)return;let n=false;for(const u of storedRead())if(!readSet.has(u)){readSet.add(u);n=true}
-  if(n)for(const li of document.querySelectorAll("#feed li,#hotList li"))if(readSet.has(li.dataset.u))li.classList.add("read")});
+function saveRead(){
+  const recent=Array.from(new Set([...readSet,...storedRead()])).slice(-3000);
+  readSet=new Set(recent);
+  try{localStorage.setItem(READ_KEY,JSON.stringify(recent))}catch(e){}
+}
 function markRead(url,li,c){
   url=canon(url);readSet.delete(url);readSet.add(url);li.classList.add("read");saveRead();
   if(c!=null)saveCm(url,+c||0);
@@ -567,7 +626,7 @@ async function syncRead(add){
     const j=await r.json(); let changed=false;
     for(const x of j.urls||[]){const u=canon(x);if(!readSet.has(u)){readSet.add(u);changed=true}}
     if(j.seq>=0){syncSeq=j.seq;try{localStorage.setItem(SEQ_KEY,String(syncSeq))}catch(e){}}
-    if(changed){saveRead();renderFeed()}
+    if(changed){saveRead();queuePaint(mode)}
   }catch(e){}
 }
 const fmtCode=c=>c.toUpperCase();
@@ -591,7 +650,7 @@ function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY));if(p
   return{words:(Array.isArray(p.words)?p.words:[]).filter(w=>typeof w==="string").slice(0,50),boards:(Array.isArray(p.boards)?p.boards:[]).filter(b=>typeof b==="string")}}catch(e){}
   return{words:[],boards:[]}}
 let prefs=loadPrefs();
-function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}touchPrefs()}
+function savePrefs(){prefs={...prefs};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}touchPrefs()}
 const boardOff=id=>prefs.boards.includes(bkey(id));
 function hiddenPost(p){if(!prefs.words.length)return false;const s=((p.title||"")+" "+(p.head||"")).toLowerCase();return prefs.words.some(w=>w&&s.includes(w.toLowerCase()))}
 const matchQuery=p=>((p.title||"")+" "+(p.head||"")).toLowerCase().includes(query);
@@ -611,10 +670,27 @@ async function pullPrefs(){if(!syncCode)return;
       if(l&&Array.isArray(l.shortcuts)&&Array.isArray(l.boards)){data.shortcuts=l.shortcuts.filter(okLink);data.boards=l.boards.filter(okLink);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
       if(j.v.prefs){prefs={words:(j.v.prefs.words||[]).filter(w=>typeof w==="string").slice(0,50),boards:(j.v.prefs.boards||[]).filter(b=>typeof b==="string")};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
       try{localStorage.setItem(PT_KEY,String(j.t))}catch(e){}
-      render();showPrefs();renderFeed();
+      render();showPrefs();queuePaint(mode);
     }else if(mine>((j&&j.t)||0))pushPrefs();
   }catch(e){}}
-window.addEventListener("storage",e=>{if(e.key===PREF_KEY){prefs=loadPrefs();showPrefs();renderFeed()}});
+// 다른 탭에서 여러 글을 읽어도 숨겨진 탭은 목록을 매번 다시 만들지 않는다.
+const changedKeys=new Set();
+let storageFrame=0;
+function flushStorage(){
+  storageFrame=0;
+  if(!onBoard()||!changedKeys.size)return;
+  if(changedKeys.has(KEY)){data=load();render()}
+  if(changedKeys.has(PREF_KEY)){prefs=loadPrefs();showPrefs()}
+  if(changedKeys.has(READ_KEY))readSet=new Set(storedRead());
+  if(changedKeys.has(CM_KEY))try{cmSeen=JSON.parse(localStorage.getItem(CM_KEY))||{}}catch(e){}
+  if(changedKeys.size>1||!changedKeys.has(KEY))queuePaint(mode);
+  changedKeys.clear();
+}
+window.addEventListener("storage",e=>{
+  if(![KEY,PREF_KEY,READ_KEY,CM_KEY].includes(e.key))return;
+  changedKeys.add(e.key);
+  if(onBoard()&&!storageFrame)storageFrame=requestAnimationFrame(flushStorage);
+});
 /* 읽은 글의 댓글 수: 읽을 때 댓글 수를 기억해 두고, 더 늘면 "+3" */
 const CM_KEY="moa-cm";
 let cmSeen={};try{cmSeen=JSON.parse(localStorage.getItem(CM_KEY))||{}}catch(e){}
@@ -677,10 +753,22 @@ function renderFeed(){
   if(mode==="new"){const T=frontier();if(T>-Infinity)posts=posts.filter(p=>!Date.parse(p.time)||Date.parse(p.time)>=T)}
   feedVisible=posts.length;
   newN=posts.filter(p=>isNew(p)&&!readSet.has(canon(p.url))).length;
-  const ul=document.getElementById("feed"); ul.innerHTML="";
+  const ul=document.getElementById("feed");
+  // 무한 스크롤에서는 이미 그린 행과 키보드 포커스를 유지하고 바뀐 행만 추가·교체한다.
+  const rows=new Map(Array.from(ul.children,li=>[li.dataset.u,li]));
+  let next=ul.firstElementChild;
   const touch=matchMedia("(pointer:coarse)").matches;
   posts.slice(0,shown).forEach(p=>{
+    const key=canon(p.url), old=rows.get(key);
+    const signature=JSON.stringify([p.boardId,p.board,p.url,p.title,p.head,p.media,p.author,p.time,p.comments,p.likes,isNew(p),moreCm(p),sameTab,touch]);
+    if(old&&old._signature===signature){
+      old.classList.toggle("read",readSet.has(key));
+      if(old!==next)ul.insertBefore(old,next);
+      next=old.nextElementSibling;
+      return;
+    }
     const s=site(p.boardUrl||p.url,p.board),li=document.createElement("li"),a=document.createElement("a");
+    li._signature=signature;
     a.href=p.url;a.target=sameTab?"_self":"_blank";a.rel="noopener";li.dataset.u=canon(p.url);
     if(readSet.has(li.dataset.u)) li.classList.add("read");
     a.addEventListener("click",()=>markRead(p.url,li,p.comments));a.addEventListener("auxclick",e=>{if(e.button===1)markRead(p.url,li,p.comments)});
@@ -695,8 +783,9 @@ function renderFeed(){
       if(t<h)window.scrollTo({top:window.scrollY+t-h-10,behavior:"smooth"})};
     titleBits(a.querySelector(".title"),p,{nw:isNew(p),more:moreCm(p)});
     const me=a.querySelector(".meta");me.dataset.a=p.author||"";me.dataset.t=p.time||"";me.dataset.l=p.likes||"";me.textContent=metaText(p.author,p.time,p.likes);
-    li.appendChild(bd);li.appendChild(a);ul.appendChild(li);
+    li.appendChild(bd);li.appendChild(a);ul.insertBefore(li,next);
   });
+  while(next){const rest=next.nextElementSibling;next.remove();next=rest}
   ul.hidden=!posts.length;
   const fe=document.getElementById("feedEmpty"); fe.hidden=!!posts.length;
   if(!posts.length){
@@ -726,12 +815,8 @@ function renderFeed(){
     const rb=document.createElement("button");rb.type="button";rb.className="linkbtn";rb.textContent="다시 시도";rb.onclick=()=>retryBoards(errs.map(d=>d.id));er.appendChild(rb);
   }
   tabs.hidden=!feedDocs.length;
-  // 휴대폰에서 탭 줄이 가로로 넘칠 때: 보던 위치를 지키고, 고른 탭이 화면 밖이면 보이게 민다
   tabs.scrollLeft=tabX;
-  const pb=tabs.querySelector('[aria-pressed="true"]');
-  if(pb&&tabs.scrollWidth>tabs.clientWidth){const tr=tabs.getBoundingClientRect(),br=pb.getBoundingClientRect();
-    if(br.left<tr.left)tabs.scrollLeft-=tr.left-br.left+8;else if(br.right>tr.right-28)tabs.scrollLeft+=br.right-tr.right+36}
-  tabEnd();
+  alignTabs();
   renderSide();
   tick();
 }
@@ -739,6 +824,10 @@ function renderFeed(){
 function renderSide(){
   const box=document.getElementById("hotSide"),ul=document.getElementById("hotList"),em=document.getElementById("hotEmpty");
   if(!wide.matches||mode==="hot"){box.hidden=true;return}
+  if(ul._docs===docsBy.hot&&ul._prefs===prefs&&ul._target===sameTab&&ul._cm===cmSeen&&ul._reads===readSet&&ul._loading===!!loadingM.hot){
+    box.hidden=!ul.children.length&&!loadingM.hot;return;
+  }
+  Object.assign(ul,{_docs:docsBy.hot,_prefs:prefs,_target:sameTab,_cm:cmSeen,_reads:readSet,_loading:!!loadingM.hot});
   const seen=new Set(),posts=[];
   for(const d of docsBy.hot)if(!boardOff(d.id))for(const p of d.posts||[]){const k=canon(p.url);if(!seen.has(k)&&!hiddenPost(p)){seen.add(k);posts.push(Object.assign({board:d.name||d.id,boardId:d.id},p))}}
   posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));
@@ -760,12 +849,30 @@ function renderSide(){
   }
 }
 // 탭 줄 오른쪽 끝까지 밀었으면 흐려지는 효과를 뺀다 (마지막 탭이 흐리게 보이지 않게)
-function tabEnd(){const t=document.getElementById("tabs");t.classList.toggle("atend",t.scrollLeft+t.clientWidth>=t.scrollWidth-2)}
-document.getElementById("tabs").addEventListener("scroll",tabEnd,{passive:true});
+function tabEnd({currentTarget:t}){
+  t.classList.toggle("atend",t.scrollLeft+t.clientWidth>=t.scrollWidth-2);
+}
+function alignTabs(){
+  const tabs=document.getElementById("tabs"),pb=tabs.querySelector('[aria-pressed="true"]');
+  if(pb&&tabs.scrollWidth>tabs.clientWidth){
+    const tr=tabs.getBoundingClientRect(),br=pb.getBoundingClientRect();
+    if(br.left<tr.left)tabs.scrollLeft-=tr.left-br.left+8;
+    else if(br.right>tr.right-28)tabs.scrollLeft+=br.right-tr.right+36;
+  }
+  tabEnd({currentTarget:tabs});
+}
+for(const id of ["tabs","slist"]){
+  const t=document.getElementById(id);
+  t.addEventListener("scroll",tabEnd,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(()=>id==="tabs"?alignTabs():tabEnd({currentTarget:t})).observe(t);
+}
 // "N분 전" 글자만 다시 계산한다 (글을 새로 불러오지는 않는다)
 function tick(){
-  for(const m of document.querySelectorAll("#feed .meta"))m.textContent=metaText(m.dataset.a,m.dataset.t,m.dataset.l);
-  const up=feedDocs.map(d=>Date.parse(d.updatedAt)||0).reduce((a,b)=>Math.max(a,b),0);
+  for(const m of document.querySelectorAll("#feed .meta")){
+    const text=metaText(m.dataset.a,m.dataset.t,m.dataset.l);
+    if(m.textContent!==text)m.textContent=text;
+  }
+  const up=feedDocs.filter(inTab).map(d=>Date.parse(d.updatedAt)||0).reduce((a,b)=>Math.max(a,b),0);
   const u=document.getElementById("updated"); u.hidden=!up; u.textContent=up?ago(new Date(up).toISOString())+"에 모은 글이에요":"";
   if(up&&ago(new Date(up).toISOString())==="방금")u.textContent="방금 모은 글이에요";
   if(up&&newN&&mode==="new"&&!query)u.textContent+=" · 지난번 뒤 새 글 "+newN+"개";
@@ -776,8 +883,7 @@ function tick(){
   rb.classList.toggle("stale",stale);rb.title=stale?"모은 지 1시간이 넘었어요. 눌러서 새 글을 불러오세요":"";
   if(stale)u.textContent+=" · 새로고침해 보세요";
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-setInterval(()=>{if(!document.hidden)tick()},60000);
+
 document.getElementById("moreBtn").onclick=()=>loadMore();
 /* 지난 글 더 불러오기 */
 let feedVisible=0, moreLoading=false;
@@ -789,33 +895,43 @@ const inTab=d=>tab==="all"?!boardOff(d.id):tab===d.id;
 function olderBoards(){return feedDocs.filter(d=>inTab(d)&&!d._done&&!d.error&&oldest(d)<Infinity)}
 function frontier(){let T=-Infinity;for(const d of olderBoards())T=Math.max(T,oldest(d));return T}
 async function loadMore(){
-  if(moreLoading) return;
+  if(moreLoading||!onBoard())return;
   if(feedVisible>shown){shown+=PAGE_SHOW;renderFeed();keepGoing();return}
-  if(mode!=="new"||!API) return;
-  moreLoading=true;renderFeed();
+  if(mode!=="new"||!API||loadingM.new) return;
+  const selection=tab, search=query;
+  moreLoading=true;
+  document.getElementById("moreBtn").textContent="지난 글 불러오는 중…";
   const before=feedVisible;
   // 새로 보이는 글이 생길 때까지, 가장 덜 내려온 게시판부터 다음 페이지를 읽는다 (최대 6번)
-  for(let i=0;i<6&&feedVisible<=before;i++){
+  for(let i=0;i<6&&feedVisible<=before&&onBoard()&&mode==="new"&&tab===selection&&query===search&&!loadingM.new;i++){
     const T=frontier(), lag=olderBoards().filter(d=>oldest(d)===T);
     if(!lag.length) break;
     await Promise.all(lag.map(async d=>{
       const pg=(d._page||1)+1;
       try{
-        const r=await fetch(API+"?board="+d.id+"&page="+pg,{cache:"no-store"});const j=r.ok?await r.json():null;
+        const r=await fetch(API+"?board="+d.id+"&page="+pg,{...limit()});const j=r.ok?await r.json():null;
         const have=new Set((d.posts||[]).map(p=>pkey(p.url)));const add=((j&&j.posts)||[]).filter(p=>!have.has(pkey(p.url))&&have.add(pkey(p.url)));
         d._page=pg;d.posts=(d.posts||[]).concat(add);
         if(!add.length||pg>=20) d._done=true;
       }catch(e){d._done=true}
     }));
+    if(!onBoard()||mode!=="new"||tab!==selection||query!==search)break;
     renderFeed();
   }
-  moreLoading=false;shown=Math.max(shown,Math.min(feedVisible,shown+PAGE_SHOW));renderFeed();keepGoing();
+  moreLoading=false;
+  if(mode==="new"&&tab===selection&&query===search)shown=Math.max(shown,Math.min(feedVisible,shown+PAGE_SHOW));
+  queuePaint("new");keepGoing();
 }
 // "더 보기"가 아직 화면 근처에 있으면 (관찰자는 다시 안 알려주므로) 이어서 더 불러온다
-function keepGoing(){if(query)return;requestAnimationFrame(()=>{const b=document.getElementById("moreBtn");
-  if(!b.hidden&&b.getBoundingClientRect().top<innerHeight+600)loadMore()})}
+function keepGoing(){
+  if(query||!onBoard())return;
+  requestAnimationFrame(()=>{
+    const b=document.getElementById("moreBtn");
+    if(!query&&onBoard()&&!b.hidden&&b.getBoundingClientRect().top<innerHeight+260)loadMore();
+  });
+}
 // 목록 끝의 "더 보기"가 화면에 보이면 자동으로 더 불러온다
-if("IntersectionObserver" in window) new IntersectionObserver(es=>{if(!query&&es.some(e=>e.isIntersecting))loadMore()},{rootMargin:"600px 0px"}).observe(document.getElementById("moreBtn"));
+if("IntersectionObserver" in window) new IntersectionObserver(es=>{if(!query&&es.some(e=>e.isIntersecting))loadMore()},{rootMargin:"260px 0px"}).observe(document.getElementById("moreBtn"));
 
 /* 전자책 찾기: 도서관마다 따로 물어보고 먼저 온 곳부터 보여준다.
    login 이 있는 곳은 로그인해야 검색되는 곳이라 바로가기만 보여준다. */
@@ -841,6 +957,7 @@ function setView(v){
   for(const b of document.querySelectorAll(".vbtn[data-view]")) b.setAttribute("aria-pressed",String(b.dataset.view===v));
   history.replaceState(null,"",location.pathname+location.search+(v==="ebook"?"#ebook":""));
   window.scrollTo(0,0);
+  queueMicrotask(resumeBoard);
 }
 for(const b of document.querySelectorAll(".vbtn[data-view]")) b.onclick=()=>setView(b.dataset.view);
 // 새 탭은 늘 게시판 화면으로 연다 (주소 끝이 #ebook 일 때만 전자책)
@@ -883,29 +1000,70 @@ const WORKER_URL="https://moa-board.copoon99.workers.dev";
 const API=location.hostname.endsWith("workers.dev")?"/api":(WORKER_URL?WORKER_URL.replace(/\/$/,"")+"/api":"");
 const IDS={new:["dc-marvelsnap","dc-bh","dc-thesingularity","mlb-bullpen","dc-ai_utilize"],
   hot:["hot-dc-marvelsnap","hot-dc-bh","hot-dc-thesingularity","hot-dc-ai_utilize","hot-mlb-like","hot-mlb-view","hot-mlb-reply"]};
-const FEED_IDS=IDS.new;
+// 수동 갱신 후에는 다른 탭도 직전의 HTTP 캐시를 건너뛴다.
+function feedUrl(m){
+  let v="";
+  try{v=localStorage.getItem("moa-version-"+m)||""}catch(e){}
+  return API+"?feed="+m+(v?"&v="+encodeURIComponent(v):"");
+}
+const onBoard=()=>!document.hidden&&!document.body.classList.contains("v-ebook");
+let paintFrame=0, dirtyFeed=false, dirtySide=false;
+function queuePaint(m){
+  if(m===mode)dirtyFeed=true;
+  if(m==="hot")dirtySide=true;
+  if(paintFrame||!onBoard())return;
+  paintFrame=requestAnimationFrame(()=>{
+    paintFrame=0;
+    if(!onBoard())return;
+    if(dirtyFeed)renderFeed();else if(dirtySide)renderSide();
+    dirtyFeed=dirtySide=false;
+  });
+}
 const NAMES={"dc-marvelsnap":"마블 스냅 갤러리","dc-bh":"보호직 갤러리","dc-thesingularity":"특이점이 온다 갤러리","mlb-bullpen":"불펜","dc-ai_utilize":"AI 활용 갤러리",
   "hot-dc-marvelsnap":"마블 스냅 개념글","hot-dc-bh":"보호직 개념글","hot-dc-thesingularity":"특이점이 온다 개념글","hot-dc-ai_utilize":"AI 활용 개념글",
   "hot-mlb-like":"불펜 최다추천","hot-mlb-view":"불펜 최다조회","hot-mlb-reply":"불펜 최다댓글"};
-function setDocs(m,docs){docs=docs.filter(d=>d.id!=="fm-realestate");docsBy[m]=docs;if(m==="new")saveLast();if(m===mode){feedDocs=docs;renderFeed()}else renderSide()}
+function setDocs(m,docs){
+  docsBy[m]=docs.filter(d=>d.id!=="fm-realestate");
+  if(m==="new")saveLast();
+  if(m===mode)feedDocs=docsBy[m];
+  queuePaint(m);
+}
 function applyFeed(j){setDocs("new",(j.boards||[]).filter(d=>(d.posts||[]).length||d.error))}
 // 오래 걸리는 게시판은 25초에서 끊는다 (새로고침 버튼이 한없이 잠기지 않게)
 const limit=()=>(window.AbortSignal&&AbortSignal.timeout)?{signal:AbortSignal.timeout(25000)}:{};
-// 어느 글 종류를 불러오는 중인지 기억해 둔다 (같은 것을 두 번 부르지 않게, 왼쪽 칸에 "불러오는 중" 표시)
+// 먼저 보낸 요청이 새로고침 뒤에 도착해도 이전 결과로 덮어쓰지 않는다.
+const owner=new Map();
 async function loadFeed(fresh,m=mode,only){
+  const ids=only||IDS[m], token={};
+  for(const id of ids)owner.set(id,token);
   loadingM[m]=(loadingM[m]||0)+1;
-  try{return await loadFeedNow(fresh,m,only)}finally{loadingM[m]--;renderSide()}
+  try{return await loadFeedNow(fresh,m,ids,token,only)}
+  finally{
+    loadingM[m]--;
+    if(fresh)try{localStorage.setItem("moa-version-"+m,String(Date.now()))}catch(e){}
+    if(m==="hot")queuePaint(m);
+    if(m===mode&&onBoard()&&!loadingM[m])keepGoing();
+  }
 }
-async function loadFeedNow(fresh,m,only){
-  lastLoad=Date.now();
+async function loadFeedNow(fresh,m,ids,token,only){
   if(API){
-    // 게시판마다 따로 불러서 먼저 도착한 게시판부터 보여준다
-    const got={}, ids=only||IDS[m];
-    const prev={};for(const d of docsBy[m]||[])prev[d.id]=d;
+    const got={};
+    const current=id=>owner.get(id)===token;
+    // 한 번의 요청으로 첫 화면을 채운다. 저장본이 없거나 구버전 서버면 개별 요청으로 보충한다.
+    if(!fresh&&!only){
+      try{
+        const signal=window.AbortSignal?.timeout?.(4500);
+        const r=await fetch(feedUrl(m),{signal});
+        if(r.ok)for(const d of (await r.json()).boards||[]){
+          if(ids.includes(d.id)&&current(d.id)&&d.posts?.length)got[d.id]=d;
+        }
+      }catch(e){}
+      if(!ids.some(current))return false;
+    }
     let fresh_n=0;
     // 이미 불러온 글은 지우지 않는다. 최근 글은 새 글만 위에 붙이고, 못 불러오면 보던 글을 그대로 둔다
     const merge=(id,j)=>{
-      const o=prev[id];
+      const o=docsBy[m].find(d=>d.id===id);
       if(!o||!(o.posts||[]).length) return j;
       if(!(j.posts||[]).length) return Object.assign({},o,{error:j.error||"글을 못 읽었어요"});
       if(m!=="new") return j;
@@ -914,43 +1072,79 @@ async function loadFeedNow(fresh,m,only){
       fresh_n+=add.length;
       let posts=add.concat(o.posts.map(p=>upd.get(pkey(p.url))||p));
       // 맨 위를 보고 있으면 오래 켜 둔 탭에 글이 끝없이 쌓이지 않게 최근 것만 남긴다
-      if(window.scrollY<300&&posts.length>KEEP){posts=posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0)).slice(0,KEEP);shown=PAGE_SHOW;return Object.assign({},o,{updatedAt:j.updatedAt,error:j.error,posts,_page:1,_done:false})}
+      if(window.scrollY<300&&posts.length>KEEP){posts=posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0)).slice(0,KEEP);if(m===mode)shown=PAGE_SHOW;return Object.assign({},o,{updatedAt:j.updatedAt,error:j.error,posts,_page:1,_done:false})}
       return Object.assign({},o,{updatedAt:j.updatedAt,error:j.error,posts});
     };
     const fail=(id,msg)=>merge(id,{id,name:NAMES[id]||id,error:msg,posts:[]});
     // 아직 안 온 게시판은 이전 글을 그대로, 처음이면 "불러오는 중" 탭으로 자리를 잡아 둔다
-    const show=()=>{setDocs(m,IDS[m].map(k=>got[k]||prev[k]||(ids.includes(k)?{id:k,name:NAMES[k]||k,posts:[],_loading:true}:null))
-      .filter(d=>d&&((d.posts||[]).length||d.error||d._loading)));if(fresh_n)newBar(fresh_n)};
-    const results=await Promise.all(ids.map(async id=>{
+    const show=()=>{
+      const prev=new Map(docsBy[m].map(d=>[d.id,d]));
+      setDocs(m,IDS[m].map(k=>{
+        if(!current(k))return prev.get(k);
+        return got[k]||prev.get(k)||{id:k,name:NAMES[k]||k,posts:[],_loading:true};
+      }).filter(Boolean));
+      if(fresh_n&&m===mode&&onBoard())newBar(fresh_n);
+      fresh_n=0;
+    };
+    if(!fresh)show();
+    const missing=ids.filter(id=>current(id)&&!got[id]);
+    await Promise.all(missing.map(async id=>{
+      let j;
       try{
-        let r=await fetch(API+"?board="+id+(fresh?"&fresh=1":""),Object.assign({cache:"no-store"},limit())).catch(e=>e);
-        // 한 번 실패하면 잠깐 뒤에 한 번 더 시도한다 (시간이 다 돼서 끊긴 경우는 빼고)
-        if(r instanceof Error&&(r.name==="TimeoutError"||r.name==="AbortError")){got[id]=fail(id,"응답이 너무 늦어요");show();return false}
-        if(!(r instanceof Response)||!r.ok){await new Promise(z=>setTimeout(z,1500));r=await fetch(API+"?board="+id+"&fresh=1",Object.assign({cache:"no-store"},limit()))}
-        if(!r.ok){got[id]=fail(id,"서버 응답 "+r.status);show();return false}
-        const j=await r.json(); got[id]=merge(id,j); show();
-        // 서버가 게시판이 느려서 저장해 둔 글을 먼저 보냈으면, 뒤에서 읽은 새 글을 20초 뒤에 한 번 더 받아 온다
-        if(j.pending&&!only)setTimeout(()=>loadFeed(false,m,[id]),20000);
-        return !!(j.posts||[]).length;
-      }catch(e){got[id]=fail(id,"연결 실패");show();return false}
+        const r=await fetch(API+"?board="+id+(fresh?"&fresh=1":""),{cache:"no-store",...limit()});
+        if(!r.ok)throw new Error("서버 응답 "+r.status);
+        j=await r.json();
+        if(j.id!==id)throw new Error("게시판 응답 오류");
+        if(j.pending)j.error="이전 글 표시 중";
+      }catch(e){
+        j={error:e.name==="TimeoutError"||e.name==="AbortError"?"응답이 너무 늦어요":"연결 실패"};
+      }
+      if(!current(id))return;
+      got[id]=j.posts?.length?merge(id,j):fail(id,j.error||"글을 못 읽었어요");
+      show();
     }));
-    if(results.some(Boolean)) return true;
+    if(Object.values(got).some(d=>d.posts?.length&&!d.error))return true;
+    if(!ids.every(current))return false;
     if(only||docsBy[m].some(d=>(d.posts||[]).length)) return false;
   }
   if(m!=="new") return false;
   try{
     const r=await fetch("posts.json?t="+Date.now(),{cache:"no-store"});
-    if(r.ok) applyFeed(await r.json());
+    if(r.ok){const j=await r.json();if(ids.every(id=>owner.get(id)===token))applyFeed(j)}
   }catch(e){}
   return false;
 }
-let lastLoad=0;const KEEP=60;
-loadFeed();
-// 넓은 화면이면 왼쪽 칸 인기글도 처음에 한 번 불러온다 (폴드를 펼쳐서 넓어질 때도)
-function ensureHot(){if(wide.matches&&!docsBy.hot.length&&!loadingM.hot)loadFeed(false,"hot");else renderSide()}
-ensureHot();
-if(wide.addEventListener)wide.addEventListener("change",ensureHot);
-// 처음 열 때 한 번만 불러온다. 그 뒤에는 새로고침 버튼을 누를 때만 새로 불러온다 (탭이 많이 쌓여도 가볍게)
+const KEEP=60;
+let started=false, clock=0;
+function ensureHot(){
+  if(!onBoard())return;
+  if((wide.matches||mode==="hot")&&!docsBy.hot.length&&!loadingM.hot)loadFeed(false,"hot");
+  else renderSide();
+}
+// 백그라운드에서 연 시작 페이지는 실제로 보는 순간 처음 한 번만 읽는다.
+// 복귀할 때는 읽음·설정과 경과 시간만 반영하고 글 목록은 새로 요청하지 않는다.
+function resumeBoard(){
+  clearInterval(clock);
+  if(!onBoard())return;
+  if(!started){
+    started=true;
+    try{
+      syncCode=localStorage.getItem(SYNC_KEY)||syncCode;
+      syncSeq=+localStorage.getItem(SEQ_KEY)||0;
+      showSync();
+    }catch(e){}
+    seenBase=readLast();
+    loadFeed(false,"new");
+    syncRead();pullPrefs();
+  }
+  if(changedKeys.size)flushStorage();
+  if(dirtyFeed||dirtySide)queuePaint(mode);
+  ensureHot();
+  tick();clock=setInterval(tick,60000);
+  if(window.scrollY>0)keepGoing();
+}
+document.addEventListener("visibilitychange",resumeBoard);
+wide.addEventListener?.("change",ensureHot);
 /* 새 글 알림 띠: 아래를 보고 있을 때 새 글이 들어오면 띄우고, 누르면 맨 위로 */
 let newCount=0;
 function newBar(n){
@@ -960,8 +1154,7 @@ function newBar(n){
 }
 document.getElementById("newBar").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});document.getElementById("newBar").hidden=true;newCount=0};
 window.addEventListener("scroll",()=>{if(window.scrollY<150&&!document.getElementById("newBar").hidden){document.getElementById("newBar").hidden=true;newCount=0}},{passive:true});
-syncRead();
-pullPrefs();
+resumeBoard();
 document.getElementById("syncBtn").onclick=startSync;
 document.getElementById("syncNew").onclick=async()=>{
   // 헷갈리는 글자(0,O,1,I,L)는 빼고 8자리
@@ -1016,9 +1209,10 @@ document.getElementById("refreshBtn").onclick=async()=>{
     note("게시판에서 바로 읽어오는 중이에요.");
     // 넓은 화면에서는 왼쪽 칸 인기글도 같이 새로 읽는다
     if(mode==="new"&&wide.matches)loadFeed(true,"hot");
-    const ok=await loadFeed(true); b.disabled=false;
-    if(ok){note("방금 새로 모았어요.");setTimeout(()=>note(""),4000);return}
-    if(feedDocs.some(d=>(d.posts||[]).length)){note("지금 게시판에 연결이 잘 안 돼요. 보던 글은 그대로 두었어요. 잠시 뒤 다시 눌러 주세요.");return}
+    const target=mode,ok=await loadFeed(true,target); b.disabled=false;
+    if(target!==mode){note("");return}
+    if(ok){note(feedDocs.some(d=>d.error)?"일부 게시판은 이전 글을 표시해요.":"방금 새로 모았어요.");setTimeout(()=>note(""),4000);return}
+    if(mode==="hot"||feedDocs.some(d=>(d.posts||[]).length)){note("지금 게시판에 연결이 잘 안 돼요. 보던 글은 그대로 두었어요. 잠시 뒤 다시 눌러 주세요.");return}
   }
   try{await fetchLatest()}catch(e){}
   b.disabled=false;
