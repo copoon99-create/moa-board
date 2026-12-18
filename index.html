@@ -731,7 +731,13 @@ function saveCm(u,c){try{const o=JSON.parse(localStorage.getItem(CM_KEY))||{};de
 function moreCm(p){const u=canon(p.url),was=cmSeen[u];return readSet.has(u)&&was!=null&&p.comments>was?p.comments-was:0}
 /* 이 기기만의 설정: 화면 밝기, 글을 같은 탭에서 열기 */
 const THEME_KEY="moa-theme", SAME_KEY="moa-same";
-let sameTab=false;try{sameTab=localStorage.getItem(SAME_KEY)==="1"}catch(e){}
+// 폴드는 펼쳤을 때도 모바일 기본값을 사용한다. 기기에서 직접 고른 값이 우선이다.
+let sameTab=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
+  navigator.userAgentData?.mobile===true||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+try{
+  const saved=localStorage.getItem(SAME_KEY);
+  if(saved==="0"||saved==="1")sameTab=saved==="1";
+}catch(e){}
 /* 안드로이드에서 유튜브 링크를 유튜브 앱 대신 브레이브 브라우저로 연다 (이 기기만, 기본 켜짐) */
 const YT_KEY="moa-yt", isAndroid=/Android/i.test(navigator.userAgent);
 let ytBrave=true;try{ytBrave=localStorage.getItem(YT_KEY)!=="app"}catch(e){}
@@ -813,9 +819,9 @@ function renderFeed(){
     li._signature=signature;
     a.href=p.url;a.target=sameTab?"_self":"_blank";a.rel="noopener";li.dataset.u=canon(p.url);
     if(readSet.has(li.dataset.u)) li.classList.add("read");
-    a.addEventListener("click",()=>markRead(p.url,li,p.comments));a.addEventListener("auxclick",e=>{if(e.button===1)markRead(p.url,li,p.comments)});
-    // 휴대폰에서 길게 눌러 "새 탭에서 열기"로 연 글도 읽은 글로
-    if(touch)a.addEventListener("contextmenu",()=>markRead(p.url,li,p.comments));
+    bindPost(a,li,p);
+
+
     a.innerHTML='<span class="txt"><span class="title"></span><span class="meta"></span></span>';
     // 게시판 이름을 누르면 그 게시판 글만 본다
     const bd=document.createElement("button");bd.type="button";bd.className="badge";bd.textContent=short(p.board);bd.style.setProperty("--c",boardColor(p.boardId)||s.c);
@@ -881,7 +887,8 @@ function renderSide(){
     const li=document.createElement("li"),a=document.createElement("a");
     a.href=p.url;a.target=sameTab?"_self":"_blank";a.rel="noopener";li.dataset.u=canon(p.url);
     if(readSet.has(li.dataset.u))li.classList.add("read");
-    a.addEventListener("click",()=>markRead(p.url,li,p.comments));a.addEventListener("auxclick",e=>{if(e.button===1)markRead(p.url,li,p.comments)});
+    bindPost(a,li,p);
+
     a.innerHTML='<span class="title"></span><span class="meta"><span class="bn"></span></span>';
     titleBits(a.querySelector(".title"),p,{head:false,more:moreCm(p)});
     const bn=a.querySelector(".bn");bn.textContent=short(p.board,true);bn.style.setProperty("--c",boardColor(p.boardId)||"var(--accent)");
@@ -1163,6 +1170,91 @@ function ensureHot(){
   if((wide.matches||mode==="hot")&&!docsBy.hot.length&&!loadingM.hot)loadFeed(false,"hot");
   else renderSide();
 }
+// 새 탭·길게 누르기는 브라우저 기본 동작을 유지한다.
+function bindPost(a,li,p){
+  const read=()=>markRead(p.url,li,p.comments);
+  a.addEventListener("auxclick",e=>{if(e.button===1)read()});
+  if(matchMedia("(pointer:coarse)").matches)a.addEventListener("contextmenu",read);
+  a.addEventListener("click",e=>{
+    if(e.defaultPrevented)return;
+    read();
+    if(a.target==="_self"&&!e.button&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)
+      rememberFeed(li);
+  });
+}
+
+// 방문 기록엔 작은 표식만, 목록은 이 탭의 마지막 한 건만 보관한다.
+let returnPosition;
+window.addEventListener("pageshow",e=>{
+  if(e.persisted&&returnPosition)restorePosition(returnPosition);
+  // 브라우저가 이전 픽셀 좌표로 덮어쓰지 않게 방문 기록 이동이 끝난 뒤 자동 복구를 켠다.
+  if(history.state?.moaReturn)requestAnimationFrame(()=>{if(!returnPosition)history.scrollRestoration="auto"});
+  returnPosition=null;
+});
+const RETURN_KEY="moa-return-v1";
+function rememberFeed(li){
+  const id=Date.now()+"-"+Math.random();
+  const side=li.parentElement.id==="hotList";
+  const rect=li.getBoundingClientRect();
+  const saved={id,mode,tab,shown,seenBase,docsBy,
+    y:window.scrollY,sideY:document.querySelector(".side").scrollTop,
+    anchor:side?null:li.dataset.u,top:rect.top,
+    search:document.getElementById("q").value,
+    searching:!document.getElementById("searchRow").hidden,
+    expanded:document.getElementById("slist").classList.contains("open"),
+    boards:document.getElementById("boardsBox").open};
+  try{
+    sessionStorage.setItem(RETURN_KEY,JSON.stringify(saved));
+    history.replaceState({...history.state,moaReturn:id},"");
+    returnPosition={anchor:saved.anchor,top:saved.top,y:saved.y,sideY:saved.sideY};
+    history.scrollRestoration="manual";
+  }catch(e){/* 저장 공간이 없으면 브라우저 기본 뒤로가기를 사용한다. */}
+}
+function restoreFeed(){
+  let s;
+  try{
+    const id=history.state?.moaReturn;
+    if(!id||performance.getEntriesByType("navigation")[0]?.type!=="back_forward")return false;
+    s=JSON.parse(sessionStorage.getItem(RETURN_KEY));
+    if(s?.id!==id||!["new","hot"].includes(s.mode))return false;
+    const validBoard=d=>typeof d?.id==="string"&&
+      (d.posts==null||Array.isArray(d.posts)&&d.posts.every(p=>/^https?:\/\//i.test(p?.url)));
+    if(!["new","hot"].every(m=>Array.isArray(s.docsBy?.[m])&&s.docsBy[m].every(validBoard)))return false;
+  }catch(e){return false}
+  mode=s.mode;tab=s.tab;shown=s.shown;seenBase=s.seenBase;
+  Object.assign(docsBy,s.docsBy);
+  feedDocs=docsBy[mode];
+  document.getElementById("modeNew").setAttribute("aria-pressed",String(mode==="new"));
+  document.getElementById("modeHot").setAttribute("aria-pressed",String(mode==="hot"));
+  if(s.expanded)expandLinks.click();
+  document.getElementById("boardsBox").open=s.boards;
+  if(s.searching){
+    document.getElementById("q").value=s.search;
+    document.getElementById("searchRow").hidden=false;
+    document.getElementById("searchBtn").setAttribute("aria-pressed","true");
+    query=s.search.trim().toLowerCase();
+  }
+  renderFeed();
+  restorePosition(s);
+  // 첫 로딩이 끝나기 전에 이동했다면 미완료 게시판만 이어서 요청한다.
+  for(const m of ["new","hot"]){
+    const pending=docsBy[m].filter(d=>d._loading).map(d=>d.id);
+    if(pending.length)loadFeed(false,m,pending);
+    else if(!docsBy[m].length&&(m==="new"||m===mode))loadFeed(false,m);
+  }
+  return true;
+}
+function restorePosition(s){
+  // 폴드를 접거나 펼쳐서 행 높이가 달라지면 글 주소를 기준으로 맞춘다.
+  const row=s.anchor&&Array.from(document.getElementById("feed").children).find(li=>li.dataset.u===s.anchor);
+  const place=()=>{
+    const top=row?window.scrollY+row.getBoundingClientRect().top-Math.min(s.top,innerHeight*0.8):s.y;
+    window.scrollTo(0,Math.max(0,top));
+    document.querySelector(".side").scrollTop=s.sideY;
+  };
+  place();
+  requestAnimationFrame(place);
+}
 // 백그라운드에서 연 시작 페이지는 실제로 보는 순간 처음 한 번만 읽는다.
 // 복귀할 때는 읽음·설정과 경과 시간만 반영하고 글 목록은 새로 요청하지 않는다.
 function resumeBoard(){
@@ -1175,8 +1267,10 @@ function resumeBoard(){
       syncSeq=+localStorage.getItem(SEQ_KEY)||0;
       showSync();
     }catch(e){}
-    seenBase=readLast();
-    loadFeed(false,"new");
+    if(!restoreFeed()){
+      seenBase=readLast();
+      loadFeed(false,"new");
+    }
     syncRead();pullPrefs();
   }
   if(changedKeys.size)flushStorage();
