@@ -332,6 +332,30 @@ li.read .hd{opacity:.6}
   .feed .badge{min-height:26px}
   .feed .badge::before{inset:-8px -3px}
 }
+/* 게시판과 바로가기 */
+.panel{border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0 / 4%)}
+.home{display:inline-flex;align-items:center;gap:6px;letter-spacing:-.045em}
+.home::before{content:"";width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#8071ed);box-shadow:inset 0 -5px rgb(0 0 0 / 12%)}
+.feedp .seg,.feedp .segb,.shortcuts li a,.tab{border-radius:11px}
+.feedp .segb[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.feedp .tabs{border-bottom:1px solid var(--line);padding-bottom:10px}
+.feed .title{font-weight:550;letter-spacing:-.015em;line-height:1.52}
+.feed .meta{margin-top:4px}
+.feed .cm{display:inline-block;padding:0 5px;background:var(--soft);border-radius:6px;font-variant-numeric:tabular-nums}
+.feed li.read .title{font-weight:400}
+@media(hover:hover){.feed li:hover{background:var(--soft);border-radius:9px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#expandLinks{display:none}
+@media(max-width:679px){
+ body:not(.editing) .o1{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:start}
+ body:not(.editing) #expandLinks{display:grid;place-items:center;background:var(--soft);border:0;color:var(--fg);border-radius:11px;height:40px;cursor:pointer}
+ #expandLinks[aria-expanded=true] svg{transform:rotate(180deg)}
+ body:not(.editing) #slist.open{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}
+ body:not(.editing) #slist.open li{max-width:100%}
+ #slist.open .name{white-space:normal;overflow-wrap:anywhere}
+ .feed .title{font-size:15px}
+}
+@media(max-width:380px){.home::before{display:none}}
 </style>
 
 </head>
@@ -357,6 +381,7 @@ li.read .hd{opacity:.6}
   <section class="panel o1">
     <h2>바로가기</h2>
     <ul class="shortcuts" id="slist"></ul>
+    <button id="expandLinks" type="button" aria-controls="slist" aria-label="바로가기 전체 보기" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </section>
 
 
@@ -522,6 +547,12 @@ function item(kind,b,i,arr){
   }
   return li;
 }
+const expandLinks=document.getElementById("expandLinks");
+expandLinks.onclick=()=>{
+  const open=document.getElementById("slist").classList.toggle("open");
+  expandLinks.setAttribute("aria-expanded",String(open));
+  expandLinks.setAttribute("aria-label",open?"바로가기 접기":"바로가기 전체 보기");
+};
 function render(){
   for(const [kind,id] of [["shortcuts","slist"],["boards","list"]]){
     const ul=document.getElementById(id);ul.innerHTML="";
@@ -603,9 +634,9 @@ function saveRead(){
 function markRead(url,li,c){
   url=canon(url);readSet.delete(url);readSet.add(url);li.classList.add("read");saveRead();
   if(c!=null)saveCm(url,+c||0);
-  for(const x of document.querySelectorAll("#feed li,#hotList li"))if(x.dataset.u===url){const n=x.querySelector(".nc");if(n)n.remove()}
-  // 같은 글이 최근 글 목록과 왼쪽 인기글 칸에 함께 있으면 둘 다 회색으로
-  for(const x of document.querySelectorAll("#feed li,#hotList li"))if(x.dataset.u===url)x.classList.add("read");
+  for(const x of document.querySelectorAll("#feed li,#hotList li"))if(x.dataset.u===url){x.classList.add("read");const n=x.querySelector(".nc");if(n)n.remove()}
+
+
   syncRead([url]);
 }
 /* 기기 연동: 연동 코드가 같은 기기끼리 읽은 글을 서버에서 맞춘다.
@@ -726,13 +757,24 @@ function boardHome(id){const k=(id||"").replace(/^hot-/,"");
 // 디시 익명 기본 닉네임 'ㅇㅇ'은 거의 모든 글에 붙어 있어 빼고 보여준다
 const metaText=(a,t,l)=>[a==="ㅇㅇ"?"":a,ago(t),+l?"추천 "+l:""].filter(Boolean).join(" · ");
 function renderFeed(){
-  const tabs=document.getElementById("tabs"), tabX=tabs.scrollLeft; tabs.innerHTML="";
+  const tabs=document.getElementById("tabs");
+  const tabKey=JSON.stringify([mode,feedDocs.map(d=>[d.id,d.name,!!d.error&&!d.posts?.length,boardOff(d.id)])]);
+  const rebuild=tabs._key!==tabKey;
+  if(rebuild){
+  tabs._key=tabKey;
+  tabs.replaceChildren();
   const all=[["all","전체"]].concat(feedDocs.map(d=>[d.id,short(d.name||d.id)]));
   for(const [k,n] of all){const b=document.createElement("button");b.type="button";b.className="tab";b.textContent=n;
     const bc=boardColor(k);if(bc){const d=document.createElement("span");d.className="dot";d.style.setProperty("--c",bc);b.prepend(d)}
     const doc=feedDocs.find(d=>d.id===k);if(doc&&doc.error&&!(doc.posts||[]).length){b.classList.add("bad");b.title="지금 못 불러왔어요"}
     if(k!=="all"&&boardOff(k)){b.classList.add("off");b.title="'전체'에서 뺀 게시판 (설정에서 바꿀 수 있어요)"}
-    b.setAttribute("aria-pressed",String(tab===k));b.onclick=()=>{tab=k;shown=PAGE_SHOW;renderFeed()};tabs.appendChild(b)}
+    b.dataset.board=k;b.onclick=()=>{if(tab===k&&shown===PAGE_SHOW)return;tab=k;shown=PAGE_SHOW;renderFeed()};tabs.appendChild(b)}
+  }
+  const selectionChanged=rebuild||tabs._selected!==tab;
+  if(selectionChanged){
+    tabs._selected=tab;
+    for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.board===tab));
+  }
   // 게시판 하나만 보는 중이면 띠로 알려주고, 한 번에 전체로 돌아가게
   const cur=tab!=="all"&&feedDocs.find(d=>d.id===tab), fb=document.getElementById("filterBar");
   fb.hidden=!cur;
@@ -815,8 +857,8 @@ function renderFeed(){
     const rb=document.createElement("button");rb.type="button";rb.className="linkbtn";rb.textContent="다시 시도";rb.onclick=()=>retryBoards(errs.map(d=>d.id));er.appendChild(rb);
   }
   tabs.hidden=!feedDocs.length;
-  tabs.scrollLeft=tabX;
-  alignTabs();
+
+  if(selectionChanged)alignTabs();
   renderSide();
   tick();
 }
@@ -1252,12 +1294,18 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",themeColo
 themeColor();showPrefs();
 /* ===== 불러온 글에서 제목 찾기 ===== */
 function openSearch(){document.getElementById("searchRow").hidden=false;document.getElementById("searchBtn").setAttribute("aria-pressed","true");document.getElementById("q").focus()}
-function closeSearch(){document.getElementById("searchRow").hidden=true;document.getElementById("searchBtn").setAttribute("aria-pressed","false");
+let searchDelay;
+function closeSearch(){clearTimeout(searchDelay);document.getElementById("searchRow").hidden=true;document.getElementById("searchBtn").setAttribute("aria-pressed","false");
   const q=document.getElementById("q");q.value="";if(query){query="";shown=PAGE_SHOW;renderFeed()}}
 document.getElementById("searchBtn").onclick=()=>document.getElementById("searchRow").hidden?openSearch():closeSearch();
 document.getElementById("qClear").onclick=closeSearch;
 document.getElementById("searchRow").onsubmit=e=>{e.preventDefault();document.getElementById("q").blur()};
-document.getElementById("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();shown=PAGE_SHOW;renderFeed()});
+document.getElementById("q").addEventListener("input",e=>{
+  clearTimeout(searchDelay);
+  const value=e.target.value.trim().toLowerCase();
+  if(value===query)return;
+  searchDelay=setTimeout(()=>{query=value;shown=PAGE_SHOW;renderFeed()},120);
+});
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 /* ===== PC 단축키: J/K 글 이동, O 열기, R 새로고침, / 찾기 (한글 자판이어도 같은 자리 키로) ===== */
 document.addEventListener("keydown",e=>{
