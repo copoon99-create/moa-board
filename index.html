@@ -359,6 +359,7 @@ body:not(.editing) .o1{padding:14px 6px;background:var(--soft);box-shadow:none}
 body:not(.editing) #slist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 0}
 body:not(.editing) #slist a{flex-direction:column;padding:0;gap:5px;background:none}
 body:not(.editing) #slist .name{max-width:100%;font-size:clamp(10px,3vw,12px);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.editing) #slist a[aria-label="스냅컴플리트"] .name{letter-spacing:-.05em;white-space:normal;text-align:center;text-wrap:balance}
 body:not(.editing) .o2{order:4}
 body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radius:13px;background:var(--c);color:white;font-size:22px;box-shadow:inset 0 1px 1px #fff2}
 .chip svg{width:60%;height:60%}
@@ -556,9 +557,11 @@ function addAlphaNote(list){
   list.alphaNoteAdded=true;
 }
 const OUR_TABLE_URL="https://our-table.copoon99.chatgpt.site/";
-function updateTableLinks(shortcuts){
+const SNAP_COMPLETE={name:"스냅컴플리트",url:"https://snapcomplete.com/play/matches/decks"};
+function updateShortcutLinks(shortcuts){
   for(const link of shortcuts){
     const root=link.url.split(/[?#]/)[0].replace(/\/$/,"");
+    if(root===SNAP_COMPLETE.url && (link.name==="스냅 덱"||link.name==="스냅덱"))link.name=SNAP_COMPLETE.name;
     if(root==="https://claude.ai/artifact/NvnyNs6LDAppHWA79MrQ1z"||
        root==="https://our-table-kitchen.copoon99.chatgpt.site"){
       link.url=OUR_TABLE_URL;
@@ -571,7 +574,7 @@ const DEFAULTS={
   {name:"유튜브",url:"https://www.youtube.com/"},
   {name:"X",url:"https://x.com/"},
   {name:"우리의 식탁",url:OUR_TABLE_URL},
-  {name:"스냅 덱",url:"https://snapcomplete.com/play/matches/decks"},
+  SNAP_COMPLETE,
   {name:"PGR21",url:"https://www.pgr21.com/"},
   {name:"네이버 카페",url:"https://section.cafe.naver.com/ca-fe/home",app:"navercafe"},
   {name:"세이브티커 뉴스",url:"https://www.saveticker.com/news"},
@@ -591,7 +594,7 @@ let data=load(), editing=false;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.boards)&&Array.isArray(s.shortcuts)){
   for(const x of s.shortcuts){if(x.url.includes("Kyobo_T3/Default.asp"))x.url="https://ebook-nhi.mlss.co.kr/Kyobo_T3_Mobile/Web/Main/Ebook_Main.asp"}
   for(const x of s.shortcuts){if(x.url.includes("cafe.naver.com"))x.app="navercafe"}
-  updateTableLinks(s.shortcuts);
+  updateShortcutLinks(s.shortcuts);
   // 도서관 바로가기는 전자책 메뉴로 옮겼다
   if(!s.lib){s.lib=1;s.shortcuts=s.shortcuts.filter(x=>!/yes24library|suwonlib|mlss\.co\.kr|dkyobobook|library\.kr|goe\.go\.kr/.test(x.url))}
   if(!s.st){s.st=1;if(!s.shortcuts.some(x=>x.url.includes("saveticker")))s.shortcuts.push({name:"세이브티커 뉴스",url:"https://www.saveticker.com/news"})}
@@ -839,7 +842,7 @@ async function pullPrefs(){if(!syncCode)return;
       const l=j.v.links;
       if(l&&Array.isArray(l.shortcuts)&&Array.isArray(l.boards)){data.shortcuts=l.shortcuts.filter(okLink);data.boards=l.boards.filter(okLink);
         data.alphaNoteAdded=l.alphaNoteAdded===true;
-        updateTableLinks(data.shortcuts);
+        updateShortcutLinks(data.shortcuts);
         addAlphaNote(data);
         try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
       }
