@@ -493,12 +493,22 @@ function addAlphaNote(list){
   if(!exists)list.shortcuts.push({...ALPHA_NOTE});
   list.alphaNoteAdded=true;
 }
+const OUR_TABLE_URL="https://our-table.copoon99.chatgpt.site/";
+function updateTableLinks(shortcuts){
+  for(const link of shortcuts){
+    const root=link.url.split(/[?#]/)[0].replace(/\/$/,"");
+    if(root==="https://claude.ai/artifact/NvnyNs6LDAppHWA79MrQ1z"||
+       root==="https://our-table-kitchen.copoon99.chatgpt.site"){
+      link.url=OUR_TABLE_URL;
+    }
+  }
+}
 const DEFAULTS={
  alphaNoteAdded:true,
  shortcuts:[
   {name:"유튜브",url:"https://www.youtube.com/"},
   {name:"X",url:"https://x.com/"},
-  {name:"우리의 식탁",url:"https://claude.ai/artifact/NvnyNs6LDAppHWA79MrQ1z"},
+  {name:"우리의 식탁",url:OUR_TABLE_URL},
   {name:"스냅 덱",url:"https://snapcomplete.com/play/matches/decks"},
   {name:"PGR21",url:"https://www.pgr21.com/"},
   {name:"네이버 카페",url:"https://section.cafe.naver.com/ca-fe/home",app:"navercafe"},
@@ -519,7 +529,7 @@ let data=load(), editing=false;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.boards)&&Array.isArray(s.shortcuts)){
   for(const x of s.shortcuts){if(x.url.includes("Kyobo_T3/Default.asp"))x.url="https://ebook-nhi.mlss.co.kr/Kyobo_T3_Mobile/Web/Main/Ebook_Main.asp"}
   for(const x of s.shortcuts){if(x.url.includes("cafe.naver.com"))x.app="navercafe"}
-  for(const x of s.shortcuts) if(x.url.includes("our-table-kitchen")){x.name="우리의 식탁";x.url="https://claude.ai/artifact/NvnyNs6LDAppHWA79MrQ1z"}
+  updateTableLinks(s.shortcuts);
   // 도서관 바로가기는 전자책 메뉴로 옮겼다
   if(!s.lib){s.lib=1;s.shortcuts=s.shortcuts.filter(x=>!/yes24library|suwonlib|mlss\.co\.kr|dkyobobook|library\.kr|goe\.go\.kr/.test(x.url))}
   if(!s.st){s.st=1;if(!s.shortcuts.some(x=>x.url.includes("saveticker")))s.shortcuts.push({name:"세이브티커 뉴스",url:"https://www.saveticker.com/news"})}
@@ -713,6 +723,7 @@ async function pullPrefs(){if(!syncCode)return;
       const l=j.v.links;
       if(l&&Array.isArray(l.shortcuts)&&Array.isArray(l.boards)){data.shortcuts=l.shortcuts.filter(okLink);data.boards=l.boards.filter(okLink);
         data.alphaNoteAdded=l.alphaNoteAdded===true;
+        updateTableLinks(data.shortcuts);
         addAlphaNote(data);
         try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
       }
