@@ -18,8 +18,8 @@
 body{margin:0}
 [hidden]{display:none!important}
 :root{
-  --bg:#f4f5f7; --card:#ffffff; --fg:#17181c; --muted:#6b7079; --faint:#7d838c; --line:#e8eaee; --soft:#f1f2f5;
-  --accent:#4f5bd5; --accent-fg:#ffffff;
+  --bg:#f8fbfa; --card:#fff; --fg:#162523; --muted:#576f6b; --faint:#667c78; --line:#dce8e5; --soft:#eaf2ef;
+  --accent:#00785d; --accent-fg:#fff;
   --dc:#4659c8; --fm:#2f7de1; --mlb:#e0533d; --yt:#ff0033; --naver:#03a94d; --ok:#14935a;
   --c-marvelsnap:#7c3aed; --c-bh:#0f766e; --c-thesingularity:#2563eb; --c-ai_utilize:#c2410c; --c-bullpen:#be123c;
   --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
@@ -27,14 +27,14 @@ body{margin:0}
   --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e0f12; --card:#17191d; --fg:#eceef1; --muted:#9a9fa8; --faint:#868b94; --line:#25282e; --soft:#1e2126;
-  --accent:#8b93ff; --accent-fg:#0e0f12;
+  --bg:#111819; --card:#1c2929; --fg:#f7faf9; --muted:#a1b6b4; --faint:#90a7a4; --line:#2a3938; --soft:#1c2929;
+  --accent:#78e3c0; --accent-fg:#0b3029;
   --dc:#8f9cff; --fm:#6aa8ff; --mlb:#ff8a73; --yt:#ff4d6a; --naver:#2fd27a; --ok:#3ccf8e;
   --c-marvelsnap:#b794ff; --c-bh:#2dd4bf; --c-thesingularity:#7aa7ff; --c-ai_utilize:#fb923c; --c-bullpen:#ff6b8a;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e0f12; --card:#17191d; --fg:#eceef1; --muted:#9a9fa8; --faint:#868b94; --line:#25282e; --soft:#1e2126;
-  --accent:#8b93ff; --accent-fg:#0e0f12;
+  --bg:#111819; --card:#1c2929; --fg:#f7faf9; --muted:#a1b6b4; --faint:#90a7a4; --line:#2a3938; --soft:#1c2929;
+  --accent:#78e3c0; --accent-fg:#0b3029;
   --dc:#8f9cff; --fm:#6aa8ff; --mlb:#ff8a73; --yt:#ff4d6a; --naver:#2fd27a; --ok:#3ccf8e;
   --c-marvelsnap:#b794ff; --c-bh:#2dd4bf; --c-thesingularity:#7aa7ff; --c-ai_utilize:#fb923c; --c-bullpen:#ff6b8a;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
@@ -256,11 +256,7 @@ li.read .hd{opacity:.6}
 @media (max-width:679px){
   .sub{display:none}
   header{padding:10px 16px 9px}
-  body:not(.editing) .o1{padding:10px}
-  body:not(.editing) .o1 h2{display:none}
-  body:not(.editing) .shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-2px;padding:2px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-  body:not(.editing) .shortcuts::-webkit-scrollbar{display:none}
+
   /* 게시판 탭도 두 줄로 접히지 않게 한 줄 가로 스크롤 */
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-2px;padding:2px;
     -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
@@ -283,7 +279,7 @@ li.read .hd{opacity:.6}
   .feed .badge{width:5.3em;margin-top:10px;padding-inline:3px}
   .feedp .segb{font-size:14px;padding:8px 11px}
   .feedp .refresh{padding:10px 11px}
-  body:not(.editing) #slist.atend{mask-image:none;-webkit-mask-image:none}
+
 }
 @media (max-width:374px){
   .feedp .segb{padding-inline:8px}
@@ -335,55 +331,154 @@ li.read .hd{opacity:.6}
 /* 게시판과 바로가기 */
 .panel{border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0 / 4%)}
 .home{display:inline-flex;align-items:center;gap:6px;letter-spacing:-.045em}
-.home::before{content:"";width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#8071ed);box-shadow:inset 0 -5px rgb(0 0 0 / 12%)}
+
 .feedp .seg,.feedp .segb,.shortcuts li a,.tab{border-radius:11px}
-.feedp .segb[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+
 .feedp .tabs{border-bottom:1px solid var(--line);padding-bottom:10px}
 .feed .title{font-weight:550;letter-spacing:-.015em;line-height:1.52}
 .feed .meta{margin-top:4px}
-.feed .cm{display:inline-block;padding:0 5px;background:var(--soft);border-radius:6px;font-variant-numeric:tabular-nums}
+
 .feed li.read .title{font-weight:400}
 @media(hover:hover){.feed li:hover{background:var(--soft);border-radius:9px}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#expandLinks{display:none}
-@media(max-width:679px){
- body:not(.editing) .o1{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:start}
- body:not(.editing) #expandLinks{display:grid;place-items:center;background:var(--soft);border:0;color:var(--fg);border-radius:11px;height:40px;cursor:pointer}
- #expandLinks[aria-expanded=true] svg{transform:rotate(180deg)}
- body:not(.editing) #slist.open{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}
- body:not(.editing) #slist.open li{max-width:100%}
- #slist.open .name{white-space:normal;overflow-wrap:anywhere}
- .feed .title{font-size:15px}
+/* 펼친 메뉴: 표지 화면은 5열, 안쪽 화면은 왼쪽 3열 */
+header{padding-block:8px;min-height:58px}
+h1{display:flex;font-size:22px}
+header .iconbtn{background:none;width:40px;height:40px}
+header .iconbtn svg{width:21px;height:21px}
+#editBtn{padding:5px 12px;font-size:12px;min-height:32px;color:var(--muted)}
+#editBtn:before{content:"✎ ";font-size:14px}
+body:not(.v-ebook) .vbtn,.v-ebook :is(#editBtn,#searchBtn),.compact #editBtn,.compactLinks{display:none}
+#prefsPanel{margin:auto;max-height:85dvh;width:min(460px,94vw);padding:14px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;overscroll-behavior:contain}
+#prefsPanel::backdrop{background:#0008}
+#prefsPanel .phead{padding:0 4px 10px}
+#prefsPanel .seg{flex-wrap:wrap}
+#setBox{order:-1}
+body:not(.editing) .o1 h2{display:none}
+body:not(.editing) .o1{padding:14px 6px;background:var(--soft);box-shadow:none}
+body:not(.editing) #slist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 0}
+body:not(.editing) #slist a{flex-direction:column;padding:0;gap:5px;background:none}
+body:not(.editing) #slist .name{max-width:100%;font-size:clamp(10px,3vw,12px);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.editing) .o2{order:4}
+body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radius:13px;background:var(--c);color:white;font-size:22px;box-shadow:inset 0 1px 1px #fff2}
+.chip svg{width:60%;height:60%}
+:is(#strip,#slist) a:active .chip{transform:scale(.92)}
+@media(min-width:680px){
+  .cols{grid-template-columns:clamp(232px,34vw,320px) minmax(0,1fr);gap:20px}
+  body:not(.editing) #slist{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+  body:not(.editing) #slist .chip{width:46px;height:46px}
+  body:not(.editing) .o1{padding:18px 6px}
+  .side .panel{flex:none}
+  .hotside{background:none;box-shadow:none;border:none;padding:10px 8px!important;gap:4px}
+  .hotlist li a{padding:8px 0}
 }
-@media(max-width:380px){.home::before{display:none}}
+.panel.feedp{padding:0;gap:8px;background:none;box-shadow:none;border:0;min-width:0}
+.feedp>.phead{min-height:42px}
+:is(header,.feedp) .seg{background:none;gap:16px;padding:0}
+:is(header,.feedp) .segb{padding:0;min-height:40px;font-size:17px;font-weight:750;background:none;box-shadow:none}
+:is(header,.feedp) .segb[aria-pressed=true]{color:var(--accent)}
+#lastUpdate{font-size:12px;color:var(--muted)}
+#refreshBtn{font-size:23px;justify-content:center;width:40px;height:40px;padding:0}
+#refreshBtn:not(.stale){background:transparent}
+.feedp .tabs{gap:5px;padding-bottom:10px}
+.tabs .tab{padding:6px 12px;min-height:34px;border-radius:18px}
+.tabs .tab[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.tab .dot{display:none}
+.feed li{position:relative;scroll-margin-top:calc(var(--hh,60px) + var(--strip,0px) + 58px)}
+.feed li a{padding:10px 4px;align-items:center;min-height:66px}
+.feed .txt{flex:1}
+.feed .title{font-size:15px}
+.feed .badge{position:absolute;bottom:6px;left:4px;margin:0;padding:0;min-height:26px;width:auto;max-width:6em;background:none;font-size:11.5px}
+.feed .badge:before{display:inline-block;position:static;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:2px}
+.feed .meta{padding-left:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.feed .cm{display:flex;align-items:center;gap:5px;color:var(--muted);font-weight:550;font-variant-numeric:tabular-nums}
+.feed .cm:before{content:"";width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 15V6Q3 3 6 3H14Q17 3 17 6V12Q17 15 14 15H8L3 18Z' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E") center/contain no-repeat}
+.newbar,.filterbar{top:calc(var(--hh,58px) + var(--strip,0px) + 6px)}
+#q{scroll-margin-top:calc(var(--hh,58px) + var(--strip,0px) + 8px)}
+.spin{display:flex;line-height:0}
+/* 목록을 읽는 동안에만 나타나는 한 줄 메뉴. 원래 그리드의 높이는 그대로 둔다. */
+@media(max-width:679px){
+  .compact{--strip:48px}
+  .compact header{gap:6px;border-color:transparent}
+  .compact header .ptools{gap:0}
+  .compact header .seg{gap:10px}
+  .compact header .segb{font-size:14px}
+  .compact #refreshBtn{min-height:40px}
+  .compact .compactLinks{display:flex;align-items:center;position:absolute;inset:100% 0 auto;background:var(--bg);height:var(--strip);border-bottom:1px solid var(--line);padding:0 6px 4px}
+  .compact .o1,.compact .feedp>.phead{visibility:hidden}
+  #strip{display:flex;overflow:auto;flex:1;scrollbar-width:none}
+  #strip li{flex:1 0 max(33px,12.5%)}
+  #strip a{height:42px;justify-content:center}
+  #strip .chip{width:30px;height:30px;border-radius:9px;font-size:17px}
+  #strip .name{display:none}
+  #expandLinks{display:grid;place-items:center;background:none;border:0;color:var(--muted);width:40px;height:42px;cursor:pointer}
+  @media(max-width:340px){.compact header .home svg{display:none}.compact header .segb{font-size:13px}}
+}
+
 </style>
 
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <div class="titlerow">
-        <h1><a class="home" href="./" title="새로고침">모아게시판</a></h1>
-        <nav class="views" aria-label="메뉴">
-          <button type="button" class="vbtn" data-view="board" aria-pressed="true">게시판</button>
-          <button type="button" class="vbtn" data-view="ebook" aria-pressed="false">전자책</button>
-          <a class="vbtn" href="https://claude.ai/artifact/RpR4qme3K39i8oo3vpLDBm" target="_blank" rel="noopener" title="새 탭에서 열려요">스냅 덱코드 ↗</a>
-        </nav>
-      </div>
-      <p class="sub">바로가기 <span id="scount">8</span>곳 · 게시판 <span id="count">6</span>곳</p>
+    <div class="titlerow">
+      <h1><a class="home" href="./" title="모아 게시판 새로고침"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--accent)"/><path d="M6 19V9L14 16L22 9V19" fill="none" stroke="var(--accent-fg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>모아</a></h1>
+      <button class="btn" id="editBtn" type="button">편집</button>
+      <button type="button" class="vbtn" data-view="board" aria-pressed="true">← 게시판</button>
     </div>
-    <button class="btn" id="editBtn" type="button">편집</button>
-  </header>
+    <div class="ptools">
+      <button class="btn iconbtn" id="searchBtn" type="button" aria-label="불러온 글에서 찾기" aria-pressed="false" title="불러온 글 제목에서 찾기 (/)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg></button>
+      <button class="btn iconbtn" type="button" id="setBtn" aria-label="설정" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg></button>
+    </div>
+    <nav class="compactLinks" aria-label="바로가기">
+      <ul id="strip"></ul>
+      <button id="expandLinks" type="button" aria-controls="slist" aria-label="맨 위에서 바로가기 전체 보기"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg></button>
+    </nav>
 
+  </header>
+  <dialog id="prefsPanel" aria-labelledby="prefsTitle">
+    <div class="phead"><h2 id="prefsTitle">설정</h2><button type="button" class="btn" id="closePrefs">닫기</button></div>
+  <div class="foot o6">
+    <p class="footp" id="footNote">편집한 내용은 이 기기 브라우저에만 저장돼요.</p>
+    <button class="linkbtn" id="syncBtn" type="button">읽은 글 다른 기기와 연동하기</button>
+    <div class="syncbox" id="syncBox" hidden>
+      <div id="syncHave" hidden>
+        <p>이 기기의 연동 코드</p>
+        <p class="scode" id="syncShow"></p>
+        <p>다른 기기에서 설정에서 연동 버튼을 누르고 아래 칸에 이 코드를 넣으면, 두 기기가 읽은 글과 바로가기 편집, 숨길 단어를 같이 써요.</p>
+      </div>
+      <p>다른 기기에서 받은 코드가 있으면 여기에 넣으세요.</p>
+      <form class="row" id="syncForm"><input id="syncInput" placeholder="예: AB3K7QXP" autocomplete="off" autocapitalize="characters" aria-label="연동 코드"><button class="btn" type="submit">연결</button></form>
+      <p class="smsg" id="syncMsg"></p>
+      <button class="btn" id="syncNew" type="button">이 기기에서 새 코드 만들기</button>
+    </div>
+
+    <div class="syncbox" id="setBox">
+      <div class="setrow"><b>화면 밝기</b>
+        <div class="seg small" id="themeSeg" role="group" aria-label="화면 밝기"><button type="button" class="segb" data-v="auto">자동</button><button type="button" class="segb" data-v="light">밝게</button><button type="button" class="segb" data-v="dark">어둡게</button></div></div>
+      <div class="setrow"><b>글 열기 (이 기기만)</b>
+        <div class="seg small" id="openSeg" role="group" aria-label="글 열기"><button type="button" class="segb" data-v="new">새 탭</button><button type="button" class="segb" data-v="same">같은 탭</button></div></div>
+      <div class="setrow" id="ytRow" hidden><b>유튜브 링크 (이 휴대폰만)</b>
+        <p>브레이브를 고르면 유튜브 앱 대신 브레이브 브라우저에서 열려요. 브레이브가 없으면 지금 브라우저로 열려요.</p>
+        <div class="seg small" id="ytSeg" role="group" aria-label="유튜브 링크 열기"><button type="button" class="segb" data-v="brave">브레이브</button><button type="button" class="segb" data-v="app">유튜브 앱</button></div></div>
+      <div class="setrow"><b>숨길 단어</b>
+        <p>제목이나 말머리에 이 단어가 들어간 글은 목록에서 빼요. 쉼표로 나눠 적어요.</p>
+        <form class="row" id="wordsForm"><input id="hideWords" placeholder="예: 후방, 19, 아이돌" autocomplete="off" aria-label="숨길 단어"><button class="btn" type="submit">저장</button></form></div>
+      <div class="setrow"><b>'전체'에서 뺄 게시판</b>
+        <p>누른 게시판은 '전체'와 왼쪽 인기글 칸에서 빠져요. 그 게시판 탭을 누르면 따로 볼 수 있어요.</p>
+        <div class="chips" id="hideBoards"></div></div>
+      <p class="smsg" id="setMsg"></p>
+      <p class="keys">PC 단축키: J/K 글 이동 · O 열기 · R 새로고침 · / 검색 · Esc 검색 닫기</p>
+    </div>
+  </div>
+  </dialog>
   <div class="cols">
   <div class="side">
   <section class="panel o1">
     <h2>바로가기</h2>
-    <ul class="shortcuts" id="slist"></ul>
-    <button id="expandLinks" type="button" aria-controls="slist" aria-label="바로가기 전체 보기" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </section>
+    <ul class="shortcuts" id="slist" aria-label="바로가기"></ul>
 
+  </section>
 
   <details class="panel boards o2" id="boardsBox">
     <summary><h2>게시판 원래 페이지</h2><span class="bcount" id="bcount"></span></summary>
@@ -406,39 +501,6 @@ li.read .hd{opacity:.6}
     </div>
   </form>
 
-  <div class="foot o6">
-    <p class="footp" id="footNote">편집한 내용은 이 기기 브라우저에만 저장돼요.</p>
-    <button class="linkbtn" id="syncBtn" type="button">읽은 글 다른 기기와 연동하기</button>
-    <div class="syncbox" id="syncBox" hidden>
-      <div id="syncHave" hidden>
-        <p>이 기기의 연동 코드</p>
-        <p class="scode" id="syncShow"></p>
-        <p>다른 기기에서 연동 버튼(휴대폰은 '편집'을 누르면 보여요)을 누르고 아래 칸에 이 코드를 넣으면, 두 기기가 읽은 글과 바로가기 편집, 숨길 단어를 같이 써요.</p>
-      </div>
-      <p>다른 기기에서 받은 코드가 있으면 여기에 넣으세요.</p>
-      <form class="row" id="syncForm"><input id="syncInput" placeholder="예: AB3K7QXP" autocomplete="off" autocapitalize="characters" aria-label="연동 코드"><button class="btn" type="submit">연결</button></form>
-      <p class="smsg" id="syncMsg"></p>
-      <button class="btn" id="syncNew" type="button">이 기기에서 새 코드 만들기</button>
-    </div>
-    <button class="linkbtn" id="setBtn" type="button">화면·숨기기 설정</button>
-    <div class="syncbox" id="setBox" hidden>
-      <div class="setrow"><b>화면 밝기</b>
-        <div class="seg small" id="themeSeg" role="group" aria-label="화면 밝기"><button type="button" class="segb" data-v="auto">자동</button><button type="button" class="segb" data-v="light">밝게</button><button type="button" class="segb" data-v="dark">어둡게</button></div></div>
-      <div class="setrow"><b>글 열기 (이 기기만)</b>
-        <div class="seg small" id="openSeg" role="group" aria-label="글 열기"><button type="button" class="segb" data-v="new">새 탭</button><button type="button" class="segb" data-v="same">같은 탭</button></div></div>
-      <div class="setrow" id="ytRow" hidden><b>유튜브 링크 (이 휴대폰만)</b>
-        <p>브레이브를 고르면 유튜브 앱 대신 브레이브 브라우저에서 열려요. 브레이브가 없으면 지금 브라우저로 열려요.</p>
-        <div class="seg small" id="ytSeg" role="group" aria-label="유튜브 링크 열기"><button type="button" class="segb" data-v="brave">브레이브</button><button type="button" class="segb" data-v="app">유튜브 앱</button></div></div>
-      <div class="setrow"><b>숨길 단어</b>
-        <p>제목이나 말머리에 이 단어가 들어간 글은 목록에서 빼요. 쉼표로 나눠 적어요.</p>
-        <form class="row" id="wordsForm"><input id="hideWords" placeholder="예: 후방, 19, 아이돌" autocomplete="off" aria-label="숨길 단어"><button class="btn" type="submit">저장</button></form></div>
-      <div class="setrow"><b>'전체'에서 뺄 게시판</b>
-        <p>누른 게시판은 '전체'와 왼쪽 인기글 칸에서 빠져요. 그 게시판 탭을 누르면 따로 볼 수 있어요.</p>
-        <div class="chips" id="hideBoards"></div></div>
-      <p class="smsg" id="setMsg"></p>
-      <p class="keys">PC 단축키: J/K 글 이동 · O 열기 · R 새로고침 · / 검색 · Esc 검색 닫기</p>
-    </div>
-  </div>
   </div>
   <section class="panel feedp">
     <div class="phead">
@@ -447,8 +509,8 @@ li.read .hd{opacity:.6}
         <button type="button" class="segb" id="modeHot" aria-pressed="false">인기글</button>
       </div>
       <div class="ptools">
-        <button class="btn iconbtn" id="searchBtn" type="button" aria-label="불러온 글에서 찾기" aria-pressed="false" title="불러온 글 제목에서 찾기 (/)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg></button>
-        <button class="btn refresh" id="refreshBtn" type="button"><span class="spin" aria-hidden="true">↻</span><span id="refreshLabel">새로고침</span></button>
+        <span id="lastUpdate"></span>
+        <button class="btn refresh" id="refreshBtn" aria-label="새로고침" type="button"><span class="spin" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 4v6h-6M21 10a9 9 0 1 0-2.2 8.3"/></svg></span></button>
       </div>
     </div>
     <form class="searchrow" id="searchRow" role="search" hidden><input id="q" type="search" placeholder="불러온 글 제목·말머리에서 찾기" aria-label="불러온 글에서 찾기" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" id="qClear">닫기</button></form>
@@ -541,6 +603,26 @@ function site(u,name){
   for(const [k,t,c] of SITES) if(u.includes(k)) return{t,c};
   return{t:(name||"?").trim()[0].toUpperCase(),c:"var(--accent)"};
 }
+// 기본 아이콘은 내장 벡터만 사용한다. 직접 추가한 곳은 이름의 첫 글자를 쓴다.
+const shortcutArt=[
+  ["youtube.com","#ff2341",'<rect x="1" y="4" width="22" height="16" rx="5" fill="white" stroke="none"/><path d="M10 8l6 4-6 4z" fill="#ff2341" stroke="none"/>'],
+  ["x.com","#080909",'<path d="M4 3h5l11 18h-5zM4 21l7-8m3-4 6-6"/>'],
+  ["our-table.","#f18040",'<path d="M4 3v5q0 4 4 4t4-4V3M8 3v18m11 0V3q-4 1-4 10h4"/>'],
+  ["snapcomplete","#805bdc",'<path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>'],
+  ["pgr21","#386bed","P"],["naver.com","#03b75e","N"],["saveticker","#df4858","S"],[alphaHost,"#0a9983","α"],
+  ["#ebook","#9264ce",'<path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1zM12 6v14"/>'],
+  ["claude.ai","#4886c9",'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M6 12h12M9 9h6m-6 6h6"/>']
+];
+function paintShortcut(a,b,chip){
+  a.title=b.name;a.setAttribute("aria-label",b.name);
+  const art=shortcutArt.find(([host])=>b.url.includes(host));
+  if(!art)return;
+  const [,color,icon]=art;
+  chip.style.setProperty("--c",color);
+  if(icon.startsWith("<"))chip.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+icon+'</svg>';
+  else chip.textContent=icon;
+  if(b.name==="세이브티커 뉴스")a.querySelector(".name").textContent="세이브티커";
+}
 function item(kind,b,i,arr){
   const s=site(b.url,b.name),li=document.createElement("li"),a=document.createElement("a");
   a.href=b.url;a.target="_blank";a.rel="noopener";
@@ -557,6 +639,7 @@ function item(kind,b,i,arr){
     :'<span class="chip"></span><span class="name"></span>';
   const chip=a.querySelector(".chip");chip.textContent=s.t;chip.style.setProperty("--c",s.c);
   a.querySelector(".name").textContent=b.name;
+  if(kind==="shortcuts"&&!editing)paintShortcut(a,b,chip);
   const u=a.querySelector(".url"); if(u)u.textContent=b.url.replace(/^https?:\/\//,"");
   li.appendChild(a);
   if(editing){
@@ -570,26 +653,61 @@ function item(kind,b,i,arr){
   }
   return li;
 }
-const expandLinks=document.getElementById("expandLinks");
-expandLinks.onclick=()=>{
-  const open=document.getElementById("slist").classList.toggle("open");
-  expandLinks.setAttribute("aria-expanded",String(open));
-  expandLinks.setAttribute("aria-label",open?"바로가기 접기":"바로가기 전체 보기");
-};
+const wide=matchMedia("(min-width:680px)");
+const grid=document.getElementById("slist"), strip=document.getElementById("strip");
+const panel=document.querySelector(".o1"), header=document.querySelector("header");
+const modes=document.querySelector(".feedp .seg"), refresh=document.getElementById("refreshBtn");
+const bar=modes.parentElement, controls=refresh.parentElement, actions=header.querySelector(".ptools");
+const stripHeight=48;
+let compact=false, foldAt=130;
+function syncMenu(){
+  const fold=!wide.matches&&!editing&&!document.body.classList.contains("v-ebook")&&scrollY>=foldAt;
+  if(compact===fold)return;
+  compact=fold;
+  document.body.classList.toggle("compact",fold);
+  // 원래 메뉴 자리는 유지해 스크롤 중 글 위치가 바뀌지 않게 한다.
+  (fold?header:bar).insertBefore(modes,fold?actions:controls);
+  (fold?actions:controls).insertBefore(refresh,fold?document.getElementById("setBtn"):null);
+}
+function measureMenu(){
+  foldAt=Math.max(32,panel.offsetHeight+10-stripHeight);
+  syncMenu();
+}
+if(window.ResizeObserver)new ResizeObserver(measureMenu).observe(panel);
+window.addEventListener("scroll",syncMenu,{passive:true});
+wide.addEventListener("change",measureMenu);
+window.addEventListener("pageshow",measureMenu);
+document.getElementById("expandLinks").onclick=()=>window.scrollTo(0,0);
+function renderGrid(){
+  strip.replaceChildren();
+  if(!editing){
+    for(const li of grid.children)strip.append(li.cloneNode(true));
+    const book=item("shortcuts",{name:"전자책",url:"#ebook"});
+    const link=book.querySelector("a");link.removeAttribute("target");
+    link.onclick=e=>{e.preventDefault();setView("ebook")};
+    grid.append(book,item("shortcuts",{name:"덱코드",url:"https://claude.ai/artifact/RpR4qme3K39i8oo3vpLDBm"}));
+  }
+  measureMenu();
+}
+
 function render(){
   for(const [kind,id] of [["shortcuts","slist"],["boards","list"]]){
     const ul=document.getElementById(id);ul.innerHTML="";
     data[kind].forEach((b,i,arr)=>ul.appendChild(item(kind,b,i,arr)));
   }
-  document.getElementById("count").textContent=data.boards.length;
+
   document.getElementById("bcount").textContent=data.boards.length;
   if(editing) document.getElementById("boardsBox").open=true;
-  document.getElementById("scount").textContent=data.shortcuts.length;
+
   document.getElementById("addForm").hidden=!editing;
   document.getElementById("editBtn").textContent=editing?"완료":"편집";
   document.body.classList.toggle("editing",editing);
+  renderGrid();
 }
-document.getElementById("editBtn").onclick=()=>{editing=!editing;render()};
+document.getElementById("editBtn").onclick=()=>{
+  editing=!editing;window.scrollTo(0,0);render();
+  if(!editing)document.getElementById("boardsBox").open=false;
+};
 document.getElementById("addForm").addEventListener("submit",e=>{
   e.preventDefault();
   const k=document.getElementById("newKind").value,n=document.getElementById("newName"),u=document.getElementById("newUrl");
@@ -627,7 +745,7 @@ function titleBits(ti,p,o={}){
 }
 const docsBy={new:[],hot:[]};
 // 펼친 폴드·PC처럼 두 칸으로 보이는 화면 (왼쪽 칸에 인기글을 같이 보여준다)
-const wide=matchMedia("(min-width:680px)"), loadingM={};
+const loadingM={};
 function ago(iso){
   const t=Date.parse(iso); if(!t) return "";
   const m=Math.round((Date.now()-t)/60000);
@@ -658,7 +776,6 @@ function markRead(url,li,c){
   url=canon(url);readSet.delete(url);readSet.add(url);li.classList.add("read");saveRead();
   if(c!=null)saveCm(url,+c||0);
   for(const x of document.querySelectorAll("#feed li,#hotList li"))if(x.dataset.u===url){x.classList.add("read");const n=x.querySelector(".nc");if(n)n.remove()}
-
 
   syncRead([url]);
 }
@@ -696,7 +813,6 @@ function showSync(){
   document.getElementById("syncNew").textContent=syncCode?"새 코드로 바꾸기":"이 기기에서 새 코드 만들기";
   document.getElementById("syncBtn").textContent=syncCode?"읽은 글 연동 중 (코드 보기)":"읽은 글 다른 기기와 연동하기";
 }
-
 
 /* ===== 설정: 숨길 단어·'전체'에서 뺄 게시판 (연동 코드로 기기끼리 맞춤) ===== */
 const PREF_KEY="moa-prefs", PT_KEY="moa-prefs-t";
@@ -849,15 +965,16 @@ function renderFeed(){
     if(readSet.has(li.dataset.u)) li.classList.add("read");
     bindPost(a,li,p);
 
-
     a.innerHTML='<span class="txt"><span class="title"></span><span class="meta"></span></span>';
     // 게시판 이름을 누르면 그 게시판 글만 본다
     const bd=document.createElement("button");bd.type="button";bd.className="badge";bd.textContent=short(p.board);bd.style.setProperty("--c",boardColor(p.boardId)||s.c);
     bd.title=p.board+"만 보기";bd.onclick=()=>{tab=p.boardId;shown=PAGE_SHOW;renderFeed();
       // 탭 줄이 위쪽 제목줄 밑에 숨지 않게, 목록 맨 위가 제목줄 바로 아래 오도록 올린다
-      const h=document.querySelector("header").getBoundingClientRect().bottom, t=document.getElementById("tabs").getBoundingClientRect().top;
+      const h=header.getBoundingClientRect().bottom+(compact?stripHeight:0), t=document.getElementById("tabs").getBoundingClientRect().top;
       if(t<h)window.scrollTo({top:window.scrollY+t-h-10,behavior:"smooth"})};
     titleBits(a.querySelector(".title"),p,{nw:isNew(p),more:moreCm(p)});
+    const cm=a.querySelector(".cm");
+    if(cm){cm.textContent=p.comments;cm.setAttribute("aria-label","댓글 "+p.comments+"개");a.appendChild(cm)}
     const me=a.querySelector(".meta");me.dataset.a=p.author||"";me.dataset.t=p.time||"";me.dataset.l=p.likes||"";me.textContent=metaText(p.author,p.time,p.likes);
     li.appendChild(bd);li.appendChild(a);ul.insertBefore(li,next);
   });
@@ -911,7 +1028,7 @@ function renderSide(){
   box.hidden=!posts.length&&!loading;
   ul.innerHTML="";ul.hidden=!posts.length;
   em.hidden=!!posts.length;em.textContent="개념글과 불펜 베스트를 불러오는 중이에요.";
-  for(const p of posts.slice(0,10)){
+  for(const p of posts.slice(0,5)){
     const li=document.createElement("li"),a=document.createElement("a");
     a.href=p.url;a.target=sameTab?"_self":"_blank";a.rel="noopener";li.dataset.u=canon(p.url);
     if(readSet.has(li.dataset.u))li.classList.add("read");
@@ -950,15 +1067,17 @@ function tick(){
     if(m.textContent!==text)m.textContent=text;
   }
   const up=feedDocs.filter(inTab).map(d=>Date.parse(d.updatedAt)||0).reduce((a,b)=>Math.max(a,b),0);
-  const u=document.getElementById("updated"); u.hidden=!up; u.textContent=up?ago(new Date(up).toISOString())+"에 모은 글이에요":"";
-  if(up&&ago(new Date(up).toISOString())==="방금")u.textContent="방금 모은 글이에요";
-  if(up&&newN&&mode==="new"&&!query)u.textContent+=" · 지난번 뒤 새 글 "+newN+"개";
-  if(up&&query)u.textContent+=" · 찾은 글 "+feedVisible+"개";
-  if(up&&hidN)u.textContent+=" · 숨긴 글 "+hidN+"개";
+  document.getElementById("lastUpdate").textContent=up?ago(new Date(up).toISOString()):"";
+  const u=document.getElementById("updated");u.textContent="";
+
+  if(up&&newN&&mode==="new"&&!query)u.textContent+=(u.textContent?" · ":"")+"지난번 뒤 새 글 "+newN+"개";
+  if(up&&query)u.textContent+=(u.textContent?" · ":"")+"찾은 글 "+feedVisible+"개";
+  if(up&&hidN)u.textContent+=(u.textContent?" · ":"")+"숨긴 글 "+hidN+"개";
   // 모은 지 1시간이 넘으면 새로고침 버튼을 눈에 띄게 (자동으로 불러오지는 않는다)
   const stale=!!up&&Date.now()-up>3600e3, rb=document.getElementById("refreshBtn");
   rb.classList.toggle("stale",stale);rb.title=stale?"모은 지 1시간이 넘었어요. 눌러서 새 글을 불러오세요":"";
-  if(stale)u.textContent+=" · 새로고침해 보세요";
+  if(stale)u.textContent+=(u.textContent?" · ":"")+"새로고침해 보세요";
+  u.hidden=!u.textContent;
 }
 
 document.getElementById("moreBtn").onclick=()=>loadMore();
@@ -1034,6 +1153,7 @@ function setView(v){
   for(const b of document.querySelectorAll(".vbtn[data-view]")) b.setAttribute("aria-pressed",String(b.dataset.view===v));
   history.replaceState(null,"",location.pathname+location.search+(v==="ebook"?"#ebook":""));
   window.scrollTo(0,0);
+  syncMenu();
   queueMicrotask(resumeBoard);
 }
 for(const b of document.querySelectorAll(".vbtn[data-view]")) b.onclick=()=>setView(b.dataset.view);
@@ -1229,7 +1349,7 @@ function rememberFeed(li){
     anchor:side?null:li.dataset.u,top:rect.top,
     search:document.getElementById("q").value,
     searching:!document.getElementById("searchRow").hidden,
-    expanded:document.getElementById("slist").classList.contains("open"),
+
     boards:document.getElementById("boardsBox").open};
   try{
     sessionStorage.setItem(RETURN_KEY,JSON.stringify(saved));
@@ -1254,7 +1374,7 @@ function restoreFeed(){
   feedDocs=docsBy[mode];
   document.getElementById("modeNew").setAttribute("aria-pressed",String(mode==="new"));
   document.getElementById("modeHot").setAttribute("aria-pressed",String(mode==="hot"));
-  if(s.expanded)expandLinks.click();
+
   document.getElementById("boardsBox").open=s.boards;
   if(s.searching){
     document.getElementById("q").value=s.search;
@@ -1314,7 +1434,7 @@ let newCount=0;
 function newBar(n){
   const b=document.getElementById("newBar");
   if(window.scrollY<300){b.hidden=true;newCount=0;return}
-  newCount+=n;b.style.top=(document.querySelector("header").getBoundingClientRect().bottom+8)+"px";b.textContent="↑ 새 글 "+newCount+"개";b.hidden=false;
+  newCount+=n;b.textContent="↑ 새 글 "+newCount+"개";b.hidden=false;
 }
 document.getElementById("newBar").onclick=()=>{window.scrollTo({top:0,behavior:"smooth"});document.getElementById("newBar").hidden=true;newCount=0};
 window.addEventListener("scroll",()=>{if(window.scrollY<150&&!document.getElementById("newBar").hidden){document.getElementById("newBar").hidden=true;newCount=0}},{passive:true});
@@ -1346,6 +1466,7 @@ function setMode(m){
   document.getElementById("modeHot").setAttribute("aria-pressed",String(m==="hot"));
   document.getElementById("feedEmpty").textContent=m==="hot"?"개념글과 불펜 베스트를 불러오는 중이에요.":"게시판에서 최신 글을 불러오는 중이에요.";
   renderFeed();
+  if(compact)window.scrollTo(0,foldAt+52);
   if(!docsBy[m].length&&!loadingM[m]) loadFeed(false,m);
 }
 document.getElementById("modeNew").onclick=()=>setMode("new");
@@ -1404,7 +1525,9 @@ function showPrefs(){
     b.onclick=()=>{prefs.boards=prefs.boards.includes(k)?prefs.boards.filter(x=>x!==k):prefs.boards.concat(k);savePrefs();showPrefs();shown=PAGE_SHOW;renderFeed()};hb.appendChild(b)}
   document.getElementById("footNote").textContent=syncCode?"바로가기 편집과 숨길 단어도 연동 코드로 다른 기기와 맞춰져요.":"편집한 내용은 이 기기 브라우저에만 저장돼요. 연동 코드를 쓰면 다른 기기와 맞춰져요.";
 }
-document.getElementById("setBtn").onclick=()=>{const b=document.getElementById("setBox");b.hidden=!b.hidden;if(!b.hidden)showPrefs()};
+const prefsPanel=document.getElementById("prefsPanel");
+document.getElementById("setBtn").onclick=()=>{showPrefs();prefsPanel.showModal()};
+document.getElementById("closePrefs").onclick=()=>prefsPanel.close();
 for(const b of document.querySelectorAll("#themeSeg .segb"))b.onclick=()=>{try{localStorage.setItem(THEME_KEY,b.dataset.v)}catch(e){}applyTheme(b.dataset.v);showPrefs()};
 for(const b of document.querySelectorAll("#openSeg .segb"))b.onclick=()=>{sameTab=b.dataset.v==="same";try{localStorage.setItem(SAME_KEY,sameTab?"1":"0")}catch(e){}showPrefs();renderFeed()};
 for(const b of document.querySelectorAll("#ytSeg .segb"))b.onclick=()=>{ytBrave=b.dataset.v==="brave";try{localStorage.setItem(YT_KEY,ytBrave?"brave":"app")}catch(e){}showPrefs()};
@@ -1415,7 +1538,7 @@ document.getElementById("wordsForm").onsubmit=e=>{e.preventDefault();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",themeColor);
 themeColor();showPrefs();
 /* ===== 불러온 글에서 제목 찾기 ===== */
-function openSearch(){document.getElementById("searchRow").hidden=false;document.getElementById("searchBtn").setAttribute("aria-pressed","true");document.getElementById("q").focus()}
+function openSearch(){document.getElementById("searchRow").hidden=false;document.getElementById("searchBtn").setAttribute("aria-pressed","true");const q=document.getElementById("q");q.focus({preventScroll:true});q.scrollIntoView({block:"nearest"})}
 let searchDelay;
 function closeSearch(){clearTimeout(searchDelay);document.getElementById("searchRow").hidden=true;document.getElementById("searchBtn").setAttribute("aria-pressed","false");
   const q=document.getElementById("q");q.value="";if(query){query="";shown=PAGE_SHOW;renderFeed()}}
@@ -1431,7 +1554,7 @@ document.getElementById("q").addEventListener("input",e=>{
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 /* ===== PC 단축키: J/K 글 이동, O 열기, R 새로고침, / 찾기 (한글 자판이어도 같은 자리 키로) ===== */
 document.addEventListener("keydown",e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  if(prefsPanel.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(document.body.classList.contains("v-ebook"))return;
   if(e.code==="KeyJ"||e.code==="KeyK"){
