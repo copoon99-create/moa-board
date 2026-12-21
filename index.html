@@ -408,7 +408,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
   .compact .compactLinks{display:flex;align-items:center;position:absolute;inset:100% 0 auto;background:var(--bg);height:var(--strip);border-bottom:1px solid var(--line);padding:0 6px 4px}
   .compact .o1,.compact .feedp>.phead{visibility:hidden}
   #strip{display:flex;overflow:auto;flex:1;scrollbar-width:none}
-  #strip li{flex:1 0 max(33px,12.5%)}
+  #strip li{flex:1 0 max(32px,calc(100% / 9))}
   #strip a{height:42px;justify-content:center}
   #strip .chip{width:30px;height:30px;border-radius:9px;font-size:17px}
   #strip .name{display:none}
@@ -558,6 +558,16 @@ function addAlphaNote(list){
 }
 const OUR_TABLE_URL="https://our-table.copoon99.chatgpt.site/";
 const SNAP_COMPLETE={name:"스냅컴플리트",url:"https://snapcomplete.com/play/matches/decks"};
+const SNAP_LENS={name:"스냅렌즈",url:"https://snap-lens.copoon99.chatgpt.site/"};
+function addSnapLens(list){
+  if(list.snapLensAdded)return;
+  const links=list.shortcuts;
+  if(!links.some(x=>x.url.split(/[?#]/)[0].replace(/\/?$/,"/")===SNAP_LENS.url)){
+    const i=links.findIndex(x=>x.url.split(/[?#]/)[0].replace(/\/$/,"")===SNAP_COMPLETE.url);
+    links.splice(i<0?links.length:i+1,0,{...SNAP_LENS});
+  }
+  list.snapLensAdded=true;
+}
 function updateShortcutLinks(shortcuts){
   for(const link of shortcuts){
     const root=link.url.split(/[?#]/)[0].replace(/\/$/,"");
@@ -569,12 +579,13 @@ function updateShortcutLinks(shortcuts){
   }
 }
 const DEFAULTS={
- alphaNoteAdded:true,
+ alphaNoteAdded:true,snapLensAdded:true,
  shortcuts:[
   {name:"유튜브",url:"https://www.youtube.com/"},
   {name:"X",url:"https://x.com/"},
   {name:"우리의 식탁",url:OUR_TABLE_URL},
   SNAP_COMPLETE,
+  SNAP_LENS,
   {name:"PGR21",url:"https://www.pgr21.com/"},
   {name:"네이버 카페",url:"https://section.cafe.naver.com/ca-fe/home",app:"navercafe"},
   {name:"세이브티커 뉴스",url:"https://www.saveticker.com/news"},
@@ -599,6 +610,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.is
   if(!s.lib){s.lib=1;s.shortcuts=s.shortcuts.filter(x=>!/yes24library|suwonlib|mlss\.co\.kr|dkyobobook|library\.kr|goe\.go\.kr/.test(x.url))}
   if(!s.st){s.st=1;if(!s.shortcuts.some(x=>x.url.includes("saveticker")))s.shortcuts.push({name:"세이브티커 뉴스",url:"https://www.saveticker.com/news"})}
   addAlphaNote(s);
+  addSnapLens(s);
   return s}}catch(e){}return clone()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}touchPrefs()}
 const SITES=[[alphaHost,"α","#087c66"],["dcinside","디시","var(--dc)"],["fmkorea","펨코","var(--fm)"],["mlbpark","엠팍","var(--mlb)"],["youtube","▶","var(--yt)"],["x.com","X","var(--fg)"],["naver","N","var(--naver)"],["pgr21","P","var(--fm)"],["snapcomplete","S","var(--dc)"]];
@@ -608,6 +620,7 @@ function site(u,name){
 }
 // 기본 아이콘은 내장 벡터만 사용한다. 직접 추가한 곳은 이름의 첫 글자를 쓴다.
 const shortcutArt=[
+  ["snap-lens.copoon99.chatgpt.site","#116cb5",'<path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="5"/><path d="M10 12a2 2 0 0 1 2-2"/>'],
   ["youtube.com","#ff2341",'<rect x="1" y="4" width="22" height="16" rx="5" fill="white" stroke="none"/><path d="M10 8l6 4-6 4z" fill="#ff2341" stroke="none"/>'],
   ["x.com","#080909",'<path d="M4 3h5l11 18h-5zM4 21l7-8m3-4 6-6"/>'],
   ["our-table.","#f18040",'<path d="M4 3v5q0 4 4 4t4-4V3M8 3v18m11 0V3q-4 1-4 10h4"/>'],
@@ -833,7 +846,7 @@ function prefsT(){try{return +localStorage.getItem(PT_KEY)||0}catch(e){return 0}
 function touchPrefs(){try{localStorage.setItem(PT_KEY,String(Date.now()))}catch(e){}pushPrefs()}
 async function pushPrefs(){if(typeof syncCode==="undefined"||!syncCode)return;
   try{await fetch(apiBase()+"/api/prefs?k="+syncCode,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},
-    body:JSON.stringify({t:prefsT(),v:{links:{shortcuts:data.shortcuts,boards:data.boards,alphaNoteAdded:data.alphaNoteAdded},prefs}})})}catch(e){}}
+    body:JSON.stringify({t:prefsT(),v:{links:{shortcuts:data.shortcuts,boards:data.boards,alphaNoteAdded:data.alphaNoteAdded,snapLensAdded:data.snapLensAdded},prefs}})})}catch(e){}}
 const okLink=x=>x&&typeof x.name==="string"&&typeof x.url==="string"&&/^https?:\/\//.test(x.url);
 async function pullPrefs(){if(!syncCode)return;
   try{const r=await fetch(apiBase()+"/api/prefs?k="+syncCode,{cache:"no-store"});if(!r.ok)return;
@@ -844,6 +857,8 @@ async function pullPrefs(){if(!syncCode)return;
         data.alphaNoteAdded=l.alphaNoteAdded===true;
         updateShortcutLinks(data.shortcuts);
         addAlphaNote(data);
+        data.snapLensAdded=l.snapLensAdded===true;
+        addSnapLens(data);
         try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
       }
       if(j.v.prefs){prefs={words:(j.v.prefs.words||[]).filter(w=>typeof w==="string").slice(0,50),boards:(j.v.prefs.boards||[]).filter(b=>typeof b==="string")};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
