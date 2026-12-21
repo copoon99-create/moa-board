@@ -626,8 +626,7 @@ const shortcutArt=[
   ["our-table.","#f18040",'<path d="M4 3v5q0 4 4 4t4-4V3M8 3v18m11 0V3q-4 1-4 10h4"/>'],
   ["snapcomplete","#805bdc",'<path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>'],
   ["pgr21","#386bed","P"],["naver.com","#03b75e","N"],["saveticker","#df4858","S"],[alphaHost,"#0a9983","α"],
-  ["#ebook","#9264ce",'<path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1zM12 6v14"/>'],
-  ["claude.ai","#4886c9",'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M6 12h12M9 9h6m-6 6h6"/>']
+  ["#ebook","#9264ce",'<path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1zM12 6v14"/>']
 ];
 function paintShortcut(a,b,chip){
   a.title=b.name;a.setAttribute("aria-label",b.name);
@@ -701,7 +700,7 @@ function renderGrid(){
     const book=item("shortcuts",{name:"전자책",url:"#ebook"});
     const link=book.querySelector("a");link.removeAttribute("target");
     link.onclick=e=>{e.preventDefault();setView("ebook")};
-    grid.append(book,item("shortcuts",{name:"덱코드",url:"https://claude.ai/artifact/RpR4qme3K39i8oo3vpLDBm"}));
+    grid.append(book);
   }
   measureMenu();
 }
