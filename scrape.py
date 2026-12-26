@@ -44,6 +44,8 @@ S.headers.update({"User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9"})
 def get(url, **kw):
     r = S.get(url, timeout=20, **kw)
     r.raise_for_status()
+    if kw.get("params", {}).get("exception_mode") == "recommend" and "exception_mode=recommend" not in r.url:
+        raise RuntimeError("개념글 필터가 해제된 주소")
     if not r.encoding or r.encoding.lower() == "iso-8859-1":
         r.encoding = r.apparent_encoding
     return BeautifulSoup(r.text, "html.parser")
@@ -98,13 +100,13 @@ def dc(b):
     params = {"id": key}
     if b.get("recommend"):
         params["exception_mode"] = "recommend"
-    # 일반/마이너/미니 갤러리 순서로 시도 (PC 목록은 정확한 작성 시각을 준다)
-    for base in ("https://gall.dcinside.com/board/lists/",
-                 "https://gall.dcinside.com/mgallery/board/lists/",
+    # 일반 갤러리 주소에서 마이너 갤러리로 이동하면 개념글 필터가 사라질 수 있다.
+    for base in ("https://gall.dcinside.com/mgallery/board/lists/",
+                 "https://gall.dcinside.com/board/lists/",
                  "https://gall.dcinside.com/mini/board/lists/"):
         try:
             soup = get(base, params=params)
-        except requests.HTTPError:
+        except (requests.HTTPError, RuntimeError):
             continue
         rows = soup.select("tr.ub-content")
         if not rows:
@@ -265,24 +267,36 @@ def mlbpark(b):
 PARSERS = {"dc": dc, "fmkorea": fmkorea, "mlbpark": mlbpark}
 
 
-def collect(boards, old):
+def collect(boards, old, recent=None):
     result = []
     for b in boards:
         # 화면에서 제외한 펨코의 세 번의 연결 대기가 나머지 게시판을 지연시키지 않게 한다.
         if b["kind"] == "fmkorea":
             continue
+        normal = (recent or {}).get(b["id"].removeprefix("hot-"), set())
+
+        def duplicate(items):
+            return bool(b.get("recommend") and normal and items and
+                        sum(p["url"] in normal for p in items) >= 0.9 * len(items))
+
         entry = {"id": b["id"], "name": b["name"], "url": b["url"]}
         try:
             posts = [p for p in PARSERS[b["kind"]](b) if p["title"]][:MAX_POSTS]
             if not posts:
                 raise RuntimeError("빈 목록")
+            if duplicate(posts):
+                raise RuntimeError("개념글과 일반 목록이 동일함")
             entry.update(posts=posts, updatedAt=datetime.now(KST).replace(microsecond=0).isoformat())
             print(f"[ok] {b['name']}: {len(posts)}개")
         except Exception as e:  # 실패하면 지난번 글을 유지하고 오류만 기록
             prev = old.get(b["id"], {})
+            if duplicate(prev.get("posts", [])) or (b.get("recommend") and not prev.get("verified")):
+                prev = {}
             entry.update(posts=prev.get("posts", []), updatedAt=prev.get("updatedAt", ""),
                          error=f"{type(e).__name__}: {e}"[:200])
             print(f"[실패] {b['name']}: {e}", file=sys.stderr)
+        if b.get("recommend") and entry["posts"]:
+            entry["verified"] = True
         result.append(entry)
         time.sleep(1.5)
     return result
@@ -295,7 +309,9 @@ def main(out="posts.json"):
         old = {x["id"]: x for k in ("boards", "hot") for x in saved.get(k, [])}
     except (OSError, ValueError, KeyError):
         old = {}
-    result = {"boards": collect(BOARDS, old), "hot": collect(HOT, old)}
+    boards = collect(BOARDS, old)
+    recent = {d["id"]: {p["url"] for p in d["posts"]} for d in boards}
+    result = {"boards": boards, "hot": collect(HOT, old, recent)}
     now = datetime.now(KST).replace(microsecond=0).isoformat()
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"updatedAt": now, **result}, f, ensure_ascii=False, indent=1)
