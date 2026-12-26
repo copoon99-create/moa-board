@@ -25,12 +25,18 @@ const TIMEOUT = 15000;
 const wait = ms => AbortSignal.timeout(ms || TIMEOUT);
 const timeoutMsg = e => e && (e.name === "TimeoutError" || e.name === "AbortError") ? "응답 없음" : (e && e.message) || String(e);
 
-async function get(url, referer) {
+function failedStep(step, e) {
+  const timeout = timeoutMsg(e) === "응답 없음";
+  step.result = timeout ? (step.http ? "body-timeout" : "timeout") :
+    step.http >= 400 ? "http" : step.http ? "body-error" : "network";
+}
+async function get(url, referer, step) {
   let r;
   try { r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9", ...(referer ? { Referer: referer } : {}) }, signal: wait() }); }
-  catch (e) { throw new Error(timeoutMsg(e)); }
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  try { return await r.text(); } catch (e) { throw new Error(timeoutMsg(e)); }
+  catch (e) { if (step) failedStep(step,e); throw new Error(timeoutMsg(e)); }
+  if (step) step.http = r.status;
+  if (!r.ok) { if (step) step.result = "http"; throw new Error("HTTP " + r.status); }
+  try { return await r.text(); } catch (e) { if (step) failedStep(step,e); throw new Error(timeoutMsg(e)); }
 }
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
@@ -141,27 +147,51 @@ const dcBase = new Map(); // 갤러리마다 PC 목록이 열린 주소 (같은 
 const PC_BASES = ["https://gall.dcinside.com/mgallery/board/lists/", "https://gall.dcinside.com/board/lists/", "https://gall.dcinside.com/mini/board/lists/"];
 async function dc(b, opts = {}) {
   const errors = [];
+  const begin = source => {
+    const step = { source, start: Date.now(), result: "waiting" };
+    opts.trace?.push(step);
+    return step;
+  };
+  const finish = step => { step.ms = Date.now() - step.start; delete step.start; };
   const pc = async () => {
     const known = dcBase.get(b.key);
     for (const base of known ? [known, ...PC_BASES.filter(x => x !== known)] : PC_BASES) {
-      let html;
-      try { html = await get(base + "?id=" + encodeURIComponent(b.key) + (b.recommend ? "&exception_mode=recommend" : "") + (opts.page > 1 ? "&page=" + opts.page : "")); }
-      catch (e) { errors.push("PC " + e.message); if (e.message === "응답 없음") break; continue; }
-      const posts = parseDc(html, b.key);
+      const step = begin(base.includes("mgallery") ? "PC(마이너)" : base.includes("/mini/") ? "PC(미니)" : "PC(일반)");
+      let posts;
+      try {
+        const html = await get(base + "?id=" + encodeURIComponent(b.key) + (b.recommend ? "&exception_mode=recommend" : "") + (opts.page > 1 ? "&page=" + opts.page : ""), undefined, step);
+        step.result = "parse";
+        posts = parseDc(html, b.key);
+        step.result = posts.length ? "ok" : "empty";
+      }
+      catch (e) {
+        errors.push("PC " + e.message);
+        if (step.result === "timeout" || step.result === "body-timeout" || [403,429].includes(step.http)) break;
+        continue;
+      }
+      finally { finish(step); }
       if (posts.length) { dcBase.set(b.key, base); return posts; }
     }
     throw new Error("PC 목록 없음");
   };
   const mobile = async () => {
+    const step = begin("모바일");
     try {
       const q = [b.recommend ? "recommend=1" : "", opts.page > 1 ? "page=" + opts.page : ""].filter(Boolean).join("&");
       const r = await fetch("https://m.dcinside.com/board/" + encodeURIComponent(b.key) + (q ? "?" + q : ""), {
         headers: { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9", Referer: "https://m.dcinside.com/" }, signal: wait() });
+      step.http = r.status;
       if (!r.ok) throw new Error("HTTP " + r.status);
-      const posts = parseDcMobile(await r.text(), b.key);
+      const html = await r.text();
+      step.result = "parse";
+      const posts = parseDcMobile(html, b.key);
+      step.result = posts.length ? "ok" : "empty";
       if (posts.length) return posts;
       errors.push("모바일 목록 비어 있음");
-    } catch (e) { errors.push("모바일 " + timeoutMsg(e)); }
+    } catch (e) {
+      if (step.result !== "parse") failedStep(step,e);
+      errors.push("모바일 " + timeoutMsg(e));
+    } finally { finish(step); }
     throw new Error("모바일 목록 없음");
   };
   const p = opts.mobileOnly ? Promise.reject(new Error("건너뜀")) : pc(), m = mobile();
@@ -295,10 +325,10 @@ const PARSERS = { dc, mlbpark, fmkorea };
 
 // 게시판 하나를 읽는다. 실패하면 error만 채워서 돌려준다.
 // page: 2 이상이면 그 게시판의 더 지난 글 페이지를 읽는다
-export async function collectOne(b, updatedAt = new Date().toISOString(), page = 1) {
+export async function collectOne(b, updatedAt = new Date().toISOString(), page = 1, trace) {
   const entry = { id: b.id, name: b.name, url: b.url, updatedAt, page };
   try {
-    entry.posts = (await PARSERS[b.kind](b, { page })).filter(p => p.title).slice(0, MAX_POSTS);
+    entry.posts = (await PARSERS[b.kind](b, { page, trace })).filter(p => p.title).slice(0, MAX_POSTS);
   } catch (e) {
     entry.posts = [];
     entry.error = String(e.message || e).slice(0, 200);
