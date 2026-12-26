@@ -1009,7 +1009,7 @@ function renderFeed(){
   mb.hidden=!(posts.length>shown||(mode==="new"&&(posts.length||query)&&olderBoards().length));
   mb.textContent=moreLoading?"지난 글 불러오는 중…":query&&posts.length<=shown?"지난 글에서 더 찾기":"더 보기";
   // 못 불러온 게시판 (이전 글이 남아 있으면 그 글은 그대로 보여준다)
-  const errs=feedDocs.filter(d=>d.error);
+  const errs=feedDocs.filter(d=>d.error&&(!d._backup||Date.now()-Date.parse(d.updatedAt)>3600000));
   const er=document.getElementById("feedErr"); er.hidden=!errs.length; er.innerHTML="";
   if(errs.length){
     er.append("지금 못 불러온 게시판: "+errs.map(d=>short(d.name||d.id)+((d.posts||[]).length?"(이전 글 표시 중)":"")).join(", ")+" ");
@@ -1077,11 +1077,13 @@ function tick(){
   const up=feedDocs.filter(inTab).map(d=>Date.parse(d.updatedAt)||0).reduce((a,b)=>Math.max(a,b),0);
   document.getElementById("lastUpdate").textContent=up?ago(new Date(up).toISOString()):"";
   const u=document.getElementById("updated");u.textContent="";
+  const saved=feedDocs.filter(d=>inTab(d)&&d._backup);
+  if(saved.length)u.textContent="백업 목록 · "+saved.map(d=>short(d.name)).join(", ");
 
   if(up&&newN&&mode==="new"&&!query)u.textContent+=(u.textContent?" · ":"")+"지난번 뒤 새 글 "+newN+"개";
   if(up&&query)u.textContent+=(u.textContent?" · ":"")+"찾은 글 "+feedVisible+"개";
   if(up&&hidN)u.textContent+=(u.textContent?" · ":"")+"숨긴 글 "+hidN+"개";
-  // 모은 지 1시간이 넘으면 새로고침 버튼을 눈에 띄게 (자동으로 불러오지는 않는다)
+  // 수집 시각이 오래됐으면 새로고침 버튼을 눈에 띄게 한다.
   const stale=!!up&&Date.now()-up>3600e3, rb=document.getElementById("refreshBtn");
   rb.classList.toggle("stale",stale);rb.title=stale?"모은 지 1시간이 넘었어요. 눌러서 새 글을 불러오세요":"";
   if(stale)u.textContent+=(u.textContent?" · ":"")+"새로고침해 보세요";
@@ -1220,7 +1222,15 @@ function queuePaint(m){
   paintFrame=requestAnimationFrame(()=>{
     paintFrame=0;
     if(!onBoard())return;
-    if(dirtyFeed)renderFeed();else if(dirtySide)renderSide();
+    if(dirtyFeed){
+      const anchor=window.scrollY>=300&&Array.from(document.querySelectorAll("#feed li")).find(row=>row.getBoundingClientRect().top>=0);
+      const top=anchor?.getBoundingClientRect?.().top;
+      renderFeed();
+      if(anchor&&top<innerHeight){
+        const row=anchor.isConnected?anchor:Array.from(document.getElementById("feed").children).find(li=>li.dataset.u===anchor.dataset.u);
+        if(row)window.scrollBy(0,row.getBoundingClientRect().top-top);
+      }
+    }else if(dirtySide)renderSide();
     dirtyFeed=dirtySide=false;
   });
 }
@@ -1233,16 +1243,41 @@ function setDocs(m,docs){
   if(m===mode)feedDocs=docsBy[m];
   queuePaint(m);
 }
-function applyFeed(j){setDocs("new",(j.boards||[]).filter(d=>(d.posts||[]).length||d.error))}
+const checked={new:0,hot:0}, followUp={};
+const stamp=d=>Date.parse(d?.updatedAt)||0;
+const latestTime=d=>(d?.posts||[]).reduce((t,p)=>Math.max(t,Date.parse(p.time)||0),0);
+function newerBoard(d,old){
+  if(!d?.posts?.length)return false;
+  if(!old?.posts?.length)return true;
+  const a=latestTime(d),b=latestTime(old);
+  if(a!==b)return a>b;
+  return stamp(d)>stamp(old)||stamp(d)===stamp(old)&&!d._backup;
+}
+// 자동 갱신은 보고 있는 목록만 확인한다. 수집 중이던 요청은 한 번만 더 확인한다.
+function refreshVisible(){
+  if(!onBoard()||editing||moreLoading||!navigator.onLine)return;
+  for(const m of ["new","hot"]){
+    if(m!==mode&&!(wide.matches&&m==="hot")||loadingM[m])continue;
+    if(Date.now()-checked[m]>=60000)loadFeed(false,m);
+  }
+}
+function checkAgain(m){
+  clearTimeout(followUp[m]);
+  followUp[m]=setTimeout(()=>{
+    if(onBoard()&&!editing&&!moreLoading&&navigator.onLine&&!loadingM[m]&&(mode===m||m==="hot"&&wide.matches))
+      loadFeed(false,m,null,true);
+  },18000);
+}
 // 오래 걸리는 게시판은 25초에서 끊는다 (새로고침 버튼이 한없이 잠기지 않게)
 const limit=()=>(window.AbortSignal&&AbortSignal.timeout)?{signal:AbortSignal.timeout(25000)}:{};
 // 먼저 보낸 요청이 새로고침 뒤에 도착해도 이전 결과로 덮어쓰지 않는다.
 const owner=new Map();
-async function loadFeed(fresh,m=mode,only){
+async function loadFeed(fresh,m=mode,only,recheck=false){
+  if(!only&&!recheck){checked[m]=Date.now();clearTimeout(followUp[m])}
   const ids=only||IDS[m], token={};
   for(const id of ids)owner.set(id,token);
   loadingM[m]=(loadingM[m]||0)+1;
-  try{return await loadFeedNow(fresh,m,ids,token,only)}
+  try{return await loadFeedNow(fresh,m,ids,token,only,recheck)}
   finally{
     loadingM[m]--;
     if(fresh)try{localStorage.setItem("moa-version-"+m,String(Date.now()))}catch(e){}
@@ -1250,74 +1285,93 @@ async function loadFeed(fresh,m=mode,only){
     if(m===mode&&onBoard()&&!loadingM[m])keepGoing();
   }
 }
-async function loadFeedNow(fresh,m,ids,token,only){
-  if(API){
-    const got={};
-    const current=id=>owner.get(id)===token;
-    // 한 번의 요청으로 첫 화면을 채운다. 저장본이 없거나 구버전 서버면 개별 요청으로 보충한다.
-    if(!fresh&&!only){
-      try{
-        const signal=window.AbortSignal?.timeout?.(4500);
-        const r=await fetch(feedUrl(m),{signal});
-        if(r.ok)for(const d of (await r.json()).boards||[]){
-          if(ids.includes(d.id)&&current(d.id)&&d.posts?.length)got[d.id]=d;
-        }
-      }catch(e){}
-      if(!ids.some(current))return false;
-    }
-    let fresh_n=0;
-    // 이미 불러온 글은 지우지 않는다. 최근 글은 새 글만 위에 붙이고, 못 불러오면 보던 글을 그대로 둔다
-    const merge=(id,j)=>{
-      const o=docsBy[m].find(d=>d.id===id);
-      if(!o||!(o.posts||[]).length) return j;
-      if(!(j.posts||[]).length) return Object.assign({},o,{error:j.error||"글을 못 읽었어요"});
-      if(m!=="new") return j;
-      const have=new Set(o.posts.map(p=>pkey(p.url))), add=j.posts.filter(p=>!have.has(pkey(p.url)));
-      const upd=new Map(j.posts.map(p=>[pkey(p.url),p]));
-      fresh_n+=add.length;
-      let posts=add.concat(o.posts.map(p=>upd.get(pkey(p.url))||p));
-      // 맨 위를 보고 있으면 오래 켜 둔 탭에 글이 끝없이 쌓이지 않게 최근 것만 남긴다
-      if(window.scrollY<300&&posts.length>KEEP){posts=posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0)).slice(0,KEEP);if(m===mode)shown=PAGE_SHOW;return Object.assign({},o,{updatedAt:j.updatedAt,error:j.error,posts,_page:1,_done:false})}
-      return Object.assign({},o,{updatedAt:j.updatedAt,error:j.error,posts});
-    };
-    const fail=(id,msg)=>merge(id,{id,name:NAMES[id]||id,error:msg,posts:[]});
-    // 아직 안 온 게시판은 이전 글을 그대로, 처음이면 "불러오는 중" 탭으로 자리를 잡아 둔다
-    const show=()=>{
-      const prev=new Map(docsBy[m].map(d=>[d.id,d]));
-      setDocs(m,IDS[m].map(k=>{
-        if(!current(k))return prev.get(k);
-        return got[k]||prev.get(k)||{id:k,name:NAMES[k]||k,posts:[],_loading:true};
-      }).filter(Boolean));
-      if(fresh_n&&m===mode&&onBoard())newBar(fresh_n);
-      fresh_n=0;
-    };
-    if(!fresh)show();
-    const missing=ids.filter(id=>current(id)&&!got[id]);
-    await Promise.all(missing.map(async id=>{
-      let j;
-      try{
-        const r=await fetch(API+"?board="+id+(fresh?"&fresh=1":""),{cache:"no-store",...limit()});
-        if(!r.ok)throw new Error("서버 응답 "+r.status);
-        j=await r.json();
-        if(j.id!==id)throw new Error("게시판 응답 오류");
-        if(j.pending)j.error="이전 글 표시 중";
-      }catch(e){
-        j={error:e.name==="TimeoutError"||e.name==="AbortError"?"응답이 너무 늦어요":"연결 실패"};
-      }
-      if(!current(id))return;
-      got[id]=j.posts?.length?merge(id,j):fail(id,j.error||"글을 못 읽었어요");
-      show();
+async function loadFeedNow(fresh,m,ids,token,only,recheck){
+  const got={};
+  const current=id=>owner.get(id)===token;
+  let pending=false, fresh_n=0;
+  const merge=(id,j)=>{
+    const o=docsBy[m].find(d=>d.id===id);
+    if(!o?.posts?.length)return j;
+    if(!j.posts?.length)return {...o,error:j.error||"글을 못 읽었어요"};
+    if(m!=="new")return stamp(j)<stamp(o)?o:j;
+    if(stamp(j)===stamp(o)&&!j.error&&!o.error&&!o._backup&&latestTime(j)===latestTime(o))return o;
+    if(!newerBoard(j,o))return j.error?{...o,error:j.error}:o;
+    const have=new Set(o.posts.map(p=>pkey(p.url)));
+    const add=j.posts.filter(p=>!have.has(pkey(p.url)));
+    const upd=new Map(j.posts.map(p=>[pkey(p.url),p]));
+    if(inTab(j))fresh_n+=add.filter(p=>!hiddenPost(p)&&(!query||matchQuery(p))).length;
+    let posts=add.concat(o.posts.map(p=>{
+      const next=upd.get(pkey(p.url));
+      return next?{...p,...next}:p;
     }));
-    if(Object.values(got).some(d=>d.posts?.length&&!d.error))return true;
-    if(!ids.every(current))return false;
-    if(only||docsBy[m].some(d=>(d.posts||[]).length)) return false;
+    if(window.scrollY<300&&posts.length>KEEP&&!query){
+      posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));
+      if(m===mode)shown=PAGE_SHOW;
+      return {...j,posts:posts.slice(0,KEEP),_page:1,_done:false};
+    }
+    return {...j,posts,_page:o._page,_done:o._done};
+  };
+  const accept=d=>{
+    if(!d||!ids.includes(d.id)||!current(d.id))return;
+    if(d.pending||(!d.error&&d.posts?.length&&Date.now()-stamp(d)>60000))pending=true;
+    if(d.pending||d.stale)d.error="이전 글 표시 중";
+    got[d.id]=merge(d.id,d);
+  };
+  const show=()=>{
+    const prev=new Map(docsBy[m].map(d=>[d.id,d]));
+    const next=IDS[m].map(k=>{
+      if(!current(k))return prev.get(k);
+      return got[k]||prev.get(k)||{id:k,name:NAMES[k]||k,posts:[],_loading:true};
+    }).filter(Boolean);
+    if(next.some(d=>prev.get(d.id)!==d))setDocs(m,next);
+    if(fresh_n&&m===mode&&onBoard()){
+      if(window.scrollY>=300)shown+=fresh_n;
+      newBar(fresh_n);
+    }
+    fresh_n=0;
+  };
+  if(API&&!fresh&&!only){
+    try{
+      const signal=window.AbortSignal?.timeout?.(4500);
+      const r=await fetch(feedUrl(m),{signal,cache:recheck?"no-store":"default"});
+      if(r.ok)for(const d of (await r.json()).boards||[])if(d.posts?.length)accept(d);
+    }catch(e){}
+    if(!ids.some(current))return false;
+    show();
   }
-  if(m!=="new") return false;
-  try{
-    const r=await fetch("posts.json?t="+Date.now(),{cache:"no-store"});
-    if(r.ok){const j=await r.json();if(ids.every(id=>owner.get(id)===token))applyFeed(j)}
-  }catch(e){}
-  return false;
+  const missing=API?ids.filter(id=>current(id)&&!got[id]):[];
+  // 한 게시판의 실패가 다른 게시판의 정상 응답이나 더 새로 수집된 백업을 가리지 않게 한다.
+  const backupIds=ids.filter(id=>current(id)&&(!got[id]||got[id].error||Date.now()-stamp(got[id])>120000));
+  const backup=m==="new"&&backupIds.length?(async()=>{
+    try{
+      const r=await fetch("posts.json",{cache:"no-cache",signal:window.AbortSignal?.timeout?.(6500)});
+      if(r.ok)return (await r.json()).boards||[];
+    }catch(e){}
+    return [];
+  })():[];
+  await Promise.all(missing.map(async id=>{
+    let j;
+    try{
+      const r=await fetch(API+"?board="+id+(fresh?"&fresh=1":""),{cache:"no-store",...limit()});
+      if(!r.ok)throw new Error("서버 응답 "+r.status);
+      j=await r.json();
+      if(j.id!==id)throw new Error("게시판 응답 오류");
+      if(!j.posts?.length&&!j.error)j.error="글을 못 읽었어요";
+    }catch(e){
+      j={id,name:NAMES[id],posts:[],error:e.name==="TimeoutError"||e.name==="AbortError"?"응답이 너무 늦어요":"연결 실패"};
+    }
+    if(!current(id))return;
+    accept(j);
+    show();
+  }));
+  for(const d of await backup){
+    if(!backupIds.includes(d.id)||!current(d.id)||!d.posts?.length)continue;
+    const copy={...d,_backup:true};
+    if(newerBoard(copy,got[d.id]))got[d.id]=merge(d.id,copy);
+  }
+  show();
+  if(!recheck&&pending&&ids.every(current))checkAgain(m);
+  return ids.some(id=>current(id)&&got[id]?.posts?.length&&!got[id].error);
 }
 const KEEP=60;
 let started=false, clock=0;
@@ -1343,6 +1397,7 @@ function bindPost(a,li,p){
 let returnPosition;
 window.addEventListener("pageshow",e=>{
   if(e.persisted&&returnPosition)restorePosition(returnPosition);
+  if(e.persisted)resumeBoard();
   // 브라우저가 이전 픽셀 좌표로 덮어쓰지 않게 방문 기록 이동이 끝난 뒤 자동 복구를 켠다.
   if(history.state?.moaReturn)requestAnimationFrame(()=>{if(!returnPosition)history.scrollRestoration="auto"});
   returnPosition=null;
@@ -1412,7 +1467,7 @@ function restorePosition(s){
   requestAnimationFrame(place);
 }
 // 백그라운드에서 연 시작 페이지는 실제로 보는 순간 처음 한 번만 읽는다.
-// 복귀할 때는 읽음·설정과 경과 시간만 반영하고 글 목록은 새로 요청하지 않는다.
+// 복귀할 때 지난 확인 이후 1분 이상 지났으면 새 글도 확인한다.
 function resumeBoard(){
   clearInterval(clock);
   if(!onBoard())return;
@@ -1432,10 +1487,11 @@ function resumeBoard(){
   if(changedKeys.size)flushStorage();
   if(dirtyFeed||dirtySide)queuePaint(mode);
   ensureHot();
-  tick();clock=setInterval(tick,60000);
+  tick();refreshVisible();clock=setInterval(()=>{tick();refreshVisible()},60000);
   if(window.scrollY>0)keepGoing();
 }
 document.addEventListener("visibilitychange",resumeBoard);
+window.addEventListener("online",resumeBoard);
 wide.addEventListener?.("change",ensureHot);
 /* 새 글 알림 띠: 아래를 보고 있을 때 새 글이 들어오면 띄우고, 누르면 맨 위로 */
 let newCount=0;
@@ -1475,7 +1531,7 @@ function setMode(m){
   document.getElementById("feedEmpty").textContent=m==="hot"?"개념글과 불펜 베스트를 불러오는 중이에요.":"게시판에서 최신 글을 불러오는 중이에요.";
   renderFeed();
   if(compact)window.scrollTo(0,foldAt+52);
-  if(!docsBy[m].length&&!loadingM[m]) loadFeed(false,m);
+  refreshVisible();
 }
 document.getElementById("modeNew").onclick=()=>setMode("new");
 document.getElementById("modeHot").onclick=()=>setMode("hot");
@@ -1485,10 +1541,7 @@ document.getElementById("hotAll").onclick=()=>{setMode("hot");
 
 /* 새로고침: 게시판에서 바로 다시 읽는다. 서버가 안 되면 GitHub가 30분마다 저장하는 posts.json이라도 보여준다. */
 function note(html){const n=document.getElementById("refreshNote");n.hidden=!html;n.innerHTML=html||""}
-async function fetchLatest(){
-  const r=await fetch("posts.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return null;
-  const j=await r.json(); setDocs("new",(j.boards||[]).filter(d=>(d.posts||[]).length||d.error)); return j.updatedAt||"";
-}
+
 async function retryBoards(ids){
   note("다시 불러오는 중이에요.");
   const ok=await loadFeed(true,mode,ids);
@@ -1498,18 +1551,18 @@ document.getElementById("refreshBtn").onclick=async()=>{
   const b=document.getElementById("refreshBtn"); b.disabled=true;
   // 새로고침으로 들어온 글에 N 표시: 이 탭에서 지금까지 보던 목록이 기준
   seenBase=Object.assign({},seenBase,newestBy(docsBy.new));
-  if(API){
-    note("게시판에서 바로 읽어오는 중이에요.");
-    // 넓은 화면에서는 왼쪽 칸 인기글도 같이 새로 읽는다
-    if(mode==="new"&&wide.matches)loadFeed(true,"hot");
-    const target=mode,ok=await loadFeed(true,target); b.disabled=false;
+  note("게시판에서 바로 읽어오는 중이에요.");
+  if(mode==="new"&&wide.matches)loadFeed(true,"hot");
+  const target=mode;
+  try{
+    const ok=await loadFeed(true,target);
     if(target!==mode){note("");return}
-    if(ok){note(feedDocs.some(d=>d.error)?"일부 게시판은 이전 글을 표시해요.":"방금 새로 모았어요.");setTimeout(()=>note(""),4000);return}
-    if(mode==="hot"||feedDocs.some(d=>(d.posts||[]).length)){note("지금 게시판에 연결이 잘 안 돼요. 보던 글은 그대로 두었어요. 잠시 뒤 다시 눌러 주세요.");return}
-  }
-  try{await fetchLatest()}catch(e){}
-  b.disabled=false;
-  note("지금 게시판에 연결이 잘 안 돼요. 잠시 뒤 다시 눌러 주세요.");
+    if(!ok)note("지금 새 글을 확인하지 못했어요. 잠시 뒤 다시 확인할게요.");
+    else if(feedDocs.some(d=>d.error))note("일부 게시판은 이전 글을 표시해요.");
+    else if(feedDocs.some(d=>d._backup))note("일부 게시판은 백업 목록을 표시해요.");
+    else note("게시판을 확인했어요.");
+    setTimeout(()=>note(""),4000);
+  }finally{b.disabled=false}
 };
 /* 맨 위로 버튼: 많이 내려가면 오른쪽 아래에 나온다 */
 {const t=document.getElementById("toTop");
