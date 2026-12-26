@@ -1,4 +1,4 @@
-"""모아에서 사용하는 게시판 5곳의 최근 글을 긁어 posts.json 으로 저장한다. GitHub Actions 에서 30분마다 실행."""
+"""모아의 최근 글 5개 목록과 인기글 7개 목록을 posts.json에 따로 보관한다."""
 import json, re, sys, time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -25,6 +25,16 @@ BOARDS = [
      "url": "https://mlbpark.donga.com/mp/b.php?b=bullpen"},
     {"id": "dc-ai_utilize", "name": "AI 활용 갤러리", "kind": "dc", "key": "ai_utilize",
      "url": "https://m.dcinside.com/board/ai_utilize"},
+]
+
+HOT = [
+    dict(b, id="hot-" + b["id"], name=b["name"].replace(" 갤러리", " 개념글"),
+         recommend=True, url=b["url"] + "?recommend=1")
+    for b in BOARDS if b["kind"] == "dc"
+] + [
+    dict(id="hot-mlb-" + key, name="불펜 최다" + label, kind="mlbpark",
+         key="bullpen", best=key, url="https://mlbpark.donga.com/mp/best.php?b=bullpen&m=" + key)
+    for key, label in (("like", "추천"), ("view", "조회"), ("reply", "댓글"))
 ]
 
 S = requests.Session()
@@ -85,12 +95,15 @@ def parse_time(s):
 
 def dc(b):
     key = b["key"]
+    params = {"id": key}
+    if b.get("recommend"):
+        params["exception_mode"] = "recommend"
     # 일반/마이너/미니 갤러리 순서로 시도 (PC 목록은 정확한 작성 시각을 준다)
     for base in ("https://gall.dcinside.com/board/lists/",
                  "https://gall.dcinside.com/mgallery/board/lists/",
                  "https://gall.dcinside.com/mini/board/lists/"):
         try:
-            soup = get(base, params={"id": key})
+            soup = get(base, params=params)
         except requests.HTTPError:
             continue
         rows = soup.select("tr.ub-content")
@@ -116,6 +129,10 @@ def dc(b):
                 "author": (w.get("data-nick") if w else "") or txt(w),
                 "time": parse_time((d.get("title") if d else "") or txt(d)),
                 "comments": num(txt(tr.select_one("span.reply_num"))),
+                "head": subj if subj != "일반" else "",
+                "likes": num(txt(tr.select_one("td.gall_recommend"))),
+                "media": "video" if "movie" in tr.get("data-type", "") else
+                         "pic" if re.search("pic|img", tr.get("data-type", "")) else "",
             })
         if posts:
             t = txt(soup.select_one("title")).split(" - ")[0].strip()
@@ -219,7 +236,10 @@ def fmkorea_parse(soup):
 
 
 def mlbpark(b):
-    soup = get("https://mlbpark.donga.com/mp/b.php", params={"b": b["key"], "m": "list"})
+    if b.get("best"):
+        soup = get(b["url"])
+    else:
+        soup = get("https://mlbpark.donga.com/mp/b.php", params={"b": b["key"], "m": "list"})
     posts = []
     for tr in soup.select("table.tbl_type01 tbody tr"):
         tds = tr.find_all("td")
@@ -234,22 +254,20 @@ def mlbpark(b):
             "author": txt(tr.select_one(".nick")),
             "time": parse_time(txt(tr.select_one(".date"))),
             "comments": num(txt(tr.select_one(".replycnt"))),
+            "head": txt(tr.select_one(".list_word")),
+            "media": "pic" if tr.select_one(".icon_img") else "",
         })
     if not posts:
         raise RuntimeError("엠팍 목록을 찾지 못함")
-    return posts
+    return posts[:20] if b.get("best") else posts
 
 
 PARSERS = {"dc": dc, "fmkorea": fmkorea, "mlbpark": mlbpark}
 
 
-def main(out="posts.json"):
-    try:
-        old = {x["id"]: x for x in json.load(open(out, encoding="utf-8"))["boards"]}
-    except Exception:
-        old = {}
+def collect(boards, old):
     result = []
-    for b in BOARDS:
+    for b in boards:
         # 화면에서 제외한 펨코의 세 번의 연결 대기가 나머지 게시판을 지연시키지 않게 한다.
         if b["kind"] == "fmkorea":
             continue
@@ -267,9 +285,20 @@ def main(out="posts.json"):
             print(f"[실패] {b['name']}: {e}", file=sys.stderr)
         result.append(entry)
         time.sleep(1.5)
+    return result
+
+
+def main(out="posts.json"):
+    try:
+        with open(out, encoding="utf-8") as f:
+            saved = json.load(f)
+        old = {x["id"]: x for k in ("boards", "hot") for x in saved.get(k, [])}
+    except (OSError, ValueError, KeyError):
+        old = {}
+    result = {"boards": collect(BOARDS, old), "hot": collect(HOT, old)}
     now = datetime.now(KST).replace(microsecond=0).isoformat()
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": now, "boards": result}, f, ensure_ascii=False, indent=1)
+        json.dump({"updatedAt": now, **result}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
