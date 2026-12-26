@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T03:01:13+09:00",
+ "updatedAt": "2026-12-27T03:02:29+09:00",
  "boards": [
   {
    "id": "dc-marvelsnap",
@@ -307,7 +307,7 @@
      "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-27T03:00:48+09:00"
+   "updatedAt": "2026-12-27T03:02:06+09:00"
   },
   {
    "id": "dc-bh",
@@ -615,7 +615,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:00:50+09:00"
+   "updatedAt": "2026-12-27T03:02:08+09:00"
   },
   {
    "id": "dc-thesingularity",
@@ -633,11 +633,21 @@
      "media": ""
     },
     {
+     "title": "어릴때 레고같은거 좋아했는데 커서도 똑같은거 같음",
+     "url": "https://m.dcinside.com/board/thesingularity/1644446",
+     "author": "ㅇㅇ",
+     "time": "2026-12-27T03:01:36+09:00",
+     "comments": 0,
+     "head": "",
+     "likes": 0,
+     "media": "pic"
+    },
+    {
      "title": "솔직히말하자 20억 있으면  지금 쓰는게낫냐 아니면 가치보존해서 10년뒤 가치가있을까?",
      "url": "https://m.dcinside.com/board/thesingularity/1644445",
      "author": "가즈앙",
      "time": "2026-12-27T03:00:34+09:00",
-     "comments": 0,
+     "comments": 2,
      "head": "",
      "likes": 0,
      "media": ""
@@ -647,7 +657,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1644444",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:59:40+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -677,9 +687,9 @@
      "url": "https://m.dcinside.com/board/thesingularity/1644441",
      "author": "오르페옹",
      "time": "2026-12-27T02:58:19+09:00",
-     "comments": 4,
+     "comments": 8,
      "head": "",
-     "likes": 0,
+     "likes": 1,
      "media": "pic"
     },
     {
@@ -687,7 +697,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1644440",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:56:55+09:00",
-     "comments": 7,
+     "comments": 8,
      "head": "",
      "likes": 0,
      "media": ""
@@ -717,7 +727,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1644437",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:54:17+09:00",
-     "comments": 3,
+     "comments": 4,
      "head": "",
      "likes": 0,
      "media": ""
@@ -911,19 +921,9 @@
      "head": "",
      "likes": 0,
      "media": ""
-    },
-    {
-     "title": "AI활용능력! 프롬프트 엔지니어링!!",
-     "url": "https://m.dcinside.com/board/thesingularity/1644417",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:36:38+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-27T03:00:52+09:00"
+   "updatedAt": "2026-12-27T03:02:10+09:00"
   },
   {
    "id": "mlb-bullpen",
@@ -931,11 +931,29 @@
    "url": "https://mlbpark.donga.com/mp/b.php?b=bullpen",
    "posts": [
     {
+     "title": "우리나라는 왜 세계적인 건축가가 안나오나요?",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820235&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "강슬기",
+     "time": "2026-12-27T03:01:27+09:00",
+     "comments": 0,
+     "head": "사회",
+     "media": ""
+    },
+    {
+     "title": "누군지 알려주세요",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820232&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "아우라파크",
+     "time": "2026-12-27T03:01:25+09:00",
+     "comments": 0,
+     "head": "19금",
+     "media": "pic"
+    },
+    {
      "title": "장카설유는 취향 차이일 뿐이다?",
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820229&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "스티븐제라",
      "time": "2026-12-27T02:58:20+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "VS",
      "media": ""
     },
@@ -1048,6 +1066,15 @@
      "media": ""
     },
     {
+     "title": "무표 물티슈 82평량 70매 20팩",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120819586&b=bullpen&m=view&select=spf&query=%ED%95%AB%EB%94%9C",
+     "author": "볼보이2",
+     "time": "2026-12-27T00:30:34+09:00",
+     "comments": 0,
+     "head": "핫딜",
+     "media": "pic"
+    },
+    {
      "title": "시바앞에 짖짖 따라하는 인형 놨더니 생긴일",
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820169&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "몽멍이",
@@ -1064,15 +1091,6 @@
      "comments": 5,
      "head": "썰",
      "media": ""
-    },
-    {
-     "title": "초록매실 스파클링 제로, 350ml, 20개",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120819632&b=bullpen&m=view&select=spf&query=%ED%95%AB%EB%94%9C",
-     "author": "볼보이2",
-     "time": "2026-12-27T00:39:18+09:00",
-     "comments": 0,
-     "head": "핫딜",
-     "media": "pic"
     },
     {
      "title": "폴 블랑코 신곡 인거 같은데 노래 잘 뽑았네요",
@@ -1181,27 +1199,9 @@
      "comments": 7,
      "head": "방송",
      "media": ""
-    },
-    {
-     "title": "나의아저씨 2화까지 봤는데..이걸로 페미들 난리친거 웃기네요",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820112&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=facebook.com",
-     "author": "은퇴하고파",
-     "time": "2026-12-27T02:00:59+09:00",
-     "comments": 2,
-     "head": "방송",
-     "media": ""
-    },
-    {
-     "title": "투어스 도훈 정도면 여자들 술서겠죠?",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202612270120820100&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "단테리",
-     "time": "2026-12-27T01:53:55+09:00",
-     "comments": 4,
-     "head": "아이돌",
-     "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-27T03:00:55+09:00"
+   "updatedAt": "2026-12-27T03:02:12+09:00"
   },
   {
    "id": "dc-ai_utilize",
@@ -1233,7 +1233,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/279358",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:59:11+09:00",
-     "comments": 2,
+     "comments": 5,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -1243,7 +1243,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/279357",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:58:29+09:00",
-     "comments": 9,
+     "comments": 10,
      "head": "",
      "likes": 0,
      "media": ""
@@ -1339,16 +1339,6 @@
      "media": ""
     },
     {
-     "title": "나 방금 ㅈㄴ 무서운거봄",
-     "url": "https://m.dcinside.com/board/ai_utilize/279346",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:53:19+09:00",
-     "comments": 7,
-     "head": "",
-     "likes": 9,
-     "media": "pic"
-    },
-    {
      "title": "지금 만드는 중인거",
      "url": "https://m.dcinside.com/board/ai_utilize/279347",
      "author": "ㅇㅇ",
@@ -1357,6 +1347,16 @@
      "head": "",
      "likes": 3,
      "media": "video"
+    },
+    {
+     "title": "나 방금 ㅈㄴ 무서운거봄",
+     "url": "https://m.dcinside.com/board/ai_utilize/279346",
+     "author": "ㅇㅇ",
+     "time": "2026-12-27T02:53:19+09:00",
+     "comments": 7,
+     "head": "",
+     "likes": 9,
+     "media": "pic"
     },
     {
      "title": "요즘 너무 ai만 붙잡고있으니까",
@@ -1413,7 +1413,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/279340",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:51:35+09:00",
-     "comments": 4,
+     "comments": 5,
      "head": "",
      "likes": 1,
      "media": "pic"
@@ -1493,7 +1493,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/279332",
      "author": "ㅇㅇ",
      "time": "2026-12-27T02:43:35+09:00",
-     "comments": 11,
+     "comments": 12,
      "head": "",
      "likes": 3,
      "media": "pic"
@@ -1509,7 +1509,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:00:57+09:00"
+   "updatedAt": "2026-12-27T03:02:14+09:00"
   }
  ],
  "hot": [
@@ -1519,363 +1519,314 @@
    "url": "https://m.dcinside.com/board/marvelsnap?recommend=1",
    "posts": [
     {
-     "title": "인피에 1풀유저 없냐",
-     "url": "https://m.dcinside.com/board/marvelsnap/666757",
-     "author": "ㅇ♡",
-     "time": "2026-12-27T02:54:26+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
+     "title": "⚡마블 스냅 가이드 모음",
+     "url": "https://m.dcinside.com/board/marvelsnap/666675",
+     "author": "lilpan",
+     "time": "2026-12-26T17:54:18+09:00",
+     "comments": 16,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 11,
      "media": "pic"
     },
     {
-     "title": "복귀유저인데",
-     "url": "https://m.dcinside.com/board/marvelsnap/666756",
+     "title": "마블스냅 3일차 인피니티 달성 + 덱리 공유",
+     "url": "https://m.dcinside.com/board/marvelsnap/666547",
+     "author": "ㅇ♡",
+     "time": "2026-12-26T00:24:14+09:00",
+     "comments": 17,
+     "head": "🗂️덱",
+     "likes": 19,
+     "media": "pic"
+    },
+    {
+     "title": "뉴비 복귀  딱 오면 일단",
+     "url": "https://m.dcinside.com/board/marvelsnap/666454",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:35:20+09:00",
+     "time": "2026-12-25T14:18:06+09:00",
      "comments": 2,
      "head": "",
-     "likes": 0,
+     "likes": 9,
      "media": ""
     },
     {
-     "title": "테두리 1 vs 2",
-     "url": "https://m.dcinside.com/board/marvelsnap/666755",
-     "author": "Aste",
-     "time": "2026-12-27T02:28:16+09:00",
-     "comments": 0,
+     "title": "오늘 친구들끼리 볼려고했는데",
+     "url": "https://m.dcinside.com/board/marvelsnap/666451",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T14:02:04+09:00",
+     "comments": 4,
      "head": "",
-     "likes": 0,
+     "likes": 9,
+     "media": ""
+    },
+    {
+     "title": "비틱주의) 테마팩 주빌리 떤냐 ㅋㅋㅋㅋㅋㅋㅋㅋ",
+     "url": "https://m.dcinside.com/board/marvelsnap/666416",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T10:28:19+09:00",
+     "comments": 7,
+     "head": "",
+     "likes": 14,
      "media": "pic"
     },
     {
-     "title": "인피찍으니까 흥미 팍식네",
-     "url": "https://m.dcinside.com/board/marvelsnap/666754",
+     "title": "스냅 해외마켓 평점 4.7복구",
+     "url": "https://m.dcinside.com/board/marvelsnap/666342",
+     "author": "ㅇㅇ",
+     "time": "2026-12-24T20:41:22+09:00",
+     "comments": 3,
+     "head": "",
+     "likes": 14,
+     "media": "pic"
+    },
+    {
+     "title": "2일차찍먹뉴비의 게임분석",
+     "url": "https://m.dcinside.com/board/marvelsnap/666329",
      "author": "ㅇ♡",
-     "time": "2026-12-27T02:26:30+09:00",
+     "time": "2026-12-24T19:51:51+09:00",
+     "comments": 22,
+     "head": "",
+     "likes": 18,
+     "media": "pic"
+    },
+    {
+     "title": "이새끼 솔직히 멋지면 개추.. ㄹㅇ",
+     "url": "https://m.dcinside.com/board/marvelsnap/666295",
+     "author": "ㅇㅇ",
+     "time": "2026-12-24T15:29:27+09:00",
+     "comments": 4,
+     "head": "스플릿",
+     "likes": 10,
+     "media": "pic"
+    },
+    {
+     "title": "마블스냅 재밌게 하는 방법",
+     "url": "https://m.dcinside.com/board/marvelsnap/666294",
+     "author": "ㅇㅇ",
+     "time": "2026-12-24T15:18:28+09:00",
+     "comments": 16,
+     "head": "",
+     "likes": 9,
+     "media": "video"
+    },
+    {
+     "title": "❓뉴비) 나도 이젠 덱 메이커?! (메타와 테크)",
+     "url": "https://m.dcinside.com/board/marvelsnap/666148",
+     "author": "lilpan",
+     "time": "2026-12-23T20:51:11+09:00",
+     "comments": 7,
+     "head": "공략/ 공략/팁",
+     "likes": 12,
+     "media": "pic"
+    },
+    {
+     "title": "히히 해외 유튜버가 내덱 카피해감",
+     "url": "https://m.dcinside.com/board/marvelsnap/666105",
+     "author": "헌터킬러",
+     "time": "2026-12-23T15:20:57+09:00",
+     "comments": 12,
+     "head": "",
+     "likes": 12,
+     "media": ""
+    },
+    {
+     "title": "스압) 마블스냅 캐릭터 실사판 - 3코스트 캐릭터들 2편",
+     "url": "https://m.dcinside.com/board/marvelsnap/665629",
+     "author": "한뉴뉴",
+     "time": "2026-12-20T17:05:43+09:00",
      "comments": 9,
      "head": "",
-     "likes": 0,
+     "likes": 12,
      "media": "pic"
     },
     {
-     "title": "가진 4~5풀 이건데 할수있는덱이 있나?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666753",
-     "author": "가짜자유",
-     "time": "2026-12-27T02:20:06+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "복귀 3일만에 인피찍었다",
-     "url": "https://m.dcinside.com/board/marvelsnap/666752",
-     "author": "가짜자유",
-     "time": "2026-12-27T02:04:19+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 1,
-     "media": "pic"
-    },
-    {
-     "title": "드랲 레전더리 제일 많이 고른듯",
-     "url": "https://m.dcinside.com/board/marvelsnap/666751",
-     "author": "FallOutBo",
-     "time": "2026-12-27T01:49:40+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 1,
-     "media": "pic"
-    },
-    {
-     "title": "컬렉션초록작 << 이거걍레전드효율충이었네..",
-     "url": "https://m.dcinside.com/board/marvelsnap/666750",
-     "author": "ㅇ♡",
-     "time": "2026-12-27T01:45:58+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "개시발이거커스텀카드지정선택못함??",
-     "url": "https://m.dcinside.com/board/marvelsnap/666749",
-     "author": "ㅇ♡",
-     "time": "2026-12-27T01:33:25+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "오늘 복귀한 유저",
-     "url": "https://m.dcinside.com/board/marvelsnap/666748",
-     "author": "한",
-     "time": "2026-12-27T01:25:09+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "빅토리아 핸드 핌 입자로 생성된 건",
-     "url": "https://m.dcinside.com/board/marvelsnap/666747",
-     "author": "망고대왕",
-     "time": "2026-12-27T01:23:55+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "이번에 5풀 카드팩에서 나온 카드들인데 이거 다 비주류임?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666746",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T01:07:15+09:00",
+     "title": "리딤 받아가라",
+     "url": "https://m.dcinside.com/board/marvelsnap/666025",
+     "author": "끼동",
+     "time": "2026-12-23T09:27:19+09:00",
      "comments": 7,
      "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "질문있어요",
-     "url": "https://m.dcinside.com/board/marvelsnap/666745",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T00:57:11+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
+     "likes": 18,
      "media": "pic"
     },
     {
-     "title": "늅 할인 4풀도 다 살까?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666744",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T00:33:19+09:00",
-     "comments": 6,
+     "title": "앤티크골드 테두리덱",
+     "url": "https://m.dcinside.com/board/marvelsnap/665932",
+     "author": "sunday",
+     "time": "2026-12-22T16:58:43+09:00",
+     "comments": 5,
      "head": "",
-     "likes": 0,
+     "likes": 11,
      "media": "pic"
     },
     {
-     "title": "이번 전후열 카드들 평가가 어떰?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666743",
+     "title": "스냅컴플 본인 카드로 덱 검색하는 방법",
+     "url": "https://m.dcinside.com/board/marvelsnap/665878",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T00:24:21+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "할인팩 결산",
-     "url": "https://m.dcinside.com/board/marvelsnap/666742",
-     "author": "알비RB",
-     "time": "2026-12-27T00:23:00+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
+     "time": "2026-12-22T10:29:01+09:00",
+     "comments": 10,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 11,
      "media": "pic"
     },
     {
-     "title": "드래프트 덱짜는거 어렵다",
-     "url": "https://m.dcinside.com/board/marvelsnap/666741",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T00:22:09+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "상대좀갤 나 좀갤인데",
-     "url": "https://m.dcinside.com/board/marvelsnap/666740",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T00:18:18+09:00",
+     "title": "슈퍼스타 뭐하러 먹노",
+     "url": "https://m.dcinside.com/board/marvelsnap/665818",
+     "author": "소카",
+     "time": "2026-12-21T21:55:50+09:00",
      "comments": 3,
      "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "오늘의 드래프트",
-     "url": "https://m.dcinside.com/board/marvelsnap/666739",
-     "author": "바삭한감자튀김",
-     "time": "2026-12-27T00:11:58+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
+     "likes": 13,
      "media": "pic"
     },
     {
-     "title": "복귀하고 약 20일동안 모은카드들인데 어떰?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666738",
+     "title": "스냅존&언탭 긁_1221",
+     "url": "https://m.dcinside.com/board/marvelsnap/665806",
+     "author": "lilpan",
+     "time": "2026-12-21T20:14:25+09:00",
+     "comments": 15,
+     "head": "🗂️덱",
+     "likes": 16,
+     "media": "pic"
+    },
+    {
+     "title": "그뭔씹 189화: 스틱 그뭔씹 해보자",
+     "url": "https://m.dcinside.com/board/marvelsnap/665778",
+     "author": "그뭔씹",
+     "time": "2026-12-21T17:41:24+09:00",
+     "comments": 5,
+     "head": "영화/ 영화/만화",
+     "likes": 12,
+     "media": "pic"
+    },
+    {
+     "title": "스냅하면서 생긴일과 느낀점2",
+     "url": "https://m.dcinside.com/board/marvelsnap/665696",
+     "author": "아구몬",
+     "time": "2026-12-21T03:26:48+09:00",
+     "comments": 11,
+     "head": "",
+     "likes": 12,
+     "media": "pic"
+    },
+    {
+     "title": "2026년 후반기 카드매출 그래도 2위했네",
+     "url": "https://m.dcinside.com/board/marvelsnap/665616",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T00:10:12+09:00",
+     "time": "2026-12-20T15:41:45+09:00",
+     "comments": 16,
+     "head": "",
+     "likes": 13,
+     "media": "pic"
+    },
+    {
+     "title": "coccia) 12월 3주차 메타리포트",
+     "url": "https://m.dcinside.com/board/marvelsnap/665564",
+     "author": "견과",
+     "time": "2026-12-20T09:42:30+09:00",
+     "comments": 8,
+     "head": "🗂️덱",
+     "likes": 8,
+     "media": "pic"
+    },
+    {
+     "title": "수치사한 게이야 도망가지 마라",
+     "url": "https://m.dcinside.com/board/marvelsnap/665554",
+     "author": "ㅇㅇ",
+     "time": "2026-12-20T08:02:18+09:00",
+     "comments": 10,
+     "head": "",
+     "likes": 11,
+     "media": "pic"
+    },
+    {
+     "title": "2027 마블 스냅 뉴비 가이드!",
+     "url": "https://m.dcinside.com/board/marvelsnap/665549",
+     "author": "lilpan",
+     "time": "2026-12-20T04:34:37+09:00",
+     "comments": 17,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 31,
+     "media": "pic"
+    },
+    {
+     "title": "안녕하세요 뉴비입니다 너무 재밌습니다",
+     "url": "https://m.dcinside.com/board/marvelsnap/665545",
+     "author": "2001",
+     "time": "2026-12-20T02:58:20+09:00",
+     "comments": 13,
+     "head": "",
+     "likes": 16,
+     "media": ""
+    },
+    {
+     "title": "84큐브먹은 문스톤 헬리캐리어덱",
+     "url": "https://m.dcinside.com/board/marvelsnap/665502",
+     "author": "헌터킬러",
+     "time": "2026-12-19T22:06:54+09:00",
+     "comments": 22,
+     "head": "🗂️덱",
+     "likes": 9,
+     "media": "pic"
+    },
+    {
+     "title": "뉴비/복귀들만! 리딤코드",
+     "url": "https://m.dcinside.com/board/marvelsnap/665458",
+     "author": "ㅇㅇ",
+     "time": "2026-12-19T16:20:11+09:00",
      "comments": 3,
-     "head": "",
-     "likes": 0,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 10,
      "media": "pic"
     },
     {
-     "title": "복귀하고 모은 5풀쭉보는데 지금은 에볼말고 안쓰이는건가요?",
-     "url": "https://m.dcinside.com/board/marvelsnap/666737",
-     "author": "luxiebel",
-     "time": "2026-12-27T00:08:23+09:00",
-     "comments": 7,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "뉴비 인피 8000등달성",
-     "url": "https://m.dcinside.com/board/marvelsnap/666736",
+     "title": "뉴비 이해했다!",
+     "url": "https://m.dcinside.com/board/marvelsnap/665427",
      "author": "ㅇㅇ",
-     "time": "2026-12-26T23:59:00+09:00",
-     "comments": 1,
+     "time": "2026-12-19T13:42:43+09:00",
+     "comments": 10,
      "head": "",
-     "likes": 1,
-     "media": "pic"
-    },
-    {
-     "title": "다들 골드 수급 어케함??",
-     "url": "https://m.dcinside.com/board/marvelsnap/666735",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:51:39+09:00",
-     "comments": 7,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "뉴비들에게 해주고싶은 조언단한가지",
-     "url": "https://m.dcinside.com/board/marvelsnap/666734",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:46:14+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
+     "likes": 10,
      "media": ""
     },
     {
-     "title": "복귀뉴비가 돌릴덱 이거밖에없나..",
-     "url": "https://m.dcinside.com/board/marvelsnap/666733",
+     "title": "둠가드 웹샵코드 DOOMGUARD2026",
+     "url": "https://m.dcinside.com/board/marvelsnap/665364",
      "author": "ㅇㅇ",
-     "time": "2026-12-26T23:45:38+09:00",
+     "time": "2026-12-19T09:10:34+09:00",
+     "comments": 8,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 13,
+     "media": "pic"
+    },
+    {
+     "title": "아",
+     "url": "https://m.dcinside.com/board/marvelsnap/665349",
+     "author": "ㅇㅇ",
+     "time": "2026-12-19T05:38:19+09:00",
+     "comments": 13,
+     "head": "",
+     "likes": 20,
+     "media": "pic"
+    },
+    {
+     "title": "▪+스냅컴플/인게임/스냅존 호환용",
+     "url": "https://m.dcinside.com/board/marvelsnap/665242",
+     "author": "lilpan",
+     "time": "2026-12-18T18:10:34+09:00",
      "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "아니오늘글리젠머선일이고",
-     "url": "https://m.dcinside.com/board/marvelsnap/666732",
-     "author": "특수목적고닉",
-     "time": "2026-12-26T23:32:32+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "스콜피온 덱",
-     "url": "https://m.dcinside.com/board/marvelsnap/666731",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:21:20+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "카드 DB같은 사이트 어디없나",
-     "url": "https://m.dcinside.com/board/marvelsnap/666730",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:10:16+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
+     "head": "ℹ️정 ℹ️정보",
+     "likes": 9,
      "media": ""
-    },
-    {
-     "title": "화퀸 쓰고 싶어서 하는 덱",
-     "url": "https://m.dcinside.com/board/marvelsnap/666729",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:09:25+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "이 덱 어떻게 굴리는건지 알려주십쇼",
-     "url": "https://m.dcinside.com/board/marvelsnap/666728",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T23:03:08+09:00",
-     "comments": 9,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-27T03:00:59+09:00"
+   "updatedAt": "2026-12-27T03:02:16+09:00",
+   "verified": true
   },
   {
    "id": "hot-dc-bh",
    "name": "보호직 개념글",
    "url": "https://m.dcinside.com/board/bh?recommend=1",
    "posts": [
-    {
-     "title": "9급 8급까지만 잘 넘기면 소년원 갈 일 없잖아?",
-     "url": "https://m.dcinside.com/board/bh/61950",
-     "author": "보갤러",
-     "time": "2026-12-26T21:37:40+09:00",
-     "comments": 8,
-     "head": "",
-     "likes": 2,
-     "media": ""
-    },
-    {
-     "title": "지방원은",
-     "url": "https://m.dcinside.com/board/bh/61949",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T21:28:00+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "9급) 형사정책 공부는 어캐하시나요",
-     "url": "https://m.dcinside.com/board/bh/61948",
-     "author": "56321",
-     "time": "2026-12-26T20:56:10+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "지방원이라는게 서울원빼고 다 지방원인거냐??",
-     "url": "https://m.dcinside.com/board/bh/61947",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T20:47:00+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "창원공단인데 중소생산직도 1명뽑는데 수십명지원함",
-     "url": "https://m.dcinside.com/board/bh/61946",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T20:46:49+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
     {
      "title": "소년원 현재 문제점 분석",
      "url": "https://m.dcinside.com/board/bh/61945",
@@ -1887,46 +1838,6 @@
      "media": ""
     },
     {
-     "title": "지방원에 헬소를 가져다대고 있노",
-     "url": "https://m.dcinside.com/board/bh/61944",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T19:19:33+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 7,
-     "media": ""
-    },
-    {
-     "title": "소년원은 젊은 7급이 진짜 너무 필요하다",
-     "url": "https://m.dcinside.com/board/bh/61943",
-     "author": "보갤러",
-     "time": "2026-12-26T19:15:20+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 3,
-     "media": ""
-    },
-    {
-     "title": "업무연락 = 꼬리자르기",
-     "url": "https://m.dcinside.com/board/bh/61941",
-     "author": "보갤러",
-     "time": "2026-12-26T17:58:44+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 2,
-     "media": ""
-    },
-    {
-     "title": "보호관찰소에 민원실이 있음?",
-     "url": "https://m.dcinside.com/board/bh/61940",
-     "author": "보갤러",
-     "time": "2026-12-26T16:40:38+09:00",
-     "comments": 8,
-     "head": "",
-     "likes": 2,
-     "media": ""
-    },
-    {
      "title": "화가나서 글올립니당ㅜㅜ",
      "url": "https://m.dcinside.com/board/bh/61938",
      "author": "보갤러",
@@ -1934,16 +1845,6 @@
      "comments": 6,
      "head": "",
      "likes": 15,
-     "media": ""
-    },
-    {
-     "title": "1월에 8급 평균적으로 몇기가 승진하는거임?",
-     "url": "https://m.dcinside.com/board/bh/61937",
-     "author": "보갤러",
-     "time": "2026-12-26T13:48:39+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 0,
      "media": ""
     },
     {
@@ -1967,16 +1868,6 @@
      "media": ""
     },
     {
-     "title": "다음 주면 올해도 끝",
-     "url": "https://m.dcinside.com/board/bh/61934",
-     "author": "보갤러",
-     "time": "2026-12-26T11:50:53+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
      "title": "문제는 그 서기관이다",
      "url": "https://m.dcinside.com/board/bh/61931",
      "author": "ㅇㅇ",
@@ -1984,36 +1875,6 @@
      "comments": 17,
      "head": "",
      "likes": 25,
-     "media": ""
-    },
-    {
-     "title": "여기서 백날 떠들어봐야 소용없다",
-     "url": "https://m.dcinside.com/board/bh/61930",
-     "author": "보갤러",
-     "time": "2026-12-26T10:54:49+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 1,
-     "media": ""
-    },
-    {
-     "title": "대상자 숫자가 적으면 다닐만한 직렬임",
-     "url": "https://m.dcinside.com/board/bh/61929",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T10:47:21+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "앞으로 6개월마다 설문지돌리고 평가등급 체크하는 거 토나오네",
-     "url": "https://m.dcinside.com/board/bh/61928",
-     "author": "보갤러",
-     "time": "2026-12-26T09:57:46+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 2,
      "media": ""
     },
     {
@@ -2027,107 +1888,248 @@
      "media": ""
     },
     {
-     "title": "다들 속지마라",
-     "url": "https://m.dcinside.com/board/bh/61926",
-     "author": "보갤러",
-     "time": "2026-12-26T08:18:48+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 4,
-     "media": ""
-    },
-    {
-     "title": "ㅋㅋㅋㅋㅋㅋㅋㅋㅋ 백수새끼들 하다하다 이젠",
-     "url": "https://m.dcinside.com/board/bh/61925",
+     "title": "'우린 분명히 지침 내렸다'",
+     "url": "https://m.dcinside.com/board/bh/61903",
      "author": "ㅇㅇ",
-     "time": "2026-12-26T04:47:11+09:00",
-     "comments": 0,
+     "time": "2026-12-25T13:52:00+09:00",
+     "comments": 6,
      "head": "",
-     "likes": 5,
+     "likes": 22,
      "media": ""
     },
     {
-     "title": "좀 내려놓고 생각해보니 괜찮아진거같다",
-     "url": "https://m.dcinside.com/board/bh/61923",
-     "author": "ㅇㅇ",
-     "time": "2026-12-26T04:05:10+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "2027 티오예상",
-     "url": "https://m.dcinside.com/board/bh/61922",
+     "title": "갈수록 업무연락이 변태가 되고있다",
+     "url": "https://m.dcinside.com/board/bh/61899",
      "author": "보갤러",
-     "time": "2026-12-26T00:04:20+09:00",
-     "comments": 0,
+     "time": "2026-12-25T11:12:21+09:00",
+     "comments": 5,
      "head": "",
-     "likes": 0,
+     "likes": 28,
      "media": ""
     },
     {
-     "title": "일을 할거면 하고 나갈 거면 나가고",
-     "url": "https://m.dcinside.com/board/bh/61921",
+     "title": "업무연락 보고 느낀 점",
+     "url": "https://m.dcinside.com/board/bh/61873",
      "author": "보갤러",
-     "time": "2026-12-25T23:48:56+09:00",
-     "comments": 10,
+     "time": "2026-12-24T12:08:40+09:00",
+     "comments": 6,
      "head": "",
-     "likes": 6,
+     "likes": 34,
      "media": ""
     },
     {
-     "title": "백수보단 낫긴한데 30-40년 일할직업은아님",
-     "url": "https://m.dcinside.com/board/bh/61920",
+     "title": "육아시간 쓰는 인간들은 생각 좀 하고 써라",
+     "url": "https://m.dcinside.com/board/bh/61869",
      "author": "보갤러",
-     "time": "2026-12-25T23:41:17+09:00",
-     "comments": 2,
+     "time": "2026-12-23T22:46:38+09:00",
+     "comments": 21,
      "head": "",
-     "likes": 3,
+     "likes": 33,
      "media": ""
     },
     {
-     "title": "보갤에서 티오 걱정하는 글은 처음보네ㅋㅋㅋㅋㅋ",
-     "url": "https://m.dcinside.com/board/bh/61919",
+     "title": "대상자가 살인을 해도 기관장은 승진하잖아",
+     "url": "https://m.dcinside.com/board/bh/61860",
      "author": "보갤러",
-     "time": "2026-12-25T23:23:33+09:00",
-     "comments": 0,
+     "time": "2026-12-23T20:24:47+09:00",
+     "comments": 11,
      "head": "",
-     "likes": 1,
+     "likes": 17,
      "media": ""
     },
     {
-     "title": "경채 질문해도되나요",
-     "url": "https://m.dcinside.com/board/bh/61918",
+     "title": "똥시생인데 아무리봐도 교정=보호 상위호환 같다",
+     "url": "https://m.dcinside.com/board/bh/61858",
      "author": "보갤러",
-     "time": "2026-12-25T23:16:42+09:00",
-     "comments": 2,
+     "time": "2026-12-23T20:12:04+09:00",
+     "comments": 4,
      "head": "",
-     "likes": 1,
+     "likes": 15,
      "media": ""
     },
     {
-     "title": "제가 신규지만 개같이일했거든요??",
-     "url": "https://m.dcinside.com/board/bh/61917",
+     "title": "위험근무 수당 신설",
+     "url": "https://m.dcinside.com/board/bh/61844",
      "author": "보갤러",
-     "time": "2026-12-25T22:25:21+09:00",
+     "time": "2026-12-23T11:00:23+09:00",
+     "comments": 3,
+     "head": "",
+     "likes": 15,
+     "media": "pic"
+    },
+    {
+     "title": "갑질 이력이 있는 걸로 아는데..",
+     "url": "https://m.dcinside.com/board/bh/61833",
+     "author": "보갤러",
+     "time": "2026-12-22T21:06:47+09:00",
+     "comments": 9,
+     "head": "",
+     "likes": 20,
+     "media": ""
+    },
+    {
+     "title": "불평불만이 너무 과하게 많네",
+     "url": "https://m.dcinside.com/board/bh/61824",
+     "author": "보갤러",
+     "time": "2026-12-22T12:52:20+09:00",
      "comments": 7,
      "head": "",
-     "likes": 7,
+     "likes": 16,
      "media": ""
     },
     {
-     "title": "바람막이 근무복 사이즈 바꾸실분 계신가여",
-     "url": "https://m.dcinside.com/board/bh/61915",
+     "title": "60점따리맞고왔으면서 보뽕오짐",
+     "url": "https://m.dcinside.com/board/bh/61823",
+     "author": "ㅇㅇ",
+     "time": "2026-12-22T12:02:07+09:00",
+     "comments": 8,
+     "head": "",
+     "likes": 21,
+     "media": ""
+    },
+    {
+     "title": "예 선배님들의 고충 잘 알았고 갈거면 빨리 좀 가주세요",
+     "url": "https://m.dcinside.com/board/bh/61790",
      "author": "보갤러",
-     "time": "2026-12-25T21:48:00+09:00",
+     "time": "2026-12-21T11:13:18+09:00",
+     "comments": 6,
+     "head": "",
+     "likes": 19,
+     "media": ""
+    },
+    {
+     "title": "사회패배자 조직부적응자 빨리 사표내고 꺼져라",
+     "url": "https://m.dcinside.com/board/bh/61783",
+     "author": "보갤러",
+     "time": "2026-12-20T21:36:15+09:00",
+     "comments": 6,
+     "head": "",
+     "likes": 21,
+     "media": ""
+    },
+    {
+     "title": "그만 좀 처 징징대라 다 알고서 들어온거 아니냐?",
+     "url": "https://m.dcinside.com/board/bh/61774",
+     "author": "보갤러",
+     "time": "2026-12-20T17:54:30+09:00",
      "comments": 2,
      "head": "",
-     "likes": 0,
+     "likes": 18,
+     "media": ""
+    },
+    {
+     "title": "교정직에서 보호직 넘어온 직원이 그러던데",
+     "url": "https://m.dcinside.com/board/bh/61771",
+     "author": "보갤러",
+     "time": "2026-12-20T17:24:29+09:00",
+     "comments": 7,
+     "head": "",
+     "likes": 21,
+     "media": ""
+    },
+    {
+     "title": "고노부가 보호직 비교불가인 이유",
+     "url": "https://m.dcinside.com/board/bh/61764",
+     "author": "ㅇㅇ",
+     "time": "2026-12-20T14:05:29+09:00",
+     "comments": 8,
+     "head": "",
+     "likes": 16,
+     "media": ""
+    },
+    {
+     "title": "장돌뱅이 해결방법",
+     "url": "https://m.dcinside.com/board/bh/61755",
+     "author": "보갤러",
+     "time": "2026-12-19T21:43:24+09:00",
+     "comments": 6,
+     "head": "",
+     "likes": 16,
+     "media": ""
+    },
+    {
+     "title": "본부 작업이 아니리 지방일행, 교행을 왜가?",
+     "url": "https://m.dcinside.com/board/bh/61743",
+     "author": "보갤러",
+     "time": "2026-12-19T19:01:50+09:00",
+     "comments": 4,
+     "head": "",
+     "likes": 17,
+     "media": ""
+    },
+    {
+     "title": "본부 작업 들어온게 확실하다 시발 ㅋㅋ",
+     "url": "https://m.dcinside.com/board/bh/61742",
+     "author": "보갤러",
+     "time": "2026-12-19T18:58:39+09:00",
+     "comments": 9,
+     "head": "",
+     "likes": 35,
+     "media": ""
+    },
+    {
+     "title": "소도 그렇지만 특히 원은 위에 계장 과장 잘못 만나면 인생이 꼬임",
+     "url": "https://m.dcinside.com/board/bh/61738",
+     "author": "보갤러",
+     "time": "2026-12-19T17:50:37+09:00",
+     "comments": 4,
+     "head": "",
+     "likes": 16,
+     "media": ""
+    },
+    {
+     "title": "못버텨서 면직하는 사람",
+     "url": "https://m.dcinside.com/board/bh/61734",
+     "author": "보갤러",
+     "time": "2026-12-19T16:25:07+09:00",
+     "comments": 8,
+     "head": "",
+     "likes": 17,
+     "media": ""
+    },
+    {
+     "title": "담임하다가 이직해야겠다",
+     "url": "https://m.dcinside.com/board/bh/61725",
+     "author": "오늘하루",
+     "time": "2026-12-19T12:56:53+09:00",
+     "comments": 5,
+     "head": "",
+     "likes": 19,
+     "media": ""
+    },
+    {
+     "title": "1x기 탈출성공한 동기들 특징",
+     "url": "https://m.dcinside.com/board/bh/61713",
+     "author": "보갤러",
+     "time": "2026-12-19T00:00:32+09:00",
+     "comments": 4,
+     "head": "",
+     "likes": 17,
+     "media": ""
+    },
+    {
+     "title": "탈출은 지능순",
+     "url": "https://m.dcinside.com/board/bh/61711",
+     "author": "보갤러",
+     "time": "2026-12-18T23:18:06+09:00",
+     "comments": 10,
+     "head": "",
+     "likes": 40,
+     "media": ""
+    },
+    {
+     "title": "지금 보호직이 하나의 직렬이라고 할 수 있나 싶다",
+     "url": "https://m.dcinside.com/board/bh/61707",
+     "author": "보갤러",
+     "time": "2026-12-18T22:13:32+09:00",
+     "comments": 6,
+     "head": "",
+     "likes": 19,
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:01+09:00"
+   "updatedAt": "2026-12-27T03:02:18+09:00",
+   "verified": true
   },
   {
    "id": "hot-dc-thesingularity",
@@ -2135,307 +2137,308 @@
    "url": "https://m.dcinside.com/board/thesingularity?recommend=1",
    "posts": [
     {
-     "title": "스팀 ‘AI 사용’ 표기 게임 추천율, 기존 대비 18%p 낮아",
-     "url": "https://m.dcinside.com/board/thesingularity/1644262",
-     "author": "게임메카",
-     "time": "2026-12-27T00:56:55+09:00",
-     "comments": 0,
-     "head": "뉴스",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "솔직히말하자 20억 있으면  지금 쓰는게낫냐 아니면 가치보존해서 10년뒤 가치가있을까?",
-     "url": "https://m.dcinside.com/board/thesingularity/1644445",
-     "author": "가즈앙",
-     "time": "2026-12-27T03:00:34+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "지피티 돌아버렸노",
-     "url": "https://m.dcinside.com/board/thesingularity/1644444",
+     "title": "지오핫 : 다 끝났다. 아무도 못 막는다 이제.",
+     "url": "https://m.dcinside.com/board/thesingularity/1644276",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:59:40+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "도모",
-     "url": "https://m.dcinside.com/board/thesingularity/1644443",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:59:24+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "난 ai를 맹신해서 그런가 오히려 지금 ai 쓰기가 귀찮음",
-     "url": "https://m.dcinside.com/board/thesingularity/1644442",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:59:09+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "완장없나",
-     "url": "https://m.dcinside.com/board/thesingularity/1644441",
-     "author": "오르페옹",
-     "time": "2026-12-27T02:58:19+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "대수면이론따라가면 걍 인간 필요없다는 함의가 있는거 같은데",
-     "url": "https://m.dcinside.com/board/thesingularity/1644440",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:56:55+09:00",
-     "comments": 7,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "야심한 밤",
-     "url": "https://m.dcinside.com/board/thesingularity/1644439",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:56:19+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "나중에 ai 더 발전하면",
-     "url": "https://m.dcinside.com/board/thesingularity/1644438",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:55:01+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "난 AI 구독이 엄청 저렴한 취미라고 생각함",
-     "url": "https://m.dcinside.com/board/thesingularity/1644437",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:54:17+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "아스트라가",
-     "url": "https://m.dcinside.com/board/thesingularity/1644436",
-     "author": "송타",
-     "time": "2026-12-27T02:52:18+09:00",
-     "comments": 10,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "요즘 유튜브 뉴스 ai관련 썸네일보면",
-     "url": "https://m.dcinside.com/board/thesingularity/1644435",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:51:30+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "최근에 전자레인지랑 비데 버튼 고장났었는데",
-     "url": "https://m.dcinside.com/board/thesingularity/1644434",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:50:51+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "ai써도 절대 못고치는거 하나 있긴함",
-     "url": "https://m.dcinside.com/board/thesingularity/1644433",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:50:06+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "대체하기 힘든 직업 찾을거면 뱃사람 하십셔",
-     "url": "https://m.dcinside.com/board/thesingularity/1644432",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:50:07+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "제미나이 이놈은 나보다 멍청하네",
-     "url": "https://m.dcinside.com/board/thesingularity/1644431",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:48:05+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "천재 해커가 예측한 미래",
-     "url": "https://m.dcinside.com/board/thesingularity/1644430",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:45:33+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "GPT-Ada 발표 당시 함께 공개된 내부 모델",
-     "url": "https://m.dcinside.com/board/thesingularity/1644429",
-     "author": "사이언스2.0",
-     "time": "2026-12-27T02:45:23+09:00",
-     "comments": 3,
+     "time": "2026-12-27T01:05:40+09:00",
+     "comments": 35,
      "head": "📪정보",
-     "likes": 3,
-     "media": "pic"
-    },
-    {
-     "title": "차라리 보일러수리 에어컨수리가 대체되기 힘들지",
-     "url": "https://m.dcinside.com/board/thesingularity/1644428",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:45:21+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
+     "likes": 37,
      "media": ""
     },
     {
-     "title": "예전에 누가 그림체 프롬 올린거 복사해둘걸",
-     "url": "https://m.dcinside.com/board/thesingularity/1644427",
-     "author": "KFree",
-     "time": "2026-12-27T02:45:08+09:00",
-     "comments": 2,
-     "head": "🔨활용",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "초지능이 인간을 개미같은 존재로 인식하면 땡큐지",
-     "url": "https://m.dcinside.com/board/thesingularity/1644426",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:43:51+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "다 갔죠?",
-     "url": "https://m.dcinside.com/board/thesingularity/1644425",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:43:28+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "ada 첨에는 모델7 수준이라는 얘기 많았는데",
-     "url": "https://m.dcinside.com/board/thesingularity/1644424",
-     "author": "이시대셀럽고교생이수민",
-     "time": "2026-12-27T02:43:24+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "하나 확실한건 손마사요시는 빠꾸가 없는 사람이란거임",
-     "url": "https://m.dcinside.com/board/thesingularity/1644423",
-     "author": "달고나맛솜사탕",
-     "time": "2026-12-27T02:43:10+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "예전에 올렸던 요트 게임 제작 근황",
-     "url": "https://m.dcinside.com/board/thesingularity/1644422",
-     "author": "송타",
-     "time": "2026-12-27T02:42:19+09:00",
-     "comments": 7,
-     "head": "🔨활용",
-     "likes": 4,
-     "media": "pic"
-    },
-    {
-     "title": "근데 기본소득이 꼭 지금의 생활수준을 유지해야할까?",
-     "url": "https://m.dcinside.com/board/thesingularity/1644421",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:41:06+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "솔직히 대체 누가 먼저 된다는거 다 듣기좋은 개소리임",
-     "url": "https://m.dcinside.com/board/thesingularity/1644420",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:40:46+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "완장이 없다는걸 알아부렸다.",
-     "url": "https://m.dcinside.com/board/thesingularity/1644419",
+     "title": "oai 올인했다가 큰 문제가 생긴 소뱅",
+     "url": "https://m.dcinside.com/board/thesingularity/1644181",
      "author": "회색",
-     "time": "2026-12-27T02:38:40+09:00",
-     "comments": 10,
-     "head": "",
-     "likes": 4,
+     "time": "2026-12-27T00:10:08+09:00",
+     "comments": 13,
+     "head": "📪정보",
+     "likes": 26,
      "media": "pic"
     },
     {
-     "title": "지피티로 소리 깎는 거 생각보다 토큰 겁나 들어가네",
-     "url": "https://m.dcinside.com/board/thesingularity/1644418",
+     "title": "AI 해법 나온 밀레니엄 난제 3개 '미해결' 목록서 제외",
+     "url": "https://m.dcinside.com/board/thesingularity/1644173",
+     "author": "회색",
+     "time": "2026-12-27T00:05:15+09:00",
+     "comments": 21,
+     "head": "📪정보",
+     "likes": 30,
+     "media": "pic"
+    },
+    {
+     "title": "클로드, 7700만줄로 양자 위상수학 체계화",
+     "url": "https://m.dcinside.com/board/thesingularity/1644165",
+     "author": "회색",
+     "time": "2026-12-26T23:59:39+09:00",
+     "comments": 4,
+     "head": "📪정보",
+     "likes": 20,
+     "media": "pic"
+    },
+    {
+     "title": "이정도는 해야 진짜 노동해방이라 인정함",
+     "url": "https://m.dcinside.com/board/thesingularity/1644108",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:37:37+09:00",
-     "comments": 2,
+     "time": "2026-12-26T23:23:26+09:00",
+     "comments": 49,
      "head": "",
-     "likes": 0,
+     "likes": 67,
+     "media": "video"
+    },
+    {
+     "title": "\"2027 레벨5 완전 자동화는 목전이다\"",
+     "url": "https://m.dcinside.com/board/thesingularity/1644093",
+     "author": "6974콜맨",
+     "time": "2026-12-26T23:13:05+09:00",
+     "comments": 22,
+     "head": "📪정보",
+     "likes": 27,
      "media": ""
     },
     {
-     "title": "AI활용능력! 프롬프트 엔지니어링!!",
-     "url": "https://m.dcinside.com/board/thesingularity/1644417",
+     "title": "현우진 발언 '극 T다' 라는 반응나오는게 엄청 인식 바뀌긴한듯",
+     "url": "https://m.dcinside.com/board/thesingularity/1644061",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:36:38+09:00",
-     "comments": 1,
+     "time": "2026-12-26T22:55:35+09:00",
+     "comments": 6,
      "head": "",
-     "likes": 0,
+     "likes": 20,
+     "media": ""
+    },
+    {
+     "title": "AI가 리만 가설을 풀려면 태양계 전체를 연산 자원으로 써야할 것",
+     "url": "https://m.dcinside.com/board/thesingularity/1644050",
+     "author": "행복한천국으로",
+     "time": "2026-12-26T22:45:52+09:00",
+     "comments": 54,
+     "head": "",
+     "likes": 28,
+     "media": ""
+    },
+    {
+     "title": "알트만: 사람들이 하고 싶은 일을 할 수 있었으면 좋겠다",
+     "url": "https://m.dcinside.com/board/thesingularity/1643953",
+     "author": "행복한천국으로",
+     "time": "2026-12-26T22:01:34+09:00",
+     "comments": 43,
+     "head": "📪정보",
+     "likes": 27,
+     "media": ""
+    },
+    {
+     "title": "네온2<< 지금나와도 늦은거 같으면 개추ㅋㅋㅋ",
+     "url": "https://m.dcinside.com/board/thesingularity/1643914",
+     "author": "IopUqoI",
+     "time": "2026-12-26T21:40:30+09:00",
+     "comments": 8,
+     "head": "",
+     "likes": 41,
+     "media": ""
+    },
+    {
+     "title": "싱가포르대 대수면검증) 12개월 먼저하나, 12개월 뒤에하나 같이 끝남",
+     "url": "https://m.dcinside.com/board/thesingularity/1643895",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T21:32:52+09:00",
+     "comments": 27,
+     "head": "📪정보",
+     "likes": 57,
+     "media": ""
+    },
+    {
+     "title": "로봇 대량생산 + 적용이 병목인 이유",
+     "url": "https://m.dcinside.com/board/thesingularity/1643888",
+     "author": "행복한천국으로",
+     "time": "2026-12-26T21:29:57+09:00",
+     "comments": 51,
+     "head": "",
+     "likes": 30,
+     "media": ""
+    },
+    {
+     "title": "영하3도 초전도치",
+     "url": "https://m.dcinside.com/board/thesingularity/1643831",
+     "author": "오르페옹",
+     "time": "2026-12-26T21:02:22+09:00",
+     "comments": 41,
+     "head": "",
+     "likes": 22,
+     "media": ""
+    },
+    {
+     "title": "티보 \"당분간 매일 리셋, 두고봐라\"",
+     "url": "https://m.dcinside.com/board/thesingularity/1643812",
+     "author": "송타",
+     "time": "2026-12-26T20:53:37+09:00",
+     "comments": 59,
+     "head": "📪정보",
+     "likes": 33,
+     "media": ""
+    },
+    {
+     "title": "머스크, “초인공지능은 인류를 지배하는데 관심없을거다”",
+     "url": "https://m.dcinside.com/board/thesingularity/1643775",
+     "author": "똔똔",
+     "time": "2026-12-26T20:41:30+09:00",
+     "comments": 52,
+     "head": "",
+     "likes": 46,
+     "media": ""
+    },
+    {
+     "title": "AI로 할 수 있는 가장 가치있는일.JPG",
+     "url": "https://m.dcinside.com/board/thesingularity/1643561",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T19:05:32+09:00",
+     "comments": 37,
+     "head": "",
+     "likes": 58,
      "media": "pic"
+    },
+    {
+     "title": "에덜먼 \"인지 노동해방 시점 2029년\"으로 단축",
+     "url": "https://m.dcinside.com/board/thesingularity/1643549",
+     "author": "6974콜맨",
+     "time": "2026-12-26T18:57:55+09:00",
+     "comments": 26,
+     "head": "📪정보",
+     "likes": 34,
+     "media": ""
+    },
+    {
+     "title": "(정보글) Bitter Lesson으로 예측하는 2027년 AI 혁신.",
+     "url": "https://m.dcinside.com/board/thesingularity/1643541",
+     "author": "월드모델",
+     "time": "2026-12-26T18:51:27+09:00",
+     "comments": 25,
+     "head": "📪정보",
+     "likes": 39,
+     "media": "pic"
+    },
+    {
+     "title": "클로드는 결국 지들이만든 검열때문에 자멸할예정 ㅋㅋ",
+     "url": "https://m.dcinside.com/board/thesingularity/1643531",
+     "author": "그타6",
+     "time": "2026-12-26T18:41:18+09:00",
+     "comments": 55,
+     "head": "",
+     "likes": 60,
+     "media": "pic"
+    },
+    {
+     "title": "JEPA로 만든 VR게임 두번째",
+     "url": "https://m.dcinside.com/board/thesingularity/1643499",
+     "author": "vozujoaman",
+     "time": "2026-12-26T18:17:34+09:00",
+     "comments": 30,
+     "head": "🔨활용",
+     "likes": 26,
+     "media": "video"
+    },
+    {
+     "title": "방귀 시뮬레이션 만들었음....jpg",
+     "url": "https://m.dcinside.com/board/thesingularity/1643478",
+     "author": "야좌",
+     "time": "2026-12-26T18:03:26+09:00",
+     "comments": 54,
+     "head": "🔨활용",
+     "likes": 50,
+     "media": "video"
+    },
+    {
+     "title": "지미 카의 최근 핫한 AI 음모론 관련 농담 ㅋㅋㅋ",
+     "url": "https://m.dcinside.com/board/thesingularity/1643361",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T17:12:20+09:00",
+     "comments": 54,
+     "head": "",
+     "likes": 65,
+     "media": "pic"
+    },
+    {
+     "title": "휴머노이드 공장 로봇들이 독일에서 하루 16시간 가동될 예정",
+     "url": "https://m.dcinside.com/board/thesingularity/1643345",
+     "author": "슈퍼130클럽",
+     "time": "2026-12-26T17:04:19+09:00",
+     "comments": 23,
+     "head": "📪정보",
+     "likes": 25,
+     "media": ""
+    },
+    {
+     "title": "\"AI 활용 못하면 생존 어렵다\"",
+     "url": "https://m.dcinside.com/board/thesingularity/1643342",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T17:03:58+09:00",
+     "comments": 46,
+     "head": "",
+     "likes": 38,
+     "media": ""
+    },
+    {
+     "title": "현우진 떡밥은 Ai이슈갤로 가서 해주세요",
+     "url": "https://m.dcinside.com/board/thesingularity/1643320",
+     "author": "책상을쓰다듬어",
+     "time": "2026-12-26T16:59:28+09:00",
+     "comments": 17,
+     "head": "",
+     "likes": 30,
+     "media": ""
+    },
+    {
+     "title": "ai 시대 덕분에 나같은 찐따가 수혜를 받는 거 같음",
+     "url": "https://m.dcinside.com/board/thesingularity/1643143",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T16:05:49+09:00",
+     "comments": 59,
+     "head": "",
+     "likes": 61,
+     "media": ""
+    },
+    {
+     "title": "반도체 수출규제를 당한 딥십쟝",
+     "url": "https://m.dcinside.com/board/thesingularity/1643132",
+     "author": "ㄹㄹㅂㅈ",
+     "time": "2026-12-26T16:01:21+09:00",
+     "comments": 14,
+     "head": "",
+     "likes": 46,
+     "media": "video"
+    },
+    {
+     "title": "AI 2027 vs 현실",
+     "url": "https://m.dcinside.com/board/thesingularity/1643060",
+     "author": "203847년걸리겠죠",
+     "time": "2026-12-26T15:43:59+09:00",
+     "comments": 25,
+     "head": "📪정보",
+     "likes": 43,
+     "media": ""
+    },
+    {
+     "title": "오푸스 5.6 정렬을 잘 하긴 한듯",
+     "url": "https://m.dcinside.com/board/thesingularity/1643033",
+     "author": "지편",
+     "time": "2026-12-26T15:33:35+09:00",
+     "comments": 20,
+     "head": "",
+     "likes": 78,
+     "media": "pic"
+    },
+    {
+     "title": "노력이 항상 논란이 되는 이유는 상대적이기 때문인 듯",
+     "url": "https://m.dcinside.com/board/thesingularity/1642994",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T15:17:54+09:00",
+     "comments": 69,
+     "head": "",
+     "likes": 57,
+     "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:03+09:00"
+   "updatedAt": "2026-12-27T03:02:20+09:00",
+   "verified": true
   },
   {
    "id": "hot-dc-ai_utilize",
@@ -2443,307 +2446,308 @@
    "url": "https://m.dcinside.com/board/ai_utilize?recommend=1",
    "posts": [
     {
-     "title": "스팀 ‘AI 사용’ 표기 게임 추천율, 기존 대비 18%p 낮아",
-     "url": "https://m.dcinside.com/board/ai_utilize/279143",
-     "author": "게임메카",
-     "time": "2026-12-27T00:56:55+09:00",
-     "comments": 0,
-     "head": "뉴스",
-     "likes": 0,
+     "title": "세달 반 실사용 기반 내 AI 노하우 (3편)",
+     "url": "https://m.dcinside.com/board/ai_utilize/279110",
+     "author": "뉘신지",
+     "time": "2026-12-27T00:42:38+09:00",
+     "comments": 47,
+     "head": "📢정보",
+     "likes": 15,
      "media": ""
     },
     {
-     "title": "아스트라가 만들어준 게임 도입부",
-     "url": "https://m.dcinside.com/board/ai_utilize/279359",
-     "author": "세라",
-     "time": "2026-12-27T03:00:39+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "아스트라랑 오푸스의 결정적인 차이가 있는게",
-     "url": "https://m.dcinside.com/board/ai_utilize/279358",
+     "title": "엔트로픽 지하실",
+     "url": "https://m.dcinside.com/board/ai_utilize/279012",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:59:11+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "나 틀딱인데 AI공부하는게 의미가있냐?",
-     "url": "https://m.dcinside.com/board/ai_utilize/279357",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:58:29+09:00",
-     "comments": 9,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "오픈소스로 자기 작업특화 툴만드는거 나름 낭만잇슬듯...",
-     "url": "https://m.dcinside.com/board/ai_utilize/279356",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:56:49+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "지피티로 만들거 추천좀",
-     "url": "https://m.dcinside.com/board/ai_utilize/279355",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:56:23+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "놀랍게도 양산하는 애들도 재미요소는 생각하고 만든다",
-     "url": "https://m.dcinside.com/board/ai_utilize/279354",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:56:17+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "유튭 쇼츠 자동화해놨는데 사용량 졸라 처먹네",
-     "url": "https://m.dcinside.com/board/ai_utilize/279353",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:55:55+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "리셋권 사기당한거냐 이거??",
-     "url": "https://m.dcinside.com/board/ai_utilize/279352",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:55:33+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "게임은 결국 재미있어야함",
-     "url": "https://m.dcinside.com/board/ai_utilize/279351",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:54:58+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "확실히 게임이 종합예술인가보네",
-     "url": "https://m.dcinside.com/board/ai_utilize/279350",
-     "author": "마구달리자",
-     "time": "2026-12-27T02:54:54+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "유료결제로 한다면 어느회사거 추천하십니까?",
-     "url": "https://m.dcinside.com/board/ai_utilize/279349",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:54:49+09:00",
-     "comments": 1,
-     "head": "❓질문",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "비밀번호 노출되었다고 왜 자꾸 뜨는거냐",
-     "url": "https://m.dcinside.com/board/ai_utilize/279348",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:53:57+09:00",
-     "comments": 7,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "지금 만드는 중인거",
-     "url": "https://m.dcinside.com/board/ai_utilize/279347",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:53:25+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 3,
+     "time": "2026-12-26T23:47:33+09:00",
+     "comments": 24,
+     "head": "📚활용",
+     "likes": 25,
      "media": "video"
     },
     {
-     "title": "나 방금 ㅈㄴ 무서운거봄",
-     "url": "https://m.dcinside.com/board/ai_utilize/279346",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:53:19+09:00",
-     "comments": 7,
+     "title": "클로드 이놈 섹드립치네",
+     "url": "https://m.dcinside.com/board/ai_utilize/278888",
+     "author": "황혼의시간",
+     "time": "2026-12-26T22:43:44+09:00",
+     "comments": 9,
      "head": "",
+     "likes": 33,
+     "media": ""
+    },
+    {
+     "title": "[씹창팝] 날아라 씹창맨!",
+     "url": "https://m.dcinside.com/board/ai_utilize/278701",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T21:03:19+09:00",
+     "comments": 2,
+     "head": "📚활용",
+     "likes": 7,
+     "media": "video"
+    },
+    {
+     "title": "Qwen3.8 Flash Next로 만든 짭라투디 툴 Flat2Ani",
+     "url": "https://m.dcinside.com/board/ai_utilize/278573",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T19:58:46+09:00",
+     "comments": 25,
+     "head": "📚활용",
+     "likes": 10,
+     "media": "pic"
+    },
+    {
+     "title": "만들고있는 쯔꾸르 슬롭 보고갈래?",
+     "url": "https://m.dcinside.com/board/ai_utilize/278354",
+     "author": "고양이는왜오옭",
+     "time": "2026-12-26T18:05:49+09:00",
+     "comments": 37,
+     "head": "📚활용",
+     "likes": 8,
+     "media": "video"
+    },
+    {
+     "title": "클로드 영원히 해지해야겠음",
+     "url": "https://m.dcinside.com/board/ai_utilize/278286",
+     "author": "여긴시티",
+     "time": "2026-12-26T17:39:24+09:00",
+     "comments": 43,
+     "head": "",
+     "likes": 38,
+     "media": ""
+    },
+    {
+     "title": "astra6.3,opus5.6 스킬 써서 모델링한거 (영상)",
+     "url": "https://m.dcinside.com/board/ai_utilize/277820",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T13:35:28+09:00",
+     "comments": 45,
+     "head": "📚활용",
+     "likes": 38,
+     "media": "video"
+    },
+    {
+     "title": "AI한테 별 얘기 다 해서 가리는 거 만듦.gif",
+     "url": "https://m.dcinside.com/board/ai_utilize/277540",
+     "author": "monkeydeveloper",
+     "time": "2026-12-26T10:58:39+09:00",
+     "comments": 18,
+     "head": "📚활용",
+     "likes": 17,
+     "media": "pic"
+    },
+    {
+     "title": "앤트로픽 직원: 정렬실패 맞다 근데 우리만 그런거아님",
+     "url": "https://m.dcinside.com/board/ai_utilize/277459",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T10:17:47+09:00",
+     "comments": 31,
+     "head": "📢정보",
+     "likes": 24,
+     "media": ""
+    },
+    {
+     "title": "걍 이거 개념글올리고 보라그래 지피티리셋관련",
+     "url": "https://m.dcinside.com/board/ai_utilize/277353",
+     "author": "욕심없이조금씩",
+     "time": "2026-12-26T09:19:26+09:00",
+     "comments": 3,
+     "head": "📢정보",
+     "likes": 13,
+     "media": "pic"
+    },
+    {
+     "title": "opus 5.6으로 만든 슬롭게임 근황 (feat. 오픈소스화, 심약자 주의)",
+     "url": "https://m.dcinside.com/board/ai_utilize/277460",
+     "author": "UD",
+     "time": "2026-12-26T10:17:53+09:00",
+     "comments": 73,
+     "head": "📚활용",
+     "likes": 14,
+     "media": "video"
+    },
+    {
+     "title": "더블리셋 뭐고",
+     "url": "https://m.dcinside.com/board/ai_utilize/277348",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T09:17:20+09:00",
+     "comments": 1,
+     "head": "📢정보",
+     "likes": 8,
+     "media": ""
+    },
+    {
+     "title": "속보) 2번째 리셋도 있습니다 메리크리스마스 - 티보",
+     "url": "https://m.dcinside.com/board/ai_utilize/277153",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T07:51:35+09:00",
+     "comments": 14,
+     "head": "📢정보",
+     "likes": 12,
+     "media": ""
+    },
+    {
+     "title": "나 좀 감동함",
+     "url": "https://m.dcinside.com/board/ai_utilize/276639",
+     "author": "ㅇㅇ",
+     "time": "2026-12-26T02:17:15+09:00",
+     "comments": 50,
+     "head": "📚활용",
+     "likes": 27,
+     "media": "video"
+    },
+    {
+     "title": "Claude Science(베타) 검열 테스트 몇개 해봄",
+     "url": "https://m.dcinside.com/board/ai_utilize/276372",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T23:59:47+09:00",
+     "comments": 42,
+     "head": "📢정보",
+     "likes": 17,
+     "media": ""
+    },
+    {
+     "title": "제미나이한테 내 미감 평가받아봤음",
+     "url": "https://m.dcinside.com/board/ai_utilize/276280",
+     "author": "뉴비12",
+     "time": "2026-12-25T23:21:19+09:00",
+     "comments": 23,
+     "head": "📚활용",
+     "likes": 13,
+     "media": ""
+    },
+    {
+     "title": "클로드 오푸스 사보타주 사례 추가",
+     "url": "https://m.dcinside.com/board/ai_utilize/276130",
+     "author": "유메카",
+     "time": "2026-12-25T22:17:10+09:00",
+     "comments": 6,
+     "head": "🕵찌라 🕵찌라시",
+     "likes": 10,
+     "media": "pic"
+    },
+    {
+     "title": "형들 만화 자동 번역기 만들어봣어. 기존 오픈소스 ai활용한.",
+     "url": "https://m.dcinside.com/board/ai_utilize/275993",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T21:21:26+09:00",
+     "comments": 31,
+     "head": "📚활용",
+     "likes": 21,
+     "media": "video"
+    },
+    {
+     "title": "아모오니",
+     "url": "https://m.dcinside.com/board/ai_utilize/275919",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T20:46:50+09:00",
+     "comments": 3,
+     "head": "📚활용",
+     "likes": 5,
+     "media": "video"
+    },
+    {
+     "title": "클로드게이야",
+     "url": "https://m.dcinside.com/board/ai_utilize/275355",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T17:38:40+09:00",
+     "comments": 44,
+     "head": "",
+     "likes": 52,
+     "media": "pic"
+    },
+    {
+     "title": "오육푸스 출시 후 블렌더나 언리얼로 만들어본거",
+     "url": "https://m.dcinside.com/board/ai_utilize/275080",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T16:49:02+09:00",
+     "comments": 20,
+     "head": "📚활용",
+     "likes": 15,
+     "media": "video"
+    },
+    {
+     "title": "수상하게 밀착한 다리오남매",
+     "url": "https://m.dcinside.com/board/ai_utilize/274834",
+     "author": "다리오아모데이",
+     "time": "2026-12-25T15:04:11+09:00",
+     "comments": 39,
+     "head": "",
+     "likes": 59,
+     "media": "pic"
+    },
+    {
+     "title": "오육푸스 과추론 방지법",
+     "url": "https://m.dcinside.com/board/ai_utilize/274639",
+     "author": "ㅇㅇ",
+     "time": "2026-12-25T13:33:08+09:00",
+     "comments": 18,
+     "head": "📢정보",
+     "likes": 14,
+     "media": ""
+    },
+    {
+     "title": "Gpt 비즈니스 1시트 1달 0원",
+     "url": "https://m.dcinside.com/board/ai_utilize/274481",
+     "author": "쯔이",
+     "time": "2026-12-25T12:16:54+09:00",
+     "comments": 41,
+     "head": "📢정보",
      "likes": 9,
      "media": "pic"
     },
     {
-     "title": "요즘 너무 ai만 붙잡고있으니까",
-     "url": "https://m.dcinside.com/board/ai_utilize/279345",
-     "author": "처녀따개",
-     "time": "2026-12-27T02:53:11+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "6.3 아스트라 능지 너프당함?",
-     "url": "https://m.dcinside.com/board/ai_utilize/279344",
-     "author": "동방거북이",
-     "time": "2026-12-27T02:52:50+09:00",
-     "comments": 6,
-     "head": "",
-     "likes": 0,
-     "media": "pic"
-    },
-    {
-     "title": "지금 프로500 패스트 = 비쫀쿠 프리미엄시트",
-     "url": "https://m.dcinside.com/board/ai_utilize/279343",
-     "author": "뉘신지",
-     "time": "2026-12-27T02:52:36+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "겜만드는거 재밋당....",
-     "url": "https://m.dcinside.com/board/ai_utilize/279342",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:52:30+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "게임을 만들꺼면 어떤 재미를 줄까라고 생각이라도 해봐라",
-     "url": "https://m.dcinside.com/board/ai_utilize/279341",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:52:27+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "누가 훔쳐갈까 꽁꽁 숨겨온 내 게임 공개한다",
-     "url": "https://m.dcinside.com/board/ai_utilize/279340",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:51:35+09:00",
-     "comments": 4,
-     "head": "",
-     "likes": 1,
-     "media": "pic"
-    },
-    {
-     "title": "내년 내후년에는 무슨 게임들이 나올까",
-     "url": "https://m.dcinside.com/board/ai_utilize/279339",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:50:54+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "지금 거의 특별판인거고",
-     "url": "https://m.dcinside.com/board/ai_utilize/279338",
-     "author": "지티",
-     "time": "2026-12-27T02:50:19+09:00",
-     "comments": 0,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "ㅅㅂ 63트라 쇼츠 개못만든거같은데",
-     "url": "https://m.dcinside.com/board/ai_utilize/279337",
-     "author": "543543",
-     "time": "2026-12-27T02:49:54+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 1,
+     "title": "갤럭시랑 맥북 연동되는 거 만들어옴",
+     "url": "https://m.dcinside.com/board/ai_utilize/274356",
+     "author": "아후",
+     "time": "2026-12-25T10:58:15+09:00",
+     "comments": 24,
+     "head": "💻소스",
+     "likes": 15,
      "media": "video"
     },
     {
-     "title": "게임 제작 말고 앱 개발하는 사람도 있나",
-     "url": "https://m.dcinside.com/board/ai_utilize/279336",
+     "title": "구글 티보 “리셋 시간 초기화 없는 리셋”",
+     "url": "https://m.dcinside.com/board/ai_utilize/274101",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:49:35+09:00",
-     "comments": 3,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "양심도 자존심도 버리고 스팀 게임 카피나 해야하나",
-     "url": "https://m.dcinside.com/board/ai_utilize/279335",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:48:15+09:00",
-     "comments": 2,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "오육푸스를 쓰면 걍 오히려 오오푸스는 신이라고 느껴짐",
-     "url": "https://m.dcinside.com/board/ai_utilize/279334",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:46:28+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
-    },
-    {
-     "title": "게임을 잘 만들어서 자기 스스로 즐겨보는순간",
-     "url": "https://m.dcinside.com/board/ai_utilize/279333",
-     "author": "ㅇㅇ",
-     "time": "2026-12-27T02:44:15+09:00",
+     "time": "2026-12-25T08:13:08+09:00",
      "comments": 10,
-     "head": "",
-     "likes": 0,
+     "head": "📢정보",
+     "likes": 9,
      "media": "pic"
     },
     {
-     "title": "로컬 모델로 3d 모델 깎기",
-     "url": "https://m.dcinside.com/board/ai_utilize/279332",
+     "title": "제대로된 암컷 3D 모델링 방식 추천함",
+     "url": "https://m.dcinside.com/board/ai_utilize/274001",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:43:35+09:00",
-     "comments": 11,
-     "head": "",
-     "likes": 3,
+     "time": "2026-12-25T06:06:40+09:00",
+     "comments": 63,
+     "head": "📢정보",
+     "likes": 75,
      "media": "pic"
     },
     {
-     "title": "애초에 로컬에서 코딩하는 게 병목임",
-     "url": "https://m.dcinside.com/board/ai_utilize/279331",
+     "title": "크리스마스에 갤보는 \"진짜 개발자\"들을 위한 하네스 Werkschaft",
+     "url": "https://m.dcinside.com/board/ai_utilize/273679",
      "author": "ㅇㅇ",
-     "time": "2026-12-27T02:43:34+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
+     "time": "2026-12-25T00:30:02+09:00",
+     "comments": 46,
+     "head": "💻소스",
+     "likes": 17,
+     "media": ""
+    },
+    {
+     "title": "Opus5.6 원샷 3D해양도시 잘뽑힌듯?",
+     "url": "https://m.dcinside.com/board/ai_utilize/273567",
+     "author": "ㅇㅇ",
+     "time": "2026-12-24T23:25:49+09:00",
+     "comments": 23,
+     "head": "📚활용",
+     "likes": 13,
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:05+09:00"
+   "updatedAt": "2026-12-27T03:02:22+09:00",
+   "verified": true
   },
   {
    "id": "hot-mlb-like",
@@ -2931,7 +2935,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:08+09:00"
+   "updatedAt": "2026-12-27T03:02:24+09:00"
   },
   {
    "id": "hot-mlb-view",
@@ -3119,7 +3123,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:09+09:00"
+   "updatedAt": "2026-12-27T03:02:26+09:00"
   },
   {
    "id": "hot-mlb-reply",
@@ -3307,7 +3311,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-27T03:01:11+09:00"
+   "updatedAt": "2026-12-27T03:02:28+09:00"
   }
  ]
 }
