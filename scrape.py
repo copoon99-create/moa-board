@@ -279,6 +279,7 @@ def collect(boards, old, recent=None):
             return bool(b.get("recommend") and normal and items and
                         sum(p["url"] in normal for p in items) >= 0.9 * len(items))
 
+        started = time.monotonic()
         entry = {"id": b["id"], "name": b["name"], "url": b["url"]}
         try:
             posts = [p for p in PARSERS[b["kind"]](b) if p["title"]][:MAX_POSTS]
@@ -295,6 +296,7 @@ def collect(boards, old, recent=None):
             entry.update(posts=prev.get("posts", []), updatedAt=prev.get("updatedAt", ""),
                          error=f"{type(e).__name__}: {e}"[:200])
             print(f"[실패] {b['name']}: {e}", file=sys.stderr)
+        print(f"[수집 시간] {b['id']} {time.monotonic()-started:.2f}초 · 마지막 성공 {entry['updatedAt'] or '없음'}", flush=True)
         if b.get("recommend") and entry["posts"]:
             entry["verified"] = True
         result.append(entry)
