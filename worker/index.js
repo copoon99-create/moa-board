@@ -19,6 +19,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" };
+    if (url.pathname === "/status") return statusPage(env);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
     if (url.pathname === "/api/read") return reads(request, url, env, headers);
     if (url.pathname === "/api/prefs") return prefs(request, url, env, headers);
@@ -89,7 +90,14 @@ const running = new Map(); // 같은 게시판을 동시에 두 번 읽지 않�
 function update(board, env) {
   if (running.has(board.id)) return running.get(board.id);
   const job = (async () => {
-    const r = await collectOne(board);
+    const trace = board.kind === "dc" ? [] : undefined;
+    const started = Date.now();
+    const r = await collectOne(board, undefined, 1, trace);
+    if (trace) {
+      const info = { at: Date.now(), count: r.posts.length, steps: trace.map(({source, http, ms, result}) =>
+        ({source, http, ms: ms ?? Date.now()-started, result})) };
+      await feedStore(env).recordStatus(board.id, info).catch(()=>{});
+    }
     if ((r.posts || []).length) { await feedStore(env).putFeed(board.id, JSON.stringify(r)).catch(() => {}); return JSON.stringify(r); }
     // 못 읽었으면 저장해 둔 글에 오류 표시만 붙여 돌려준다
     const saved = await feedStore(env).getFeed(board.id).catch(() => null);
@@ -115,6 +123,30 @@ async function latest(board, env, ctx, fresh) {
   const o = JSON.parse(saved.body);
   o.pending = true;
   return JSON.stringify(o);
+}
+
+const resultNames = { ok:"성공", empty:"목록 없음", parse:"목록 해석 오류", http:"HTTP 오류",
+  timeout:"응답 시간 초과", "body-timeout":"본문 시간 초과", "body-error":"본문 읽기 오류", network:"연결 오류", waiting:"다른 경로 먼저 성공" };
+const kst = time => time ? new Date(time+9*3600e3).toISOString().slice(5,19).replace("T"," ") : "기록 없음";
+async function statusPage(env) {
+  // 실제 수집이 남긴 최근 한 건만 읽는다. 상태 페이지 접속으로 새 요청을 보내지 않는다.
+  const list = BOARDS.concat(HOT).filter(b=>b.kind==="dc");
+  const ids = list.map(b=>b.id);
+  const db = feedStore(env);
+  const [rows, cache] = await Promise.all([db.statusRows(ids), db.getFeeds(ids)]);
+  const cards = list.map((b,i)=>{
+    const row = rows[i];
+    const lines = row?.steps.map(s=>`<li>${s.source} · ${s.http ? "HTTP "+s.http+" · " : ""}${resultNames[s.result]} · ${(s.ms/1000).toFixed(2)}초</li>`).join("") || "";
+    return `<section><h2>${b.name} <small class="${row?.count?"ok":""}">${!row?"확인 대기":row.count?row.count+"개 수집":row.failures+"회 연속 실패"}</small></h2>
+    <p>최근 시도 ${kst(row?.at)} · 마지막 성공 ${kst(cache[i]?.at)}</p><ul>${lines}</ul></section>`;
+  }).join("");
+  return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>디시 수집 상태 · 모아</title><style>
+  :root{color-scheme:light dark}body{max-width:740px;margin:28px auto;padding:0 18px;font:15px/1.6 system-ui;word-break:keep-all}
+  a{color:inherit}h1{font-size:24px;margin:16px 0 2px}h2{font-size:17px;margin:0}small{color:light-dark(#994610,#f9bf7c);margin-left:6px}.ok{color:light-dark(#076847,#71e6bc)}
+  p{opacity:.78;margin:4px 0 10px;font-size:14px}section{padding:16px 0;border-top:1px solid #8885}ul{padding:0;margin:0;list-style:none}
+  </style><main><a href="/">← 모아 게시판</a><h1>디시 수집 상태</h1><p>모아 서버의 직접 수집 결과 · 한국 시간 기준 · 백업 제외</p>${cards}</main></html>`,
+    {headers:{"content-type":"text/html;charset=utf-8","cache-control":"no-store"}});
 }
 
 async function ebook(url, headers, ctx) {
@@ -174,6 +206,17 @@ export class ReadStore extends DurableObject {
     return keys.map(key => rows.get(key) || null);
   }
   async putFeed(id, body) { await this.ctx.storage.put("feed:" + id, { body, at: Date.now() }); }
+  async recordStatus(id, info) {
+    const key = "status:" + id;
+    const prev = await this.ctx.storage.get(key);
+    if (prev && prev.at > info.at) return;
+    if (!info.count) info.failures = (prev?.failures || 0) + 1;
+    await this.ctx.storage.put(key,info);
+  }
+  async statusRows(ids) {
+    const rows = await this.ctx.storage.get(ids.map(id=>"status:"+id));
+    return ids.map(id=>rows.get("status:"+id)||null);
+  }
 
   async prefs(put) {
     const cur = await this.ctx.storage.get("prefs");
