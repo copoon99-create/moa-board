@@ -1,4 +1,4 @@
-"""게시판 6곳의 최근 글을 긁어 posts.json 으로 저장한다. GitHub Actions 에서 30분마다 실행."""
+"""모아에서 사용하는 게시판 5곳의 최근 글을 긁어 posts.json 으로 저장한다. GitHub Actions 에서 30분마다 실행."""
 import json, re, sys, time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -248,13 +248,17 @@ def main(out="posts.json"):
         old = {x["id"]: x for x in json.load(open(out, encoding="utf-8"))["boards"]}
     except Exception:
         old = {}
-    now = datetime.now(KST).replace(microsecond=0).isoformat()
     result = []
     for b in BOARDS:
+        # 화면에서 제외한 펨코의 세 번의 연결 대기가 나머지 게시판을 지연시키지 않게 한다.
+        if b["kind"] == "fmkorea":
+            continue
         entry = {"id": b["id"], "name": b["name"], "url": b["url"]}
         try:
             posts = [p for p in PARSERS[b["kind"]](b) if p["title"]][:MAX_POSTS]
-            entry.update(posts=posts, updatedAt=now)
+            if not posts:
+                raise RuntimeError("빈 목록")
+            entry.update(posts=posts, updatedAt=datetime.now(KST).replace(microsecond=0).isoformat())
             print(f"[ok] {b['name']}: {len(posts)}개")
         except Exception as e:  # 실패하면 지난번 글을 유지하고 오류만 기록
             prev = old.get(b["id"], {})
@@ -263,6 +267,7 @@ def main(out="posts.json"):
             print(f"[실패] {b['name']}: {e}", file=sys.stderr)
         result.append(entry)
         time.sleep(1.5)
+    now = datetime.now(KST).replace(microsecond=0).isoformat()
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"updatedAt": now, "boards": result}, f, ensure_ascii=False, indent=1)
 
