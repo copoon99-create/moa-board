@@ -1253,6 +1253,35 @@ function newerBoard(d,old){
   if(a!==b)return a>b;
   return stamp(d)>stamp(old)||stamp(d)===stamp(old)&&!d._backup;
 }
+// 글이 순위에서 빠질 수 있으므로 인기글은 작성일이 아닌 목록 수집 시각으로 교체한다.
+function preferHot(d,old){
+  if(!d?.posts?.length)return false;
+  if(!old?.posts?.length)return true;
+  if(stamp(d)!==stamp(old))return stamp(d)>stamp(old);
+  if(!!d.error!==!!old.error)return !d.error;
+  return !d._backup&&!!old._backup;
+}
+function hotSnapshot(d,old){
+  if(!preferHot(d,old))return old;
+  if(!d.id.startsWith("hot-mlb-"))return d;
+  // 불펜 베스트에 날짜만 있으면 같은 글에서 이미 확인한 정확한 시각을 보존한다.
+  const times=new Map();
+  for(const board of [...docsBy.new,...docsBy.hot]){
+    if(!board.id.includes("mlb-"))continue;
+    for(const p of board.posts||[])if(p.time&&!/T00:00:00\+09:00$/.test(p.time))times.set(canon(p.url),p.time);
+  }
+  return {...d,posts:d.posts.map(p=>{
+    const t=times.get(canon(p.url));
+    return t&&(!p.time||/T00:00:00\+09:00$/.test(p.time))?{...p,time:t}:p;
+  })};
+}
+// 펼친 화면에서 최근 글과 인기글이 동시에 필요해도 백업 파일은 한 번만 받는다.
+let backupRequest;
+function readBackup(){
+  if(!backupRequest)backupRequest=fetch("posts.json",{cache:"no-cache",signal:window.AbortSignal?.timeout?.(6500)})
+    .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{backupRequest=null});
+  return backupRequest;
+}
 // 자동 갱신은 보고 있는 목록만 확인한다. 수집 중이던 요청은 한 번만 더 확인한다.
 function refreshVisible(){
   if(!onBoard()||editing||moreLoading||!navigator.onLine)return;
@@ -1291,9 +1320,9 @@ async function loadFeedNow(fresh,m,ids,token,only,recheck){
   let pending=false, fresh_n=0;
   const merge=(id,j)=>{
     const o=docsBy[m].find(d=>d.id===id);
+    if(m==="hot"&&j.posts?.length)return hotSnapshot(j,o);
     if(!o?.posts?.length)return j;
     if(!j.posts?.length)return {...o,error:j.error||"글을 못 읽었어요"};
-    if(m!=="new")return stamp(j)<stamp(o)?o:j;
     if(stamp(j)===stamp(o)&&!j.error&&!o.error&&!o._backup&&latestTime(j)===latestTime(o))return o;
     if(!newerBoard(j,o))return j.error?{...o,error:j.error}:o;
     const have=new Set(o.posts.map(p=>pkey(p.url)));
@@ -1342,13 +1371,18 @@ async function loadFeedNow(fresh,m,ids,token,only,recheck){
   const missing=API?ids.filter(id=>current(id)&&!got[id]):[];
   // 한 게시판의 실패가 다른 게시판의 정상 응답이나 더 새로 수집된 백업을 가리지 않게 한다.
   const backupIds=ids.filter(id=>current(id)&&(!got[id]||got[id].error||Date.now()-stamp(got[id])>120000));
-  const backup=m==="new"&&backupIds.length?(async()=>{
-    try{
-      const r=await fetch("posts.json",{cache:"no-cache",signal:window.AbortSignal?.timeout?.(6500)});
-      if(r.ok)return (await r.json()).boards||[];
-    }catch(e){}
-    return [];
-  })():[];
+  const backup=backupIds.length?readBackup().then(file=>{
+    const list=m==="hot"?file?.hot:file?.boards;
+    if(!Array.isArray(list))return;
+    for(const d of list){
+      if(!d?.posts?.length||!backupIds.includes(d.id)||!current(d.id))continue;
+      if(d.id.startsWith("hot-dc-")&&!d.verified)continue;
+      const copy={...d,_backup:true};
+      const prev=got[d.id]||docsBy[m].find(o=>o.id===d.id);
+      if(m==="hot"?preferHot(copy,prev):newerBoard(copy,prev))got[d.id]=merge(d.id,copy);
+    }
+    show();
+  }):null;
   await Promise.all(missing.map(async id=>{
     let j;
     try{
@@ -1361,14 +1395,16 @@ async function loadFeedNow(fresh,m,ids,token,only,recheck){
       j={id,name:NAMES[id],posts:[],error:e.name==="TimeoutError"||e.name==="AbortError"?"응답이 너무 늦어요":"연결 실패"};
     }
     if(!current(id))return;
+    const saved=got[id]||docsBy[m].find(d=>d.id===id);
+    if((j.pending||j.error||!j.posts?.length)&&saved?._backup&&stamp(saved)>=stamp(j)&&Date.now()-stamp(saved)<3600000){
+      got[id]=saved;
+      if(j.pending)pending=true;
+      return;
+    }
     accept(j);
     show();
   }));
-  for(const d of await backup){
-    if(!backupIds.includes(d.id)||!current(d.id)||!d.posts?.length)continue;
-    const copy={...d,_backup:true};
-    if(newerBoard(copy,got[d.id]))got[d.id]=merge(d.id,copy);
-  }
+  await backup;
   show();
   if(!recheck&&pending&&ids.every(current))checkAgain(m);
   return ids.some(id=>current(id)&&got[id]?.posts?.length&&!got[id].error);
