@@ -8,6 +8,7 @@
 //   /api/prefs?k=<연동 코드>  바로가기·게시판 편집과 숨길 단어 (GET 읽기, POST {t, v} 더 새것이면 저장)
 //   /api/ebook?lib=<id>&q=<책 제목>  전자도서관 한 곳에서 책 찾기 (/api/ebook 만 부르면 도서관 목록)
 // 나머지 주소는 저장소의 index.html 같은 정적 파일을 그대로 보여준다(wrangler.toml의 assets).
+import { connect, linkedToken, isLinked } from "./github.js";
 import { BOARDS, HOT, collectOne } from "./boards.js";
 import { LIBS, searchLib } from "./ebook.js";
 import { DurableObject } from "cloudflare:workers";
@@ -63,15 +64,20 @@ async function manualBackup(request,env) {
   const reply=(state,status=200)=>Response.json({state},{status,headers:{"Cache-Control":"no-store"}});
   if(request.method!=="POST")return reply("method",405);
   if(request.headers.get("Origin")!==new URL(request.url).origin)return reply("origin",403);
-  if(!env.MOA_GITHUB_TOKEN||!env.MOA_REFRESH_KEY)return reply("unlinked",503);
-  if(request.headers.get("Authorization")!=="Bearer "+env.MOA_REFRESH_KEY)return reply("locked",401);
+  let token;
+  if(env.MOA_GITHUB_TOKEN&&env.MOA_REFRESH_KEY&&request.headers.get("Authorization")==="Bearer "+env.MOA_REFRESH_KEY)
+    token=env.MOA_GITHUB_TOKEN;
+  else {
+    try{token=await linkedToken(request,env)}catch{return reply("reconnect",403)}
+    if(!token)return reply(request.headers.has("Authorization")?"locked":"unlinked",401);
+  }
   const db=feedStore(env),at=Date.now();
   if(!await db.reserveBackup(at))return reply("busy",429);
   let http = 0;
   try {
     const r = await fetch("https://api.github.com/repos/copoon99-create/moa-board/actions/workflows/scrape.yml/dispatches",{
       method:"POST",redirect:"error",signal:AbortSignal.timeout(12000),
-      headers:{"Authorization":"Bearer "+env.MOA_GITHUB_TOKEN,"Accept":"application/vnd.github+json",
+      headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
         "Content-Type":"application/json","User-Agent":"moa-board","X-GitHub-Api-Version":"2026-03-10"},
       body:JSON.stringify({ref:"main"})
     });
@@ -85,9 +91,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" };
+    if (url.pathname==="/connect"||url.pathname.startsWith("/connect/")) return connect(request,env);
     if (url.pathname === "/api/refresh") return manualBackup(request,env);
     if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
-    if (url.pathname === "/status") return statusPage(env);
+    if (url.pathname === "/status") return statusPage(env,request);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
     if (url.pathname === "/api/read") return reads(request, url, env, headers);
     if (url.pathname === "/api/prefs") return prefs(request, url, env, headers);
@@ -175,14 +182,14 @@ async function latest(board, env, ctx, fresh) {
 const resultNames = { ok:"성공", empty:"목록 없음", parse:"목록 해석 오류", http:"HTTP 오류",
   timeout:"응답 시간 초과", "body-timeout":"본문 시간 초과", "body-error":"본문 읽기 오류", network:"연결 오류", waiting:"다른 경로 먼저 성공" };
 const kst = time => time ? new Date(time+9*3600e3).toISOString().slice(5,19).replace("T"," ") : "기록 없음";
-async function statusPage(env) {
+async function statusPage(env,request) {
   // 실제 수집이 남긴 최근 한 건만 읽는다. 상태 페이지 접속으로 새 요청을 보내지 않는다.
   const list = BOARDS.concat(HOT).filter(b=>b.kind==="dc");
   const ids = list.map(b=>b.id);
   const db = feedStore(env);
   const [rows, cache, backup] = await Promise.all([db.statusRows([...ids,"__backup"]), db.getFeeds(ids), backupInfo(env).catch(()=>null)]);
   const job=rows[ids.length];
-  const note=!env.MOA_GITHUB_TOKEN||!env.MOA_REFRESH_KEY ? "수동 갱신 · GitHub 버튼 미연결" :
+  const note=!await isLinked(request,env)&&(!env.MOA_GITHUB_TOKEN||!env.MOA_REFRESH_KEY) ? "수동 갱신 · <a href=\"/connect\">이 브라우저에서 GitHub 연결하기</a>" :
     !job ? "수동 갱신 · 요청 대기" : kst(job.at)+" · "+(job.count?"GitHub 요청 접수":job.http?"요청 실패 HTTP "+job.http:"요청 연결 실패");
   const cards = list.map((b,i)=>{
     const row = rows[i];
@@ -251,6 +258,21 @@ async function prefs(request, url, env, headers) {
 }
 
 export class ReadStore extends DurableObject {
+  // 연결 전용 객체는 읽음·설정·공개 목록 객체와 이름 공간이 다르다.
+  async saveGithubApp(app,ttl){
+    const expires=Date.now()+ttl*1000;
+    await this.ctx.storage.setAlarm(expires);
+    await this.ctx.storage.put("github:app",{app,expires});
+  }
+  async githubApp(){
+    const item=await this.ctx.storage.get("github:app");
+    return item?.expires>Date.now()?item.app:null;
+  }
+  async alarm(){
+    const item=await this.ctx.storage.get("github:app");
+    if(item?.expires>Date.now())await this.ctx.storage.setAlarm(item.expires);
+    else await this.ctx.storage.delete("github:app");
+  }
   // 게시판 마지막 결과 (이름이 __feed__ 인 저장소 하나만 쓴다)
   async getFeed(id) { return (await this.ctx.storage.get("feed:" + id)) || null; }
   async getFeeds(ids) {
