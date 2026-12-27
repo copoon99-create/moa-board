@@ -1259,7 +1259,7 @@ function setDocs(m,docs){
   queuePaint(m);
 }
 const checked={new:0,hot:0}, followUp={};
-const stamp=d=>Date.parse(d?.updatedAt)||0;
+function stamp(d){return Date.parse(d?.updatedAt)||0}
 const latestTime=d=>(d?.posts||[]).reduce((t,p)=>Math.max(t,Date.parse(p.time)||0),0);
 function newerBoard(d,old){
   if(!d?.posts?.length)return false;
