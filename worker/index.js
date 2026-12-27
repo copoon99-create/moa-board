@@ -51,6 +51,39 @@ async function receiveSeoul(request,env) {
   return Response.json({accepted},{status:accepted?200:409});
 }
 
+// 5분 예약에서만 실행한다. 공개 페이지나 새로고침으로 GitHub 작업을 시작할 수 없다.
+async function backupInfo(env) {
+  const res = await env.ASSETS.fetch(new Request("https://moa-board.copoon99.workers.dev/posts.json"));
+  if (!res.ok) throw Error("backup");
+  const data = await res.json();
+  const items = [...data.boards, ...data.hot];
+  return new Map(items.map(b=>[b.id,{at:Date.parse(b.updatedAt)||0,count:b.posts.length,failed:!!b.error}]));
+}
+async function triggerBackup(event,env) {
+  if (!env.MOA_GITHUB_TOKEN) return;
+  const at = event.scheduledTime;
+  if (Date.now()-at > 240000) return;
+  const db = feedStore(env);
+  const rows = await backupInfo(env).catch(()=>null);
+  const dc = BOARDS.concat(HOT).filter(b=>b.kind==="dc");
+  if (rows && dc.length && dc.every(b=>{
+    const row = rows.get(b.id);
+    return row?.count && !row.failed && row.at>=at-240000;
+  })) return;
+  if (!await db.reserveBackup(at)) return;
+  let http = 0;
+  try {
+    const r = await fetch("https://api.github.com/repos/copoon99-create/moa-board/actions/workflows/scrape.yml/dispatches",{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(12000),
+      headers:{"Authorization":"Bearer "+env.MOA_GITHUB_TOKEN,"Accept":"application/vnd.github+json",
+        "Content-Type":"application/json","User-Agent":"moa-board","X-GitHub-Api-Version":"2026-03-10"},
+      body:JSON.stringify({ref:"main"})
+    });
+    http = r.status;
+  } catch {}
+  await db.recordStatus("__backup",{at,http,count:http>=200&&http<300?1:0});
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -112,7 +145,7 @@ export default {
     const list = BOARDS.concat(HOT).filter(b => b.kind !== "fmkorea");
     const n = Math.floor(event.scheduledTime / 300e3);
     const pick = [0, 1, 2, 3].map(i => list[(n * 4 + i) % list.length]);
-    await Promise.all(pick.map(b => update(b, env).catch(() => {})));
+    await Promise.all([triggerBackup(event,env), ...pick.map(b => update(b, env).catch(() => {}))]);
   },
 };
 
@@ -174,12 +207,17 @@ async function statusPage(env) {
   const list = BOARDS.concat(HOT).filter(b=>b.kind==="dc");
   const ids = list.map(b=>b.id);
   const db = feedStore(env);
-  const [rows, cache] = await Promise.all([db.statusRows(ids), db.getFeeds(ids)]);
+  const [rows, cache, backup] = await Promise.all([db.statusRows([...ids,"__backup"]), db.getFeeds(ids), backupInfo(env).catch(()=>null)]);
+  const job=rows[ids.length];
+  const note=!env.MOA_GITHUB_TOKEN ? "서버에서 GitHub 수집 요청하기 · 미연결" :
+    !job ? "서버 예약 연결됨 · 요청 대기" : kst(job.at)+" · "+(job.count?"GitHub 요청 접수":job.http?"요청 실패 HTTP "+job.http:"요청 연결 실패");
   const cards = list.map((b,i)=>{
     const row = rows[i];
+    const file = backup?.get(b.id);
     const seoul = cache[i]?.source==="seoul" && (!row || cache[i].at>=row.at);
     const lines = row?.steps.map(s=>`<li>${s.source} · ${s.http ? "HTTP "+s.http+" · " : ""}${resultNames[s.result]} · ${(s.ms/1000).toFixed(2)}초</li>`).join("") || "";
     return `<section><h2>${b.name} <small class="${seoul||row?.count?"ok":""}">${seoul?"서울 수집 성공":!row?"확인 대기":row.count?row.count+"개 수집":row.failures+"회 연속 실패"}</small></h2>
+    <p>GitHub 백업 · ${file?.count?kst(file.at)+" · "+file.count+"개"+(file.failed?" (이전 목록)":""):"확인 불가"}</p>
     <p>Cloudflare 시도 ${kst(row?.at)} · ${cache[i]?.source==="seoul"?"AWS 서울":"Cloudflare"} 마지막 성공 ${kst(cache[i]?.at)}</p><ul>${lines}</ul></section>`;
   }).join("");
   return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -187,7 +225,7 @@ async function statusPage(env) {
   :root{color-scheme:light dark}body{max-width:740px;margin:28px auto;padding:0 18px;font:15px/1.6 system-ui;word-break:keep-all}
   a{color:inherit}h1{font-size:24px;margin:16px 0 2px}h2{font-size:17px;margin:0}small{color:light-dark(#994610,#f9bf7c);margin-left:6px}.ok{color:light-dark(#076847,#71e6bc)}
   p{opacity:.78;margin:4px 0 10px;font-size:14px}section{padding:16px 0;border-top:1px solid #8885}ul{padding:0;margin:0;list-style:none}
-  </style><main><a href="/">← 모아 게시판</a><h1>디시 수집 상태</h1><p>모아 수집 결과 · PC와 모바일은 Cloudflare 기준 · 한국 시간 기준 · 백업 제외</p>${cards}</main></html>`,
+  </style><main><a href="/">← 모아 게시판</a><h1>디시 수집 상태</h1><p>한국 시간 기준 · PC와 모바일은 Cloudflare 직접 수집 결과</p><p>${note}</p><p><a href="https://github.com/copoon99-create/moa-board/actions/workflows/scrape.yml" target="_blank" rel="noopener noreferrer">GitHub 수집 기록 ↗</a> · 관리자 수동 갱신: Run workflow</p>${cards}</main></html>`,
     {headers:{"content-type":"text/html;charset=utf-8","cache-control":"no-store"}});
 }
 
@@ -261,6 +299,14 @@ export class ReadStore extends DurableObject {
       const count=Object.keys(writes).length;
       if(count)await tx.put(writes);
       return count;
+    });
+  }
+  async reserveBackup(at) {
+    return this.ctx.storage.transaction(async tx=>{
+      const last=await tx.get("dispatch:at");
+      if (last && at-last<300000) return false;
+      await tx.put("dispatch:at",at);
+      return true;
     });
   }
   async recordStatus(id, info) {
