@@ -1,4 +1,4 @@
-// Cloudflare Worker: /api 로 요청하면 그 자리에서 게시판들을 읽어 JSON으로 돌려준다.
+// Cloudflare Worker: /api 로 요청하면 그 자리에서 저장된 글을 반환하고 fresh=1인 경우에만 첫 쪽을 수집한다.
 //   /api?feed=new 또는 hot  저장된 첫 쪽 묶음 (없는 게시판은 브라우저가 따로 요청)
 //   /api?board=<id>  게시판 하나
 //   /api?board=<id>&page=2  더 지난 글 (아래로 내릴 때)
@@ -8,12 +8,12 @@
 //   /api/prefs?k=<연동 코드>  바로가기·게시판 편집과 숨길 단어 (GET 읽기, POST {t, v} 더 새것이면 저장)
 //   /api/ebook?lib=<id>&q=<책 제목>  전자도서관 한 곳에서 책 찾기 (/api/ebook 만 부르면 도서관 목록)
 // 나머지 주소는 저장소의 index.html 같은 정적 파일을 그대로 보여준다(wrangler.toml의 assets).
-import { BOARDS, HOT, collect, collectOne } from "./boards.js";
+import { BOARDS, HOT, collectOne } from "./boards.js";
 import { LIBS, searchLib } from "./ebook.js";
 import { DurableObject } from "cloudflare:workers";
 
 const CACHE_SECONDS = 60; // 1분 안에 다시 열면 같은 결과를 바로 보여준다
-const STALE_SECONDS = 1800; // 지난 쪽(2쪽 이상)은 30분까지 먼저 보여주고 뒤에서 새로 읽는다
+const STALE_SECONDS = 1800; // 지난 쪽(2쪽 이상)은 30분까지 재사용한다
 
 // 서울 Lambda의 공개 키만 등록한다. 미등록 시 수신하지 않는다.
 const SEOUL_PUBLIC_KEY = "";
@@ -51,7 +51,6 @@ async function receiveSeoul(request,env) {
   return Response.json({accepted},{status:accepted?200:409});
 }
 
-// 5분 예약에서만 실행한다. 공개 페이지나 새로고침으로 GitHub 작업을 시작할 수 없다.
 async function backupInfo(env) {
   const res = await env.ASSETS.fetch(new Request("https://moa-board.copoon99.workers.dev/posts.json"));
   if (!res.ok) throw Error("backup");
@@ -59,18 +58,15 @@ async function backupInfo(env) {
   const items = [...data.boards, ...data.hot];
   return new Map(items.map(b=>[b.id,{at:Date.parse(b.updatedAt)||0,count:b.posts.length,failed:!!b.error}]));
 }
-async function triggerBackup(event,env) {
-  if (!env.MOA_GITHUB_TOKEN) return;
-  const at = event.scheduledTime;
-  if (Date.now()-at > 240000) return;
-  const db = feedStore(env);
-  const rows = await backupInfo(env).catch(()=>null);
-  const dc = BOARDS.concat(HOT).filter(b=>b.kind==="dc");
-  if (rows && dc.length && dc.every(b=>{
-    const row = rows.get(b.id);
-    return row?.count && !row.failed && row.at>=at-240000;
-  })) return;
-  if (!await db.reserveBackup(at)) return;
+// 개인용 버튼: GitHub 실행 토큰은 서버에만 보관한다.
+async function manualBackup(request,env) {
+  const reply=(state,status=200)=>Response.json({state},{status,headers:{"Cache-Control":"no-store"}});
+  if(request.method!=="POST")return reply("method",405);
+  if(request.headers.get("Origin")!==new URL(request.url).origin)return reply("origin",403);
+  if(!env.MOA_GITHUB_TOKEN||!env.MOA_REFRESH_KEY)return reply("unlinked",503);
+  if(request.headers.get("Authorization")!=="Bearer "+env.MOA_REFRESH_KEY)return reply("locked",401);
+  const db=feedStore(env),at=Date.now();
+  if(!await db.reserveBackup(at))return reply("busy",429);
   let http = 0;
   try {
     const r = await fetch("https://api.github.com/repos/copoon99-create/moa-board/actions/workflows/scrape.yml/dispatches",{
@@ -82,12 +78,14 @@ async function triggerBackup(event,env) {
     http = r.status;
   } catch {}
   await db.recordStatus("__backup",{at,http,count:http>=200&&http<300?1:0});
+  return http>=200&&http<300?reply("accepted",202):reply("failed",502);
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" };
+    if (url.pathname === "/api/refresh") return manualBackup(request,env);
     if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
     if (url.pathname === "/status") return statusPage(env);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
@@ -96,18 +94,10 @@ export default {
     if (url.pathname !== "/api") return env.ASSETS.fetch(request);
 
     const feed = url.searchParams.get("feed");
-    if (feed === "new" || feed === "hot") {
+    if (feed === "new" || feed === "hot" || !url.searchParams.has("board")) {
       const list = feed === "hot" ? HOT : BOARDS.filter(b => b.kind !== "fmkorea");
       const saved = await feedStore(env).getFeeds(list.map(b => b.id));
-      const boards = [];
-      for (const [i, row] of saved.entries()) {
-        if (!row) continue;
-        boards.push(JSON.parse(row.body));
-        // 요청한 탭의 목록은 그대로 두고 다음 방문을 위해서만 갱신한다.
-        if (Date.now() - row.at >= (row.source==="seoul" ? 7*60000 : CACHE_SECONDS * 1000)) {
-          ctx.waitUntil(update(list[i], env).catch(() => {}));
-        }
-      }
+      const boards = saved.filter(Boolean).map(row=>JSON.parse(row.body));
       // 완전한 공개 글 목록만 같은 브라우저의 다른 탭에서 잠깐 재사용한다.
       const policy = boards.length === list.length ? "private, max-age=20" : "no-store";
       return new Response(JSON.stringify({ boards }), { headers: { ...headers, "Cache-Control": policy } });
@@ -115,38 +105,28 @@ export default {
 
     const id = url.searchParams.get("board") || "";
     const board = id && BOARDS.concat(HOT).find(b => b.id === id);
-    if (id && !board) return new Response(JSON.stringify({ error: "없는 게시판" }), { status: 404, headers });
+    if (!board) return new Response(JSON.stringify({ error: "없는 게시판" }), { status: 404, headers });
 
     const page = Math.min(20, Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1));
-    if (board && page === 1) return new Response(await latest(board, env, ctx, url.searchParams.has("fresh")), { headers });
+    if (page === 1) return new Response(await latest(board, env, ctx, url.searchParams.has("fresh")), { headers });
 
     const cache = caches.default;
     const key = new Request(url.origin + "/api?board=" + encodeURIComponent(id) + (page > 1 ? "&page=" + page : ""));
-    // 1분 넘게 지난 결과도 일단 바로 보여주고, 뒤에서 새로 읽어 저장해 둔다 (느린 게시판도 바로 뜨게)
     const refresh = async () => {
-      const body = JSON.stringify(board ? await collectOne(board, undefined, page) : await collect());
+      const body = JSON.stringify(await collectOne(board, undefined, page));
       const ok = /"posts":\[\{/.test(body);
       await cache.put(key, new Response(body, { headers: { ...headers, "Cache-Control": `max-age=${ok ? STALE_SECONDS : CACHE_SECONDS}`, "X-Fetched-At": String(Date.now()) } }));
       return body;
     };
     if (!url.searchParams.has("fresh")) {
       const hit = await cache.match(key);
-      if (hit) {
-        const age = Date.now() - (+hit.headers.get("X-Fetched-At") || 0);
-        if (age > CACHE_SECONDS * 1000) ctx.waitUntil(refresh().catch(() => {}));
-        return new Response(hit.body, { headers });
-      }
+      if (hit) return new Response(hit.body,{headers});
     }
     return new Response(await refresh(), { headers });
   },
 
-  // 5분마다 게시판 4개씩 돌아가며 미리 읽어 둔다 (게시판마다 15분에 한 번. 사람이 열 때 기다리지 않게)
-  async scheduled(event, env, ctx) {
-    const list = BOARDS.concat(HOT).filter(b => b.kind !== "fmkorea");
-    const n = Math.floor(event.scheduledTime / 300e3);
-    const pick = [0, 1, 2, 3].map(i => list[(n * 4 + i) % list.length]);
-    await Promise.all([triggerBackup(event,env), ...pick.map(b => update(b, env).catch(() => {}))]);
-  },
+  // 설정 전파가 끝날 때까지 남아 있는 예약 이벤트도 무시한다.
+  async scheduled() {},
 };
 
 // ===== 게시판 첫 쪽: 마지막으로 잘 읽은 결과를 Durable Object에 저장해 두고 바로 보여준다 =====
@@ -160,10 +140,6 @@ const running = new Map(); // 같은 게시판을 동시에 두 번 읽지 않�
 function update(board, env) {
   if (running.has(board.id)) return running.get(board.id);
   const job = (async () => {
-    if (SEOUL_PUBLIC_KEY && board.kind==="dc") {
-      const last = await feedStore(env).getFeed(board.id);
-      if(last?.source==="seoul" && Date.now()-last.at < 7*60000)return last.body;
-    }
     const trace = board.kind === "dc" ? [] : undefined;
     const started = Date.now();
     const r = await collectOne(board, undefined, 1, trace);
@@ -184,12 +160,9 @@ function update(board, env) {
 
 async function latest(board, env, ctx, fresh) {
   const saved = await feedStore(env).getFeed(board.id).catch(() => null);
-  const age = saved ? Date.now() - saved.at : Infinity;
-  if (saved && !fresh && age < CACHE_SECONDS * 1000) return saved.body;
+  if(!fresh)return saved?.body||JSON.stringify({id:board.id,name:board.name,url:board.url,posts:[],error:"저장된 글이 없어요"});
   const job = update(board, env);
   ctx.waitUntil(job.catch(() => {}));
-  if (saved && !fresh) return saved.body;
-  // 수동 새로고침과 저장본이 없는 게시판만 원본 응답을 기다린다.
   const limit = saved ? 10000 : 20000;
   const got = await Promise.race([job.catch(() => null), sleep(limit).then(() => null)]);
   if (got) return got;
@@ -209,8 +182,8 @@ async function statusPage(env) {
   const db = feedStore(env);
   const [rows, cache, backup] = await Promise.all([db.statusRows([...ids,"__backup"]), db.getFeeds(ids), backupInfo(env).catch(()=>null)]);
   const job=rows[ids.length];
-  const note=!env.MOA_GITHUB_TOKEN ? "서버에서 GitHub 수집 요청하기 · 미연결" :
-    !job ? "서버 예약 연결됨 · 요청 대기" : kst(job.at)+" · "+(job.count?"GitHub 요청 접수":job.http?"요청 실패 HTTP "+job.http:"요청 연결 실패");
+  const note=!env.MOA_GITHUB_TOKEN||!env.MOA_REFRESH_KEY ? "수동 갱신 · GitHub 버튼 미연결" :
+    !job ? "수동 갱신 · 요청 대기" : kst(job.at)+" · "+(job.count?"GitHub 요청 접수":job.http?"요청 실패 HTTP "+job.http:"요청 연결 실패");
   const cards = list.map((b,i)=>{
     const row = rows[i];
     const file = backup?.get(b.id);
@@ -304,7 +277,7 @@ export class ReadStore extends DurableObject {
   async reserveBackup(at) {
     return this.ctx.storage.transaction(async tx=>{
       const last=await tx.get("dispatch:at");
-      if (last && at-last<300000) return false;
+      if (last && at-last<60000) return false;
       await tx.put("dispatch:at",at);
       return true;
     });
@@ -346,3 +319,4 @@ export class ReadStore extends DurableObject {
     return { urls: items.filter(([, n]) => n > from).map(([u]) => u), seq };
   }
 }
+
