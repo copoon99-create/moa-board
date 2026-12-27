@@ -1,8 +1,9 @@
-name: 최근 글 수집
+name: 최근 글·인기글 수집
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # 매시 정각을 피해 5분 간격으로 예약한다.
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,4 +31,4 @@ jobs:
           git config user.name "moa-board-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add posts.json
-          git diff --cached --quiet || (git commit -m "최근 글 갱신" && git push)
+          git diff --cached --quiet || (git commit -m "최근 글·인기글 갱신" && git push)
