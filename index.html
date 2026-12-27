@@ -1074,19 +1074,34 @@ function tick(){
     const text=metaText(m.dataset.a,m.dataset.t,m.dataset.l);
     if(m.textContent!==text)m.textContent=text;
   }
-  const up=feedDocs.filter(inTab).map(d=>Date.parse(d.updatedAt)||0).reduce((a,b)=>Math.max(a,b),0);
-  document.getElementById("lastUpdate").textContent=up?ago(new Date(up).toISOString()):"";
+  const active=feedDocs.filter(inTab).filter(d=>d.posts?.length);
+  const dc=active.filter(d=>/^(hot-)?dc-/.test(d.id));
+  // 다른 사이트만 갱신돼도 '방금'으로 바뀌지 않도록 가장 오래된 수집 기준으로 표시한다.
+  const up=active.length?Math.min(...active.map(stamp)):0;
+  const last=document.getElementById("lastUpdate");
+  last.textContent=up?ago(new Date(up).toISOString()):"";
+  last.title=active.length>1?"표시 중인 목록 중 가장 오래된 수집 기준":"마지막 수집";
   const u=document.getElementById("updated");u.textContent="";
-  const saved=feedDocs.filter(d=>inTab(d)&&d._backup);
-  if(saved.length)u.textContent="백업 목록 · "+saved.map(d=>short(d.name)).join(", ");
-
+  const dcAt=dc.length?Math.min(...dc.map(stamp)):0;
+  const lag=dc.length>0&&(!dcAt||Date.now()-dcAt>=7*60000);
+  const saved=active.filter(d=>d._backup&&!dc.includes(d));
+  if(dc.length){
+    const time=dcAt?new Date(dcAt+9*3600000).toISOString():"";
+    const label=time?(Date.now()-dcAt>=86400000?time.slice(5,10)+" ":"")+time.slice(11,16):"확인 중";
+    u.textContent="디시 "+(dc.some(d=>d._backup)?"백업 ":"수집 ")+label+(lag?" · 갱신 지연":"");
+  }
+  if(saved.length)u.textContent+=(u.textContent?" · ":"")+saved.map(d=>short(d.name)).join(", ")+" 백업";
   if(up&&newN&&mode==="new"&&!query)u.textContent+=(u.textContent?" · ":"")+"지난번 뒤 새 글 "+newN+"개";
   if(up&&query)u.textContent+=(u.textContent?" · ":"")+"찾은 글 "+feedVisible+"개";
   if(up&&hidN)u.textContent+=(u.textContent?" · ":"")+"숨긴 글 "+hidN+"개";
-  // 수집 시각이 오래됐으면 새로고침 버튼을 눈에 띄게 한다.
-  const stale=!!up&&Date.now()-up>3600e3, rb=document.getElementById("refreshBtn");
-  rb.classList.toggle("stale",stale);rb.title=stale?"모은 지 1시간이 넘었어요. 눌러서 새 글을 불러오세요":"";
-  if(stale)u.textContent+=(u.textContent?" · ":"")+"새로고침해 보세요";
+  const stale=lag||!!up&&Date.now()-up>3600e3, rb=document.getElementById("refreshBtn");
+  rb.classList.toggle("stale",stale);
+  rb.title=lag?"디시의 마지막 수집이 늦어지고 있어요. 저장된 목록을 다시 확인합니다.":stale?"모은 지 1시간이 넘었어요.":"";
+  if(lag&&location.hostname.endsWith("workers.dev")){
+    const link=document.createElement("a");
+    link.href="/status";link.textContent="수집 상태";link.style.color="var(--accent)";
+    u.append(" · ",link);
+  }
   u.hidden=!u.textContent;
 }
 
@@ -1593,7 +1608,9 @@ document.getElementById("refreshBtn").onclick=async()=>{
   try{
     const ok=await loadFeed(true,target);
     if(target!==mode){note("");return}
-    if(!ok)note("지금 새 글을 확인하지 못했어요. 잠시 뒤 다시 확인할게요.");
+    if(feedDocs.some(d=>inTab(d)&&/^(hot-)?dc-/.test(d.id)&&Date.now()-stamp(d)>=7*60000))
+      note("디시에 새로 수집된 목록이 없어 이전 글을 표시해요.");
+    else if(!ok)note("지금 새 글을 확인하지 못했어요. 잠시 뒤 다시 확인할게요.");
     else if(feedDocs.some(d=>d.error))note("일부 게시판은 이전 글을 표시해요.");
     else if(feedDocs.some(d=>d._backup))note("일부 게시판은 백업 목록을 표시해요.");
     else note("게시판을 확인했어요.");
