@@ -465,11 +465,13 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
         <div class="chips" id="hideBoards"></div></div>
       <details class="setrow">
         <summary>디시 수동 수집 연결</summary>
+        <p><a class="linkbtn" href="/connect">GitHub 연결 및 확인 →</a></p>
+        <details><summary>기존 서버 키 사용</summary>
         <p>관리자가 설정한 새로고침 키만 입력하세요. GitHub 토큰은 입력하지 마세요. 키는 이 페이지를 새로 열면 지워져요.</p>
         <form class="row" id="manualForm" autocomplete="off">
           <input id="manualKey" type="password" autocomplete="off" maxlength="128" placeholder="새로고침 키" aria-label="새로고침 키">
           <button class="btn" type="submit">적용</button>
-        </form><p class="smsg" id="manualMsg"></p>
+        </form><p class="smsg" id="manualMsg"></p></details>
       </details>
       <p class="smsg" id="setMsg"></p>
       <p class="keys">PC 단축키: J/K 글 이동 · O 열기 · R 새로고침 · / 검색 · Esc 검색 닫기</p>
@@ -1601,7 +1603,9 @@ function note(text,action=false){
       else note("아직 새 수집 결과가 없어요. 배포 후 다시 확인하세요.",true);
     }finally{result.disabled=false}
   };
-  n.append(" ",link," · ",result);
+  const setup=document.createElement("a");
+  setup.className="linkbtn";setup.href="/connect";setup.textContent="GitHub 연결";
+  n.append(" ",setup," · ",link," · ",result);
 }
 const dcIds=[...IDS.new,...IDS.hot].filter(id=>/^(hot-)?dc-/.test(id));
 const dcTimes=()=>new Map([...docsBy.new,...docsBy.hot].map(d=>[d.id,stamp(d)]));
@@ -1611,9 +1615,9 @@ function advanced(before){
 }
 const showStored=()=>Promise.all(["new","hot"].map(m=>loadFeed(false,m)));
 async function askCollector(){
-  if(!manualKey||API!=="/api")return "unlinked";
+  if(API!=="/api")return "unlinked";
   const r=await fetch("/api/refresh",{method:"POST",redirect:"error",cache:"no-store",
-    headers:{Authorization:"Bearer "+manualKey},signal:window.AbortSignal?.timeout?.(16000)});
+    headers:manualKey?{Authorization:"Bearer "+manualKey}:{},signal:window.AbortSignal?.timeout?.(40000)});
   return (await r.json()).state;
 }
 refresh.onclick=async()=>{
@@ -1633,7 +1637,7 @@ refresh.onclick=async()=>{
     const before=dcTimes();
     const state=await askCollector();
     if(state!=="accepted"){
-      const reason={unlinked:"GitHub 수집 연결이 필요해요.",locked:"새로고침 키를 확인해 주세요.",busy:"방금 요청했어요. 잠시 후 결과를 확인해 주세요."};
+      const reason={reconnect:"GitHub 설치 권한을 다시 확인해 주세요.",unlinked:"GitHub 수집 연결이 필요해요.",locked:"새로고침 키를 확인해 주세요.",busy:"방금 요청했어요. 잠시 후 결과를 확인해 주세요."};
       note("디시 직접 수집 실패. "+(reason[state]||"수집 요청에 실패했어요.")+other,true);return;
     }
     note("디시 수집을 요청했어요. 결과가 도착하면 반영할게요.");
