@@ -15,10 +15,47 @@ import { DurableObject } from "cloudflare:workers";
 const CACHE_SECONDS = 60; // 1분 안에 다시 열면 같은 결과를 바로 보여준다
 const STALE_SECONDS = 1800; // 지난 쪽(2쪽 이상)은 30분까지 먼저 보여주고 뒤에서 새로 읽는다
 
+// 서울 Lambda의 공개 키만 등록한다. 미등록 시 수신하지 않는다.
+const SEOUL_PUBLIC_KEY = "";
+async function receiveSeoul(request,env) {
+  const reject = status=>new Response(null,{status});
+  if (!SEOUL_PUBLIC_KEY) return reject(404);
+  if (request.method!=="POST") return reject(405);
+  const signature=request.headers.get("x-moa-signature")||"";
+  if (!/^[A-Za-z0-9+/]{86}==$/.test(signature))return reject(401);
+  const length=Number(request.headers.get("content-length"));
+  if (!length || length>256000)return reject(413);
+  const body=await request.arrayBuffer();
+  const key=await crypto.subtle.importKey("jwk",{kty:"OKP",crv:"Ed25519",x:SEOUL_PUBLIC_KEY},"Ed25519",false,["verify"]);
+  if (!await crypto.subtle.verify("Ed25519",key,Uint8Array.from(atob(signature),c=>c.charCodeAt(0)),body))return reject(401);
+  let packet;
+  try {packet=JSON.parse(new TextDecoder().decode(body))}catch{return reject(400)}
+  const {at,boards}=packet||{};
+  if (!Number.isSafeInteger(at)||at>Date.now()+15000||at<Date.now()-120000||
+      !Array.isArray(boards)||boards.length<1||boards.length>8)return reject(400);
+  const rows={};
+  for(const item of boards){
+    const b=BOARDS.concat(HOT).find(x=>x.kind==="dc"&&x.id===item?.id);
+    if(!b||rows[b.id]||!Array.isArray(item.posts)||!item.posts.length||item.posts.length>30)return reject(400);
+    const posts=[];
+    for(const p of item.posts){
+      const prefix="https://m.dcinside.com/board/"+b.key+"/";
+      if(typeof p?.url!=="string"||!p.url.startsWith(prefix)||!/^\d+$/.test(p.url.slice(prefix.length))||
+         typeof p.title!=="string"||!p.title.trim()||!Date.parse(p.time))return reject(400);
+      posts.push({url:p.url,title:p.title,author:p.author,time:p.time,comments:p.comments,
+        likes:p.likes,media:p.media,head:p.head});
+    }
+    rows[b.id]=JSON.stringify({id:b.id,name:b.name,url:b.url,updatedAt:new Date(at).toISOString(),source:"seoul",page:1,posts});
+  }
+  const accepted=await feedStore(env).saveSeoul(at,rows);
+  return Response.json({accepted},{status:accepted?200:409});
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" };
+    if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
     if (url.pathname === "/status") return statusPage(env);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
     if (url.pathname === "/api/read") return reads(request, url, env, headers);
@@ -34,7 +71,7 @@ export default {
         if (!row) continue;
         boards.push(JSON.parse(row.body));
         // 요청한 탭의 목록은 그대로 두고 다음 방문을 위해서만 갱신한다.
-        if (Date.now() - row.at >= CACHE_SECONDS * 1000) {
+        if (Date.now() - row.at >= (row.source==="seoul" ? 7*60000 : CACHE_SECONDS * 1000)) {
           ctx.waitUntil(update(list[i], env).catch(() => {}));
         }
       }
@@ -90,6 +127,10 @@ const running = new Map(); // 같은 게시판을 동시에 두 번 읽지 않�
 function update(board, env) {
   if (running.has(board.id)) return running.get(board.id);
   const job = (async () => {
+    if (SEOUL_PUBLIC_KEY && board.kind==="dc") {
+      const last = await feedStore(env).getFeed(board.id);
+      if(last?.source==="seoul" && Date.now()-last.at < 7*60000)return last.body;
+    }
     const trace = board.kind === "dc" ? [] : undefined;
     const started = Date.now();
     const r = await collectOne(board, undefined, 1, trace);
@@ -136,16 +177,17 @@ async function statusPage(env) {
   const [rows, cache] = await Promise.all([db.statusRows(ids), db.getFeeds(ids)]);
   const cards = list.map((b,i)=>{
     const row = rows[i];
+    const seoul = cache[i]?.source==="seoul" && (!row || cache[i].at>=row.at);
     const lines = row?.steps.map(s=>`<li>${s.source} · ${s.http ? "HTTP "+s.http+" · " : ""}${resultNames[s.result]} · ${(s.ms/1000).toFixed(2)}초</li>`).join("") || "";
-    return `<section><h2>${b.name} <small class="${row?.count?"ok":""}">${!row?"확인 대기":row.count?row.count+"개 수집":row.failures+"회 연속 실패"}</small></h2>
-    <p>최근 시도 ${kst(row?.at)} · 마지막 성공 ${kst(cache[i]?.at)}</p><ul>${lines}</ul></section>`;
+    return `<section><h2>${b.name} <small class="${seoul||row?.count?"ok":""}">${seoul?"서울 수집 성공":!row?"확인 대기":row.count?row.count+"개 수집":row.failures+"회 연속 실패"}</small></h2>
+    <p>Cloudflare 시도 ${kst(row?.at)} · ${cache[i]?.source==="seoul"?"AWS 서울":"Cloudflare"} 마지막 성공 ${kst(cache[i]?.at)}</p><ul>${lines}</ul></section>`;
   }).join("");
   return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>디시 수집 상태 · 모아</title><style>
   :root{color-scheme:light dark}body{max-width:740px;margin:28px auto;padding:0 18px;font:15px/1.6 system-ui;word-break:keep-all}
   a{color:inherit}h1{font-size:24px;margin:16px 0 2px}h2{font-size:17px;margin:0}small{color:light-dark(#994610,#f9bf7c);margin-left:6px}.ok{color:light-dark(#076847,#71e6bc)}
   p{opacity:.78;margin:4px 0 10px;font-size:14px}section{padding:16px 0;border-top:1px solid #8885}ul{padding:0;margin:0;list-style:none}
-  </style><main><a href="/">← 모아 게시판</a><h1>디시 수집 상태</h1><p>모아 서버의 직접 수집 결과 · 한국 시간 기준 · 백업 제외</p>${cards}</main></html>`,
+  </style><main><a href="/">← 모아 게시판</a><h1>디시 수집 상태</h1><p>모아 수집 결과 · PC와 모바일은 Cloudflare 기준 · 한국 시간 기준 · 백업 제외</p>${cards}</main></html>`,
     {headers:{"content-type":"text/html;charset=utf-8","cache-control":"no-store"}});
 }
 
@@ -206,6 +248,21 @@ export class ReadStore extends DurableObject {
     return keys.map(key => rows.get(key) || null);
   }
   async putFeed(id, body) { await this.ctx.storage.put("feed:" + id, { body, at: Date.now() }); }
+  async saveSeoul(at,rows){
+    return this.ctx.storage.transaction(async tx=>{
+      const ids=Object.keys(rows);
+      const old=await tx.get(ids.map(id=>"feed:"+id));
+      const writes={};
+      for(const id of ids){
+        const key="feed:"+id;
+        if((old.get(key)?.at||0)>=at)continue;
+        writes[key]={at,source:"seoul",body:rows[id]};
+      }
+      const count=Object.keys(writes).length;
+      if(count)await tx.put(writes);
+      return count;
+    });
+  }
   async recordStatus(id, info) {
     const key = "status:" + id;
     const prev = await this.ctx.storage.get(key);
