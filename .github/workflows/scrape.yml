@@ -1,13 +1,7 @@
 name: 최근 글·인기글 수집
 
 on:
-  schedule:
-    # 매시 정각을 피해 5분 간격으로 예약한다.
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [scrape.py, .github/workflows/scrape.yml]
 
 permissions:
   contents: write
