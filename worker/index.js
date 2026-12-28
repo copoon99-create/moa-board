@@ -76,7 +76,7 @@ async function manualBackup(request,env) {
   let http = 0;
   try {
     const r = await fetch("https://api.github.com/repos/copoon99-create/moa-board/actions/workflows/scrape.yml/dispatches",{
-      method:"POST",redirect:"error",signal:AbortSignal.timeout(12000),
+      method:"POST",redirect:"manual",signal:AbortSignal.timeout(12000),
       headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
         "Content-Type":"application/json","User-Agent":"moa-board","X-GitHub-Api-Version":"2026-03-10"},
       body:JSON.stringify({ref:"main"})

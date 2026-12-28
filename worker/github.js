@@ -14,8 +14,9 @@ async function github(path,token,body){
   const headers={"User-Agent":"moa-board","Accept":"application/vnd.github+json"};
   if(token)headers.Authorization="Bearer "+token;
   if(body)headers["Content-Type"]="application/json";
+  // 2026-09 호환 모드에서는 리디렉션을 따라가지 않고 3xx를 직접 거부한다.
   const r=await fetch("https://api.github.com"+path,{method:body===undefined?"GET":"POST",headers,
-    body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(15000)});
+    body:body?JSON.stringify(body):undefined,redirect:"manual",signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Object.assign(Error("GitHub"),{status:r.status});
   try{return await r.json()}catch{throw Object.assign(Error("GitHub"),{invalidJSON:true})}
 }
@@ -79,6 +80,15 @@ export async function connect(request,env){
   const url=new URL(request.url);
   if(url.origin!==ORIGIN||request.method!=="GET")return new Response(null,{status:404});
   const {pathname,searchParams:q}=url;
+  if(pathname==="/connect/check"){
+    // 등록 코드와 브라우저 세션을 건드리지 않고 공개 저장소만 조회한다.
+    try{
+      const repo=await github("/repos/"+REPO);
+      if(repo?.id===REPO_ID&&repo.owner?.id===OWNER_ID)
+        return page("GitHub 통신 정상","모아 서버에서 공개 저장소를 확인했어요. 앱을 등록하던 중이었다면 원래 화면으로 돌아가 새로고침해 주세요. 이 검사는 앱 설치 여부를 확인하지 않아요.");
+      return retry("모아 저장소 정보를 확인하지 못했어요. (C-REPO)");
+    }catch(e){return retry("GitHub에 연결하지 못했어요. (C-"+(e.status||"NET")+")")}
+  }
   let saved;
   try{saved=await current(request,env)}
   catch{return retry("연결 기록을 열 수 없어요. 잠시 뒤 이 화면을 새로고침해 주세요. (DB-READ)")}
@@ -102,7 +112,11 @@ export async function connect(request,env){
       const msg=status===404||status===422?"GitHub에서 등록 코드를 받지 않았어요. 이미 사용했거나 만료된 코드일 수 있어요. 연결 화면에서 다시 시작해 주세요.":
         status===403||status===429?"GitHub가 요청을 제한했어요. 앱을 새로 만들지 말고 잠시 뒤 이 화면을 새로고침해 주세요.":
         "GitHub 등록 응답을 읽지 못했어요. 잠시 뒤 이 화면을 새로고침해 주세요.";
-      return retry(msg+" (R-"+(status||(e.invalidJSON?"JSON":"NET"))+")");
+      if(!status&&!e.invalidJSON){
+        const reason=["AbortError","TimeoutError"].includes(e.name)?"TIMEOUT":e.name==="TypeError"?"FETCH":"NET";
+        return page("GitHub 응답을 받지 못했어요",msg+" (R-"+reason+")",'<a class="go" target="_blank" rel="noopener noreferrer" href="/connect/check">서버 통신 확인</a>');
+      }
+      return retry(msg+" (R-"+(status||"JSON")+")");
     }
     if(a?.owner?.id!==OWNER_ID||!validPerms(a.permissions))
       return retry("copoon99-create 계정과 모아 실행 권한을 확인해 주세요. (R-ACCOUNT)");
