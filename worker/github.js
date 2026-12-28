@@ -77,8 +77,20 @@ const retry=msg=>page("연결을 확인해 주세요",msg,'<a class="go" href="/
 const back=(location,extra={})=>new Response(null,{status:303,headers:{...priv,Location:location,...extra}});
 const installURL=app=>"https://github.com/apps/"+app.slug+"/installations/new";
 function installPage(app,msg=""){
-  return page("모아 저장소 선택",msg+" GitHub에서 <b>Only select repositories</b>를 고르고 <b>moa-board</b> 하나만 선택한 뒤 Install을 눌러 주세요.",
-    '<a class="go" href="'+installURL(app)+'">GitHub에서 설치하기</a><a href="/connect/finish">이미 설치했다면 연결 확인 →</a>');
+  const nonce=rand();
+  const response=page(msg?"설치 확인이 필요해요":"모아 저장소 선택",
+    msg||"GitHub에서 <b>Only select repositories</b>를 고르고 <b>moa-board</b> 하나만 선택한 뒤 Install을 눌러 주세요.",
+    '<a id="install" class="go" target="_blank" rel="noopener noreferrer" href="'+installURL(app)+'">GitHub에서 설치하기 ↗</a>'+
+    '<p>설치 후 GitHub 화면에 그대로 있으면 이 탭으로 돌아오세요. 돌아오면 한 번만 설치 여부를 확인해요.</p>'+
+    '<a class="go" style="background:transparent;color:inherit;border:1px solid" href="/connect/finish">설치했어요 · 연결 확인</a>'+
+    '<small>이 브라우저에서 연결을 시작한 뒤 1시간 안에 확인해 주세요.</small>'+
+    '<script nonce="'+nonce+'">'+
+    'let opened=false;document.getElementById("install").addEventListener("click",()=>{opened=true});'+
+    'function resume(){if(opened&&!document.hidden){opened=false;location.replace("/connect/finish")}}'+
+    'document.addEventListener("visibilitychange",resume);window.addEventListener("pageshow",resume);'+
+    '</script>');
+  response.headers.set("Content-Security-Policy",priv["Content-Security-Policy"]+"; script-src 'nonce-"+nonce+"'");
+  return response;
 }
 
 function waitHint(at){
@@ -144,13 +156,17 @@ export async function connect(request,env){
         break;
       }catch{if(i)return retry("앱 정보 저장을 확인하지 못했어요. 연결 화면에서 저장 여부를 확인해 주세요. (DB-SAVE)")}
     }
-    const headers=new Headers({...priv,Location:"/connect"});
+    const headers=new Headers({...priv,Location:"/connect?step=install"});
     headers.append("Set-Cookie",setCookie("state","",0));
-    headers.append("Set-Cookie",setCookie("device",id,3600));
+    headers.append("Set-Cookie",setCookie("device",id,90*86400));
     return new Response(null,{status:303,headers});
   }
-  if(pathname==="/connect/finish"){
-    if(!saved)return retry("설치 요청을 시작한 브라우저에서 다시 열어 주세요.");
+  // 자동 복귀를 놓친 경우에도 저장된 앱으로 설치 및 실행 권한을 검증한다.
+  const resume=pathname==="/connect"&&saved&&!saved.app.ready&&q.get("step")!=="install";
+  if(pathname==="/connect/finish"||resume){
+    if(saved?.app.ready&&q.get("verify")!=="1")return back("/connect");
+    if(!saved)return page("원래 모아 탭으로 돌아가세요","이 브라우저에는 연결 기록이 없거나 만료됐어요. 앱을 설치한 뒤라면 처음 모아를 열었던 브라우저에서 아래 주소를 열어 주세요.",
+      '<p style="overflow-wrap:anywhere">'+ORIGIN+'/connect</p><a class="go" href="/">모아게시판 열기</a>');
     try{
       await installToken(saved.app);
       try{await saved.db.saveGithubApp({...saved.app,ready:true},90*86400)}
@@ -160,12 +176,12 @@ export async function connect(request,env){
       const reason=e.keyError?"앱 키를 읽을 수 없어요. (I-KEY)":e.status===404?"모아 저장소에 앱이 설치되지 않았어요. (I-404)":
         e.message==="installation"||e.message==="token"?"저장소 선택과 Actions 권한을 확인해 주세요. (I-PERM)":
         "GitHub에서 설치를 확인하지 못했어요. (I-"+(e.status||"NET")+")";
-      return installPage(saved.app,reason+"<br>이미 설치했다면 아래에서 연결 확인을 다시 눌러 주세요.<br>");
+      return installPage(saved.app,reason+"<br>GitHub에서 Only select repositories를 고르고 <b>moa-board</b>만 선택한 뒤 Install을 눌러 주세요.");
     }
   }
   if(pathname!=="/connect")return new Response(null,{status:404});
-  if(saved?.app.ready)return page("GitHub 연결 완료","모아의 새로고침 버튼을 누르면 디시 직접 수집 실패 시 GitHub에 수집을 요청해요.",
-    '<a class="go" href="/">모아게시판 열기</a><a href="/connect/finish">설치 권한 다시 확인</a>');
+  if(saved?.app.ready)return page("GitHub 연결 완료","이 브라우저에서 연결됐어요. 모아게시판을 열고 상단의 <b>↻ 새로고침</b>을 눌러 주세요. 디시 최근 글과 인기글을 함께 확인해요.",
+    '<a class="go" href="/">모아게시판 열기</a><a href="/connect/finish?verify=1">설치 권한 다시 확인</a>');
   if(saved)return installPage(saved.app);
   const id=deviceId(request)||rand()+rand();
   if(!deviceId(request)){
@@ -174,7 +190,7 @@ export async function connect(request,env){
   }
   const state=rand();
   const spec={name:"moa-refresh-"+rand().slice(0,10),url:ORIGIN,public:false,hook_attributes:{active:false,url:ORIGIN+"/connect/disabled"},
-    redirect_url:ORIGIN+"/connect/register",setup_url:ORIGIN+"/connect/finish",
+    redirect_url:ORIGIN+"/connect/register",setup_url:ORIGIN+"/connect/finish",setup_on_update:true,
     default_permissions:{actions:"write"},default_events:[],request_oauth_on_install:false,
     description:"모아게시판에서 새로고침을 눌렀을 때만 최근 글과 인기글 수집을 요청합니다."};
   const response=page("디시 수집 연결","<b>copoon99-create</b> 계정으로 모아 전용 비공개 앱을 만들고 <b>moa-board</b> 저장소 하나에만 설치하세요.",
@@ -187,8 +203,11 @@ export async function connect(request,env){
 
 export async function linkedToken(request,env){
   const saved=await current(request,env);
-  if(!saved?.app.ready)return null;
-  return installToken(saved.app);
+  if(!saved)return null;
+  // 설치 후 복귀를 놓쳐도 수동 버튼에서 같은 권한 검사를 거친 뒤에만 요청한다.
+  const token=await installToken(saved.app);
+  if(!saved.app.ready)await saved.db.saveGithubApp({...saved.app,ready:true},90*86400);
+  return token;
 }
 
 export async function isLinked(request,env){return !!(await current(request,env))?.app.ready}
