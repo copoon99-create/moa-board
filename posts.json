@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T14:28:15+09:00",
+ "updatedAt": "2026-12-28T14:29:13+09:00",
  "boards": [
   {
    "id": "dc-marvelsnap",
@@ -307,7 +307,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:27:51+09:00"
+   "updatedAt": "2026-12-28T14:28:49+09:00"
   },
   {
    "id": "dc-bh",
@@ -615,7 +615,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:27:53+09:00"
+   "updatedAt": "2026-12-28T14:28:51+09:00"
   },
   {
    "id": "dc-thesingularity",
@@ -627,7 +627,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647775",
      "author": "송타",
      "time": "2026-12-28T14:27:50+09:00",
-     "comments": 0,
+     "comments": 2,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -637,7 +637,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647773",
      "author": "우웅",
      "time": "2026-12-28T14:27:12+09:00",
-     "comments": 1,
+     "comments": 3,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -647,7 +647,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647772",
      "author": "ㅇㅇ",
      "time": "2026-12-28T14:27:09+09:00",
-     "comments": 3,
+     "comments": 5,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -667,7 +667,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647770",
      "author": "오르페옹",
      "time": "2026-12-28T14:25:50+09:00",
-     "comments": 2,
+     "comments": 4,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -687,7 +687,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647768",
      "author": "자장",
      "time": "2026-12-28T14:25:08+09:00",
-     "comments": 0,
+     "comments": 1,
      "head": "",
      "likes": 0,
      "media": ""
@@ -697,7 +697,7 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647767",
      "author": "ㅇㅇ",
      "time": "2026-12-28T14:24:51+09:00",
-     "comments": 2,
+     "comments": 3,
      "head": "",
      "likes": 0,
      "media": ""
@@ -819,7 +819,7 @@
      "time": "2026-12-28T14:21:50+09:00",
      "comments": 4,
      "head": "",
-     "likes": 3,
+     "likes": 4,
      "media": ""
     },
     {
@@ -889,7 +889,7 @@
      "time": "2026-12-28T14:18:57+09:00",
      "comments": 0,
      "head": "🔨활용",
-     "likes": 0,
+     "likes": 1,
      "media": "video"
     },
     {
@@ -907,9 +907,9 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647745",
      "author": "부리부리몬",
      "time": "2026-12-28T14:18:43+09:00",
-     "comments": 3,
+     "comments": 4,
      "head": "",
-     "likes": 1,
+     "likes": 2,
      "media": "video"
     },
     {
@@ -923,13 +923,22 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:27:55+09:00"
+   "updatedAt": "2026-12-28T14:28:53+09:00"
   },
   {
    "id": "mlb-bullpen",
    "name": "불펜",
    "url": "https://mlbpark.donga.com/mp/b.php?b=bullpen",
    "posts": [
+    {
+     "title": "OKC는 다 빼고 해도 왜 잘하는 건가요?",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837785&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "전창진",
+     "time": "2026-12-28T14:28:53+09:00",
+     "comments": 0,
+     "head": "NBA",
+     "media": ""
+    },
     {
      "title": "보면 장사하는 사람의 생리를 모르는 사람이 너무 많음",
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837779&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=naver.com",
@@ -944,7 +953,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837770&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "갸가기아",
      "time": "2026-12-28T14:26:36+09:00",
-     "comments": 0,
+     "comments": 3,
      "head": "음식",
      "media": ""
     },
@@ -953,7 +962,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837767&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "룰루블루",
      "time": "2026-12-28T14:26:35+09:00",
-     "comments": 2,
+     "comments": 5,
      "head": "경제",
      "media": ""
     },
@@ -962,7 +971,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837755&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "슈퍼초딩",
      "time": "2026-12-28T14:25:47+09:00",
-     "comments": 3,
+     "comments": 4,
      "head": "결혼/연애",
      "media": ""
     },
@@ -989,7 +998,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837737&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "그냥살게요",
      "time": "2026-12-28T14:23:47+09:00",
-     "comments": 2,
+     "comments": 4,
      "head": "문화",
      "media": ""
     },
@@ -1007,7 +1016,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837731&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "나름",
      "time": "2026-12-28T14:23:44+09:00",
-     "comments": 3,
+     "comments": 4,
      "head": "방송",
      "media": ""
     },
@@ -1187,21 +1196,12 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837620&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "난앓아요",
      "time": "2026-12-28T14:14:52+09:00",
-     "comments": 12,
+     "comments": 13,
      "head": "도서",
-     "media": ""
-    },
-    {
-     "title": "경찰 선발은 지금 방식이 좀 이상하지 않나요?",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202612280120837593&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "maboy",
-     "time": "2026-12-28T14:11:22+09:00",
-     "comments": 10,
-     "head": "사회",
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:27:58+09:00"
+   "updatedAt": "2026-12-28T14:28:56+09:00"
   },
   {
    "id": "dc-ai_utilize",
@@ -1209,11 +1209,21 @@
    "url": "https://m.dcinside.com/board/ai_utilize",
    "posts": [
     {
+     "title": "이제 비쫀쿠론 아스트라 프로 못씀?",
+     "url": "https://m.dcinside.com/board/ai_utilize/283070",
+     "author": "ㅇㅇ",
+     "time": "2026-12-28T14:28:31+09:00",
+     "comments": 0,
+     "head": "",
+     "likes": 0,
+     "media": ""
+    },
+    {
      "title": "게임 답답해서 내가직접만든다 <<ㄹㅇ 쉽지않네",
      "url": "https://m.dcinside.com/board/ai_utilize/283069",
      "author": "ㅇㅇ",
      "time": "2026-12-28T14:27:57+09:00",
-     "comments": 0,
+     "comments": 1,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -1333,7 +1343,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/283057",
      "author": "OO",
      "time": "2026-12-28T14:21:23+09:00",
-     "comments": 4,
+     "comments": 5,
      "head": "",
      "likes": 0,
      "media": "pic"
@@ -1343,7 +1353,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/283056",
      "author": "Rukara",
      "time": "2026-12-28T14:21:10+09:00",
-     "comments": 5,
+     "comments": 7,
      "head": "⭐후기",
      "likes": 0,
      "media": "pic"
@@ -1353,7 +1363,7 @@
      "url": "https://m.dcinside.com/board/ai_utilize/283055",
      "author": "ㅇㅇ윾동",
      "time": "2026-12-28T14:20:58+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "❓질문",
      "likes": 0,
      "media": ""
@@ -1497,19 +1507,9 @@
      "head": "",
      "likes": 0,
      "media": "pic"
-    },
-    {
-     "title": "매일 리셋은..죽은거지…?",
-     "url": "https://m.dcinside.com/board/ai_utilize/283040",
-     "author": "ㅇㅇ",
-     "time": "2026-12-28T14:07:55+09:00",
-     "comments": 1,
-     "head": "",
-     "likes": 0,
-     "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:27:59+09:00"
+   "updatedAt": "2026-12-28T14:28:58+09:00"
   }
  ],
  "hot": [
@@ -1819,7 +1819,7 @@
      "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-28T14:28:01+09:00",
+   "updatedAt": "2026-12-28T14:29:00+09:00",
    "verified": true
   },
   {
@@ -2128,7 +2128,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:28:03+09:00",
+   "updatedAt": "2026-12-28T14:29:02+09:00",
    "verified": true
   },
   {
@@ -2143,7 +2143,7 @@
      "time": "2026-12-28T14:03:26+09:00",
      "comments": 20,
      "head": "",
-     "likes": 29,
+     "likes": 30,
      "media": "pic"
     },
     {
@@ -2153,7 +2153,7 @@
      "time": "2026-12-28T13:51:01+09:00",
      "comments": 5,
      "head": "",
-     "likes": 21,
+     "likes": 22,
      "media": ""
     },
     {
@@ -2161,9 +2161,9 @@
      "url": "https://m.dcinside.com/board/thesingularity/1647520",
      "author": "ㅇㅇ",
      "time": "2026-12-28T13:24:22+09:00",
-     "comments": 23,
+     "comments": 24,
      "head": "",
-     "likes": 47,
+     "likes": 48,
      "media": "pic"
     },
     {
@@ -2393,7 +2393,7 @@
      "time": "2026-12-27T23:57:30+09:00",
      "comments": 55,
      "head": "📪정보",
-     "likes": 23,
+     "likes": 24,
      "media": ""
     },
     {
@@ -2437,7 +2437,7 @@
      "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-28T14:28:05+09:00",
+   "updatedAt": "2026-12-28T14:29:03+09:00",
    "verified": true
   },
   {
@@ -2746,7 +2746,7 @@
      "media": "pic"
     }
    ],
-   "updatedAt": "2026-12-28T14:28:07+09:00",
+   "updatedAt": "2026-12-28T14:29:05+09:00",
    "verified": true
   },
   {
@@ -2935,7 +2935,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:28:10+09:00"
+   "updatedAt": "2026-12-28T14:29:08+09:00"
   },
   {
    "id": "hot-mlb-view",
@@ -3123,7 +3123,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:28:12+09:00"
+   "updatedAt": "2026-12-28T14:29:10+09:00"
   },
   {
    "id": "hot-mlb-reply",
@@ -3311,7 +3311,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2026-12-28T14:28:13+09:00"
+   "updatedAt": "2026-12-28T14:29:11+09:00"
   }
  ]
 }
