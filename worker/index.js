@@ -268,7 +268,27 @@ export class ReadStore extends DurableObject {
     const item=await this.ctx.storage.get("github:app");
     return item?.expires>Date.now()?item.app:null;
   }
+  // 일회용 번호의 해시로 구분한 전용 객체. 앱 키는 원래 연결에만 둔다.
+  async issuePair(data){
+    const expires=Date.now()+300000;
+    await this.ctx.storage.setAlarm(expires);
+    await this.ctx.storage.put("pair",{data,expires});
+  }
+  async consumePair(state){
+    return this.ctx.storage.transaction(async tx=>{
+      const item=await tx.get("pair");
+      if(!item||item.expires<=Date.now()||(item.data.state&&item.data.state!==state))return null;
+      await tx.delete("pair");
+      return item.data;
+    });
+  }
   async alarm(){
+    const ticket=await this.ctx.storage.get("pair");
+    if(ticket){
+      if(ticket.expires>Date.now())await this.ctx.storage.setAlarm(ticket.expires);
+      else await this.ctx.storage.delete("pair");
+      return;
+    }
     const item=await this.ctx.storage.get("github:app");
     if(item?.expires>Date.now())await this.ctx.storage.setAlarm(item.expires);
     else await this.ctx.storage.delete("github:app");
