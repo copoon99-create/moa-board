@@ -11,18 +11,18 @@ const priv={"Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Conten
   "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://github.com; frame-ancestors 'none'; base-uri 'none'"};
 
 async function github(path,token,body){
-  const headers={"User-Agent":"moa-board","Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2026-03-10"};
+  const headers={"User-Agent":"moa-board","Accept":"application/vnd.github+json"};
   if(token)headers.Authorization="Bearer "+token;
   if(body)headers["Content-Type"]="application/json";
-  const r=await fetch("https://api.github.com"+path,{method:body?"POST":"GET",headers,
-    body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(9000)});
-  if(!r.ok)throw Error("GitHub "+r.status);
-  return r.json();
+  const r=await fetch("https://api.github.com"+path,{method:body===undefined?"GET":"POST",headers,
+    body:body?JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Object.assign(Error("GitHub"),{status:r.status});
+  try{return await r.json()}catch{throw Object.assign(Error("GitHub"),{invalidJSON:true})}
 }
 
 // GitHub에서 받은 PKCS#1 키를 Web Crypto의 PKCS#8 입력 형식으로 감싼다.
 async function appJWT(app){
-  let der=Uint8Array.from(atob(app.pem.replace(/-----[^-]+-----|\s/g,"")),x=>x.charCodeAt(0));
+  let der=Uint8Array.from(atob(app.pem.replaceAll("\\n","\n").replace(/-----[^-]+-----|\s/g,"")),x=>x.charCodeAt(0));
   if(app.pem.includes("BEGIN RSA PRIVATE KEY")){
     const wrap=(tag,a)=>[tag,130,a.length>>8,a.length&255,...a];
     der=new Uint8Array(wrap(48,[2,1,0,48,13,6,9,42,134,72,134,247,13,1,1,1,5,0,...wrap(4,der)]));
@@ -35,7 +35,8 @@ async function appJWT(app){
 
 const validPerms=p=>p?.actions==="write"&&Object.keys(p).every(k=>k==="actions"||k==="metadata"&&p[k]==="read");
 async function installToken(app){
-  const jwt=await appJWT(app);
+  let jwt;
+  try{jwt=await appJWT(app)}catch{throw Object.assign(Error("key"),{keyError:true})}
   const inst=await github("/repos/"+REPO+"/installation",jwt);
   if(inst.app_id!==app.id||inst.account?.id!==OWNER_ID||!Number.isSafeInteger(inst.id)||inst.suspended_at||
      inst.repository_selection!=="selected"||!validPerms(inst.permissions))throw Error("installation");
@@ -44,11 +45,13 @@ async function installToken(app){
   if(!result.token||!validPerms(result.permissions))throw Error("token");
   return result.token;
 }
-const sessionDB=async (env,id)=>env.READS.get(env.READS.idFromName("__moa_github__"+await digest(id)));
+// RPC stub 자체를 Promise의 반환값으로 쓰지 않는다.
+const sessionDB=async (env,id)=>({db:env.READS.get(env.READS.idFromName("__moa_github__"+await digest(id)))});
+const deviceId=request=>/^[a-f0-9]{64}$/.test(cookie(request,"device"))?cookie(request,"device"):"";
 async function current(request,env){
-  const id=cookie(request,"device");
-  if(!/^[a-f0-9]{64}$/.test(id))return null;
-  const db=await sessionDB(env,id);
+  const id=deviceId(request);
+  if(!id)return null;
+  const {db}=await sessionDB(env,id);
   const app=await db.githubApp();
   return app&&{app,db};
 }
@@ -76,47 +79,82 @@ export async function connect(request,env){
   const url=new URL(request.url);
   if(url.origin!==ORIGIN||request.method!=="GET")return new Response(null,{status:404});
   const {pathname,searchParams:q}=url;
+  let saved;
+  try{saved=await current(request,env)}
+  catch{return retry("연결 기록을 열 수 없어요. 잠시 뒤 이 화면을 새로고침해 주세요. (DB-READ)")}
   if(pathname==="/connect/register"){
+    // 이전 요청에서 저장했다면 일회용 코드를 다시 사용하지 않는다.
+    if(saved)return back("/connect");
     const state=cookie(request,"state"),code=q.get("code");
     if(!/^[a-f0-9]{32}$/.test(state)||q.get("state")!==state||!/^[a-zA-Z0-9_-]{12,128}$/.test(code||""))
-      return retry("인증이 만료됐어요. 같은 브라우저에서 연결을 시작해 주세요.");
+      return retry("인증이 만료됐어요. 같은 브라우저에서 연결을 시작해 주세요. (R-STATE)");
+    const id=deviceId(request)||rand()+rand();
+    let db;
     try{
-      const a=await github("/app-manifests/"+code+"/conversions",null,{});
-      if(a.owner?.id!==OWNER_ID||!Number.isSafeInteger(a.id)||!a.client_id||!a.pem||
-         !/^[a-z0-9-]{1,80}$/.test(a.slug)||!validPerms(a.permissions))
-        return retry("copoon99-create 계정과 모아 실행 권한을 확인해 주세요.");
-      const id=rand()+rand(),db=await sessionDB(env,id);
-      const app={id:a.id,client_id:a.client_id,slug:a.slug,pem:a.pem};
-      await appJWT(app);
-      await db.saveGithubApp(app,3600);
-      const headers=new Headers({...priv,Location:installURL(app)});
-      headers.append("Set-Cookie",setCookie("state","",0));
-      headers.append("Set-Cookie",setCookie("device",id,3600));
-      return new Response(null,{status:303,headers});
-    }catch{return retry("GitHub 앱 등록을 확인하지 못했어요. 등록을 다시 시작해 주세요.")}
+      ({db}=await sessionDB(env,id));
+      if(!deviceId(request))await db.githubApp();
+    }catch{return retry("저장소에 연결할 수 없어요. 이 화면을 잠시 뒤 새로고침해 주세요. (DB-READ)")}
+    let a;
+    try{
+      a=await github("/app-manifests/"+code+"/conversions",null,null);
+    }catch(e){
+      const status=e.status;
+      const msg=status===404||status===422?"GitHub에서 등록 코드를 받지 않았어요. 이미 사용했거나 만료된 코드일 수 있어요. 연결 화면에서 다시 시작해 주세요.":
+        status===403||status===429?"GitHub가 요청을 제한했어요. 앱을 새로 만들지 말고 잠시 뒤 이 화면을 새로고침해 주세요.":
+        "GitHub 등록 응답을 읽지 못했어요. 잠시 뒤 이 화면을 새로고침해 주세요.";
+      return retry(msg+" (R-"+(status||(e.invalidJSON?"JSON":"NET"))+")");
+    }
+    if(a?.owner?.id!==OWNER_ID||!validPerms(a.permissions))
+      return retry("copoon99-create 계정과 모아 실행 권한을 확인해 주세요. (R-ACCOUNT)");
+    if(!Number.isSafeInteger(a.id)||!a.client_id||typeof a.pem!=="string"||!a.pem||!/^[a-z0-9-]{1,80}$/.test(a.slug||""))
+      return retry("GitHub가 필수 앱 정보를 보내지 않았어요. (R-DATA)");
+    const app={id:a.id,client_id:a.client_id,slug:a.slug,pem:a.pem};
+    for(let i=0;i<2;i++){
+      try{
+        if(i)({db}=await sessionDB(env,id));
+        await db.saveGithubApp(app,3600);
+        break;
+      }catch{if(i)return retry("앱 정보 저장을 확인하지 못했어요. 연결 화면에서 저장 여부를 확인해 주세요. (DB-SAVE)")}
+    }
+    const headers=new Headers({...priv,Location:"/connect"});
+    headers.append("Set-Cookie",setCookie("state","",0));
+    headers.append("Set-Cookie",setCookie("device",id,3600));
+    return new Response(null,{status:303,headers});
   }
-  const saved=await current(request,env);
   if(pathname==="/connect/finish"){
     if(!saved)return retry("설치 요청을 시작한 브라우저에서 다시 열어 주세요.");
     try{
       await installToken(saved.app);
-      await saved.db.saveGithubApp({...saved.app,ready:true},90*86400);
+      try{await saved.db.saveGithubApp({...saved.app,ready:true},90*86400)}
+      catch{return retry("설치를 확인했지만 연결을 저장하지 못했어요. 이 화면을 새로고침해 주세요. (DB-FINISH)")}
       return back("/connect",{"Set-Cookie":setCookie("device",cookie(request,"device"),90*86400)});
-    }catch{return installPage(saved.app,"설치 대상을 확인하지 못했어요.")}
+    }catch(e){
+      const reason=e.keyError?"앱 키를 읽을 수 없어요. (I-KEY)":e.status===404?"모아 저장소에 앱이 설치되지 않았어요. (I-404)":
+        e.message==="installation"||e.message==="token"?"저장소 선택과 Actions 권한을 확인해 주세요. (I-PERM)":
+        "GitHub에서 설치를 확인하지 못했어요. (I-"+(e.status||"NET")+")";
+      return installPage(saved.app,reason+"<br>이미 설치했다면 아래에서 연결 확인을 다시 눌러 주세요.<br>");
+    }
   }
   if(pathname!=="/connect")return new Response(null,{status:404});
   if(saved?.app.ready)return page("GitHub 연결 완료","모아의 새로고침 버튼을 누르면 디시 직접 수집 실패 시 GitHub에 수집을 요청해요.",
     '<a class="go" href="/">모아게시판 열기</a><a href="/connect/finish">설치 권한 다시 확인</a>');
   if(saved)return installPage(saved.app);
+  const id=deviceId(request)||rand()+rand();
+  if(!deviceId(request)){
+    try{const {db}=await sessionDB(env,id);await db.githubApp()}
+    catch{return retry("모아 연결 저장소를 열지 못했어요. 잠시 뒤 새로고침해 주세요. (DB-READ)")}
+  }
   const state=rand();
   const spec={name:"moa-refresh-"+rand().slice(0,10),url:ORIGIN,public:false,hook_attributes:{active:false,url:ORIGIN+"/connect/disabled"},
     redirect_url:ORIGIN+"/connect/register",setup_url:ORIGIN+"/connect/finish",
     default_permissions:{actions:"write"},default_events:[],request_oauth_on_install:false,
     description:"모아게시판에서 새로고침을 눌렀을 때만 최근 글과 인기글 수집을 요청합니다."};
-  return page("디시 수집 연결","<b>copoon99-create</b> 계정으로 모아 전용 비공개 앱을 만들고 <b>moa-board</b> 저장소 하나에만 설치하세요.",
+  const response=page("디시 수집 연결","<b>copoon99-create</b> 계정으로 모아 전용 비공개 앱을 만들고 <b>moa-board</b> 저장소 하나에만 설치하세요.",
     '<form method="post" action="https://github.com/settings/apps/new?state='+state+'"><input type="hidden" name="manifest" value="'+JSON.stringify(spec).replaceAll('"',"&quot;")+'"><button>GitHub에서 앱 만들기 →</button></form>'+
-    '<p>1. Create GitHub App을 누르세요.<br>2. Only select repositories에서 <b>moa-board</b>만 고르고 Install을 누르세요.</p><small>Actions 읽기·쓰기 권한을 요청해요. 앱 키는 모아 서버에 보관하며 이 브라우저에서 90일간 연결해요. 자동 수집은 꺼져 있어요.</small>',
+    '<p>1. Create GitHub App을 누르세요.<br>2. 모아로 돌아오면 GitHub에서 설치하기를 누르세요.<br>3. Only select repositories에서 <b>moa-board</b>만 고르고 Install을 누르세요.</p><small>Actions 읽기·쓰기 권한을 요청해요. 앱 키는 모아 서버에 보관하며 이 브라우저에서 90일간 연결해요. 자동 수집은 꺼져 있어요.</small>',
     {"Set-Cookie":setCookie("state",state,3600)});
+  response.headers.append("Set-Cookie",setCookie("device",id,3600));
+  return response;
 }
 
 export async function linkedToken(request,env){
