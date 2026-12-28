@@ -17,7 +17,12 @@ async function github(path,token,body){
   // 2026-09 호환 모드에서는 리디렉션을 따라가지 않고 3xx를 직접 거부한다.
   const r=await fetch("https://api.github.com"+path,{method:body===undefined?"GET":"POST",headers,
     body:body?JSON.stringify(body):undefined,redirect:"manual",signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Object.assign(Error("GitHub"),{status:r.status});
+  if(!r.ok){
+    const delay=Number(r.headers.get("retry-after"));
+    const reset=r.headers.get("x-ratelimit-remaining")==="0"?Number(r.headers.get("x-ratelimit-reset")):0;
+    const retryAt=Math.max(reset*1000,delay>0?Date.now()+delay*1000:0);
+    throw Object.assign(Error("GitHub"),{status:r.status,retryAt});
+  }
   try{return await r.json()}catch{throw Object.assign(Error("GitHub"),{invalidJSON:true})}
 }
 
@@ -76,18 +81,25 @@ function installPage(app,msg=""){
     '<a class="go" href="'+installURL(app)+'">GitHub에서 설치하기</a><a href="/connect/finish">이미 설치했다면 연결 확인 →</a>');
 }
 
+function waitHint(at){
+  if(!Number.isFinite(at)||at<=Date.now()||at>Date.now()+86400000)return "잠시 뒤";
+  const kst=new Date(at+9*3600000+1000).toISOString();
+  return "한국 시간 "+kst.slice(11,19)+" 이후";
+}
+
 export async function connect(request,env){
   const url=new URL(request.url);
   if(url.origin!==ORIGIN||request.method!=="GET")return new Response(null,{status:404});
   const {pathname,searchParams:q}=url;
   if(pathname==="/connect/check"){
-    // 등록 코드와 브라우저 세션을 건드리지 않고 공개 저장소만 조회한다.
+    // 세션과 등록 코드는 사용하지 않는다. 공개 조회 할당량을 소모하지 않는 상태 API.
     try{
-      const repo=await github("/repos/"+REPO);
-      if(repo?.id===REPO_ID&&repo.owner?.id===OWNER_ID)
-        return page("GitHub 통신 정상","모아 서버에서 공개 저장소를 확인했어요. 앱을 등록하던 중이었다면 원래 화면으로 돌아가 새로고침해 주세요. 이 검사는 앱 설치 여부를 확인하지 않아요.");
-      return retry("모아 저장소 정보를 확인하지 못했어요. (C-REPO)");
-    }catch(e){return retry("GitHub에 연결하지 못했어요. (C-"+(e.status||"NET")+")")}
+      const core=(await github("/rate_limit")).resources?.core;
+      if(!Number.isInteger(core?.remaining))return retry("GitHub의 요청 한도를 확인하지 못했어요. (C-DATA)");
+      if(core.remaining===0)
+        return page("GitHub 요청 한도 도달","앱을 새로 만들지 마세요. "+waitHint(core.reset*1000)+" 원래 등록 화면을 새로고침해 주세요. (C-LIMIT)");
+      return page("GitHub 통신 정상","현재 서버에서 GitHub 응답을 받았고 공개 요청 한도가 남아 있어요. 앱을 등록하던 중이었다면 원래 화면으로 돌아가 새로고침해 주세요. 이 검사는 앱 설치 여부를 확인하지 않아요.");
+    }catch(e){return page("GitHub 통신 확인","요청이 실패했어요. "+waitHint(e.retryAt)+" 다시 확인해 주세요. (C-"+(e.status||"NET")+")")}
   }
   let saved;
   try{saved=await current(request,env)}
@@ -109,8 +121,10 @@ export async function connect(request,env){
       a=await github("/app-manifests/"+code+"/conversions",null,null);
     }catch(e){
       const status=e.status;
+      if(status===429||status===403)
+        return page("GitHub가 등록 요청을 거절했어요", (e.retryAt?"요청 한도에 걸렸어요. ":"")+"앱을 새로 만들지 말고 "+waitHint(e.retryAt)+" 이 화면을 새로고침해 주세요. (R-"+status+")",
+          '<a class="go" href="">등록 다시 시도</a><a target="_blank" rel="noopener noreferrer" href="/connect/check">서버 통신 확인 →</a>');
       const msg=status===404||status===422?"GitHub에서 등록 코드를 받지 않았어요. 이미 사용했거나 만료된 코드일 수 있어요. 연결 화면에서 다시 시작해 주세요.":
-        status===403||status===429?"GitHub가 요청을 제한했어요. 앱을 새로 만들지 말고 잠시 뒤 이 화면을 새로고침해 주세요.":
         "GitHub 등록 응답을 읽지 못했어요. 잠시 뒤 이 화면을 새로고침해 주세요.";
       if(!status&&!e.invalidJSON){
         const reason=["AbortError","TimeoutError"].includes(e.name)?"TIMEOUT":e.name==="TypeError"?"FETCH":"NET";
