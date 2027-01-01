@@ -487,7 +487,26 @@ html.reading body :is(.newbar,.totop){display:none}
 .reader .tools{gap:0}
 .reader .inlineExpand,.reader .inlineSource,.foldCard:not(.reader) .onlyReader{display:none}
 .reader .foldBody{flex:1;min-height:0;overflow:hidden}
-.reader #body-bullpen{overflow:auto;overscroll-behavior:contain;scroll-padding-top:8px}
+/* 불펜은 목록만 스크롤한다. 글이 늘어도 다음 게시판은 밀리지 않는다. */
+#body-bullpen{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-padding-block:8px;overflow-anchor:none}
+#body-bullpen .feed li{scroll-margin-block:0}
+.bullCard.isOpen:not(.reader){display:flex;flex-direction:column;min-height:0;border-radius:16px;overflow:clip}
+.bullCard.isOpen:not(.reader) .foldHead{position:relative;top:auto;flex:none}
+.bullCard:not(.reader) #body-bullpen{flex:1;min-height:0;border-radius:0 0 15px 15px}
+#boardStack.bullOnly{display:flex;flex-direction:column;gap:6px;height:calc(100vh - 150px);height:calc(100dvh - var(--hh,60px) - 86px - env(safe-area-inset-bottom))}
+.bullOnly .foldCard{flex:none}
+.bullOnly .foldCard.bullCard{flex:1 0 0;min-height:155px}
+.bullOnly .foldLabel{min-height:46px;padding-block:6px}
+.bullOnly .glyph{height:30px;width:30px;border-radius:9px}
+.bullOnly .glyph svg{width:21px;height:21px}
+#boardStack:not(.bullOnly) .bullCard.isOpen:not(.reader){height:clamp(150px,calc(100dvh - var(--hh,60px) - 230px - env(safe-area-inset-bottom)),760px)}
+@media(max-width:679px){#boardStack.bullOnly{height:calc(100dvh - var(--hh,60px) - 68px - env(safe-area-inset-bottom))}}
+@media(max-height:490px){
+  #boardStack.bullOnly{height:auto;gap:4px}
+  .bullOnly .foldCard.bullCard{flex:none;height:max(144px,calc(100dvh - var(--hh,60px) - 172px))}
+  .bullOnly .foldLabel{min-height:40px;padding-block:4px}
+}
+
 .reader .foldBody :is(.dcCard,.dcBox){height:100%;border-radius:0}
 .reader .foldBody iframe{border-radius:0}
 .reader .readerNav{display:flex;align-items:center;flex:none;gap:2px;justify-content:space-evenly;padding:4px 5px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
@@ -562,9 +581,9 @@ html.reading body :is(.newbar,.totop){display:none}
         <div class="chips" id="hideBoards"></div></div>
       <details class="setrow">
         <summary>게시판 읽기 설정</summary>
-        <label class="boardPref"><input type="checkbox" id="preferFocus"> 한 곳씩 열 때 읽기 화면 사용</label>
+        <label class="boardPref"><input type="checkbox" id="preferFocus"> 디시를 한 곳씩 열 때 읽기 화면 사용</label>
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
-        <p>읽기 화면에서는 아래에서 게시판을 바꾸고 위에서 접을 수 있어요. 여러 개를 열 때는 크게 버튼으로 전환하세요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
+        <p>불펜은 게시판 버튼 사이에서 글만 스크롤해요. 크게를 누르면 읽기 화면으로 전환돼요. 읽기 화면에서는 아래에서 게시판을 바꾸고 위에서 접을 수 있어요. 여러 개를 열 때는 크게 버튼으로 전환하세요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
       <p class="smsg" id="setMsg"></p>
@@ -1057,7 +1076,7 @@ for(const [key,name,path] of folds){
   body.setAttribute("role","region");body.setAttribute("aria-labelledby",btn.id);
   card.append(btn,body);stack.append(card);
   controlsByKey.set(key,{card,btn,body,name});
-  if(key==="bullpen")body.append(localFeed);
+  if(key==="bullpen"){card.classList.add("bullCard");body.tabIndex=0;body.append(localFeed)}
   btn.onclick=()=>toggleFold(key);
 }
 // 한 번에 읽는 문서는 하나. 모아 화면의 위치를 고정하고 iframe을 옮기지 않는다.
@@ -1124,8 +1143,22 @@ function holdRow(anchor){
   const top=Math.min(innerHeight-70,Math.max(header.offsetHeight+(compact?48:0)+6,anchor.top));
   window.scrollBy(0,card.getBoundingClientRect().top-top);
 }
+const bullBox=controlsByKey.get("bullpen").body;
+const inBull=()=>!query&&opened.has("bullpen")&&(!reader||reader==="bullpen");
+const feedScroll=()=>inBull()?bullBox.scrollTop:window.scrollY;
+function frameBull(){
+  if(!inBull()||reader)return;
+  // 펼친 줄 위아래로 다른 게시판이 보이도록 처음 한 번만 맞춘다.
+  const all=opened.size===1&&innerHeight>490;
+  const target=all?stack:controlsByKey.get("bullpen").card;
+  const menu=header.offsetHeight+(wide.matches?0:stripHeight)+8;
+  const start=all&&wide.matches?menu+60:menu;
+  const rect=target.getBoundingClientRect();
+  if(rect.top<menu||rect.bottom>innerHeight-8||!wide.matches)
+    window.scrollBy(0,rect.top-(all?start:menu+54));
+}
 function saveBullY(){
-  if(reader==="bullpen")bullY[mode]=controlsByKey.get("bullpen").body.scrollTop;
+  if(inBull()&&!bullBox.hidden)bullY[mode]=bullBox.scrollTop;
 }
 function changeReader(key){
   if(reader===key)return;
@@ -1147,6 +1180,7 @@ function beginReader(key,restoring=false){
       try{history[history.state?.moaFolded||history.state?.moaReader?"replaceState":"pushState"]({...history.state,moaReader:true,moaFolded:false},"",location.href)}catch{}
     }
   }
+  saveBullY();
   if(!multiple)opened.clear();
   else if(reader&&!readerStart?.prior?.includes(reader))opened.delete(reader);
   opened.add(key);
@@ -1192,13 +1226,14 @@ function refreshOne(key,button){
 function toggleFold(key){
   if(reader){leaveReader();return}
   const open=!opened.has(key);
-  if(open&&preferFocus.checked&&!multiple){beginReader(key);return}
+  saveBullY();
+  if(open&&key!=="bullpen"&&preferFocus.checked&&!multiple){beginReader(key);return}
   const anchor=captureRow(key);
   if(!multiple)opened.clear();
   if(open)opened.add(key);else opened.delete(key);
-  note("");shown=PAGE_SHOW;
+  note("");if(!opened.has("bullpen")&&key!=="bullpen")shown=PAGE_SHOW;
   renderFeed();
-  if(open&&key==="bullpen")updateBullpen();
+  if(open&&key==="bullpen"){bullBox.scrollTop=bullY[mode];frameBull();updateBullpen();return}
   if(open)anchor.top=Math.min(anchor.top,Math.max(72,innerHeight*.30));
   holdRow(anchor);
 }
@@ -1238,6 +1273,7 @@ function syncFolds(force=false){
 
   }
   document.getElementById("noBoards").hidden=folds.some(([key])=>!boardOff(key));
+  stack.classList.toggle("bullOnly",!reader&&!query&&opened.size===1&&opened.has("bullpen"));
   collapse.hidden=opened.size<2;
   refresh.disabled=!!query||!opened.size||Date.now()<refreshUntil;
   refresh.title=opened.size?"펼친 게시판 새로고침":"먼저 게시판을 펼쳐 주세요";
@@ -1251,7 +1287,7 @@ multi.onclick=()=>{
   }
   renderFeed();
 };
-collapse.onclick=()=>{opened.clear();note("");renderFeed();discardWarm();stack.scrollIntoView({block:"nearest"})};
+collapse.onclick=()=>{saveBullY();opened.clear();note("");renderFeed();discardWarm();stack.scrollIntoView({block:"nearest"})};
 function renderFeed(){
   syncFolds();
   const searching=!!query;
@@ -1440,7 +1476,7 @@ function keepGoing(){
   if(query||!onBoard()||!opened.has("bullpen")||(reader&&reader!=="bullpen"))return;
   requestAnimationFrame(()=>{
     const b=document.getElementById("moreBtn");
-    if(!query&&opened.has("bullpen")&&onBoard()&&!b.hidden&&b.getBoundingClientRect().top<innerHeight+260)loadMore();
+    if(!query&&opened.has("bullpen")&&onBoard()&&!b.hidden&&b.getBoundingClientRect().top<Math.min(innerHeight,bullBox.getBoundingClientRect().bottom)+260)loadMore();
   });
 }
 // 목록 끝의 "더 보기"가 화면에 보이면 자동으로 더 불러온다
@@ -1524,12 +1560,14 @@ function queuePaint(m){
     paintFrame=0;
     if(!onBoard())return;
     if(dirtyFeed){
-      const anchor=(reader==="bullpen"||window.scrollY>=300)&&Array.from(document.querySelectorAll("#feed li")).find(row=>row.getBoundingClientRect().top>=50);
+      const pane=inBull()?bullBox:null;
+      const limit=pane?pane.getBoundingClientRect().top:50;
+      const anchor=(pane?pane.scrollTop>0:window.scrollY>=300)&&Array.from(document.querySelectorAll("#feed li")).find(row=>row.getBoundingClientRect().top>=limit);
       const top=anchor?.getBoundingClientRect?.().top;
       renderFeed();
       if(anchor&&top<innerHeight){
         const row=anchor.isConnected?anchor:Array.from(document.getElementById("feed").children).find(li=>li.dataset.u===anchor.dataset.u);
-        if(row)(reader==="bullpen"?controlsByKey.get("bullpen").body:window).scrollBy(0,row.getBoundingClientRect().top-top);
+        if(row)(pane||window).scrollBy(0,row.getBoundingClientRect().top-top);
       }
     }else if(dirtySide)renderSide();
     dirtyFeed=dirtySide=false;
@@ -1617,7 +1655,7 @@ async function loadFeedNow(fresh,m,ids,token,report){
       const next=upd.get(pkey(p.url));
       return next?{...p,...next}:p;
     }));
-    if(window.scrollY<300&&posts.length>KEEP&&!query){
+    if(feedScroll()<300&&posts.length>KEEP&&!query){
       posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));
       if(m===mode)shown=PAGE_SHOW;
       return {...j,posts:posts.slice(0,KEEP),_page:1,_done:false};
@@ -1637,7 +1675,7 @@ async function loadFeedNow(fresh,m,ids,token,report){
     }).filter(Boolean);
     if(next.some(d=>prev.get(d.id)!==d))setDocs(m,next);
     if(fresh_n&&m===mode&&onBoard()&&opened.has("bullpen")){
-      if(window.scrollY>=300)shown+=fresh_n;
+      if(feedScroll()>=300)shown+=fresh_n;
       newBar(fresh_n);
     }
     fresh_n=0;
@@ -1777,10 +1815,18 @@ function restorePosition(s){
   // 폴드를 접거나 펼쳐서 행 높이가 달라지면 글 주소를 기준으로 맞춘다.
   const row=s.anchor&&Array.from(document.getElementById("feed").children).find(li=>li.dataset.u===s.anchor);
   const place=()=>{
-    if(reader==="bullpen"&&s.reader===reader){
+    if(inBull()&&s.reader===reader){
+      if(!reader){
+        window.scrollTo(0,s.y);
+        document.querySelector(".side").scrollTop=s.sideY;
+      }
       const body=controlsByKey.get("bullpen").body;
       body.scrollTop=s.bullY?.[mode]||0;
-      if(row)body.scrollTop+=row.getBoundingClientRect().top-Math.min(s.top,innerHeight*.8);
+      if(row){
+        const bounds=body.getBoundingClientRect();
+        const top=Math.max(bounds.top,Math.min(s.top,bounds.bottom-48));
+        body.scrollTop+=row.getBoundingClientRect().top-top;
+      }
       return;
     }
     const top=row?window.scrollY+row.getBoundingClientRect().top-Math.min(s.top,innerHeight*0.8):s.y;
@@ -1811,7 +1857,7 @@ function resumeBoard(){
   if(dirtyFeed||dirtySide)queuePaint(mode);
   ensureHot();
   tick();clock=setInterval(tick,60000);
-  if(window.scrollY>0)keepGoing();
+  if(feedScroll()>0)keepGoing();
 }
 document.addEventListener("visibilitychange",resumeBoard);
 window.addEventListener("online",resumeBoard);
@@ -1820,12 +1866,12 @@ wide.addEventListener?.("change",ensureHot);
 let newCount=0;
 function newBar(n){
   const b=document.getElementById("newBar");
-  if(window.scrollY<300){b.hidden=true;newCount=0;return}
+  if(feedScroll()<300){b.hidden=true;newCount=0;return}
   if(!opened.has("bullpen")||mode!=="new"||query)return;
   newCount+=n;b.textContent="↑ 새 글 "+newCount+"개";b.hidden=false;
 }
-document.getElementById("newBar").onclick=()=>{controlsByKey.get("bullpen").card.scrollIntoView({block:"start",behavior:"smooth"});document.getElementById("newBar").hidden=true;newCount=0};
-window.addEventListener("scroll",()=>{if(window.scrollY<150&&!document.getElementById("newBar").hidden){document.getElementById("newBar").hidden=true;newCount=0}},{passive:true});
+document.getElementById("newBar").onclick=()=>{bullBox.scrollTo({top:0,behavior:"smooth"});document.getElementById("newBar").hidden=true;newCount=0};
+bullBox.addEventListener("scroll",()=>{if(bullBox.scrollTop<150&&!document.getElementById("newBar").hidden){document.getElementById("newBar").hidden=true;newCount=0}},{passive:true});
 resumeBoard();
 document.getElementById("syncBtn").onclick=startSync;
 document.getElementById("syncNew").onclick=async()=>{
@@ -1856,16 +1902,15 @@ function setMode(m){
   document.getElementById("modeHot").setAttribute("aria-pressed",String(m==="hot"));
   document.getElementById("feedEmpty").textContent=m==="hot"?"개념글과 불펜 베스트를 불러오는 중이에요.":"저장된 글을 불러오는 중이에요.";
   renderFeed();
-  if(reader==="bullpen")controlsByKey.get("bullpen").body.scrollTop=bullY[m];
-  if(anchor)holdRow(anchor);
+  if(inBull())bullBox.scrollTop=bullY[m];
+  if(anchor&&!(inBull()&&opened.size===1))holdRow(anchor);
   if(query)searchSnapshot();
   else if(opened.has("bullpen")&&(!reader||reader==="bullpen"))updateBullpen();
 }
 document.getElementById("modeNew").onclick=()=>setMode("new");
 document.getElementById("modeHot").onclick=()=>setMode("hot");
 document.getElementById("hotAll").onclick=()=>{setMode("hot");if(!opened.has("bullpen"))toggleFold("bullpen");
-  const t=document.querySelector(".feedp").getBoundingClientRect().top-(document.querySelector("header").getBoundingClientRect().bottom)-10;
-  if(t<0)window.scrollTo({top:window.scrollY+t,behavior:"smooth"})};
+  frameBull()};
 
 function note(text){
   const n=document.getElementById("refreshNote");n.hidden=!text;n.textContent=text;
@@ -1958,7 +2003,11 @@ document.addEventListener("keydown",e=>{
     const ls=[...document.querySelectorAll("#feed li > a")];if(!ls.length)return;
     let i=ls.indexOf(document.activeElement);const dn=e.code==="KeyJ";
     i=i<0?(dn?0:ls.length-1):Math.max(0,Math.min(ls.length-1,i+(dn?1:-1)));
-    ls[i].focus({preventScroll:true});ls[i].scrollIntoView({block:"center",behavior:"smooth"});
+    ls[i].focus({preventScroll:true});
+    if(inBull()&&bullBox.contains(ls[i])){
+      const box=bullBox.getBoundingClientRect(),row=ls[i].getBoundingClientRect();
+      bullBox.scrollBy({top:row.top+row.height/2-box.top-box.height/2,behavior:"smooth"});
+    }else ls[i].scrollIntoView({block:"center",behavior:"smooth"});
     if(dn&&i>=ls.length-3)loadMore();e.preventDefault();
   }else if(e.code==="KeyO"){const a=document.activeElement;if(a&&a.closest&&a.closest("#feed li,#hotList li")&&a.tagName==="A"){a.click();e.preventDefault()}}
   else if(e.code==="KeyR"){document.getElementById("refreshBtn").click();e.preventDefault()}
