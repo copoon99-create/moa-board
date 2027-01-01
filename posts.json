@@ -1,5 +1,6 @@
 {
- "updatedAt": "2027-01-01T13:58:42+09:00",
+ "startedAt": "2027-01-01T14:04:13+09:00",
+ "updatedAt": "2027-01-01T14:04:34+09:00",
  "boards": [
   {
    "id": "dc-marvelsnap",
@@ -308,7 +309,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:08+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함"
+   "error": "RuntimeError: PC마이너 HTTP 403"
   },
   {
    "id": "dc-bh",
@@ -617,7 +618,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:10+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함"
+   "error": "RuntimeError: PC마이너 HTTP 403"
   },
   {
    "id": "dc-thesingularity",
@@ -926,7 +927,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:11+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함"
+   "error": "RuntimeError: PC마이너 HTTP 403"
   },
   {
    "id": "mlb-bullpen",
@@ -934,11 +935,83 @@
    "url": "https://mlbpark.donga.com/mp/b.php?b=bullpen",
    "posts": [
     {
+     "title": "2026년에 단콘한 15년차 이상 아이돌 그룹들.jpg",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884933&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "미라클곰",
+     "time": "2027-01-01T14:02:53+09:00",
+     "comments": 0,
+     "head": "아이돌",
+     "media": "pic"
+    },
+    {
+     "title": "집에나 가야겠네요.",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884930&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "스포츠평화",
+     "time": "2027-01-01T14:02:33+09:00",
+     "comments": 0,
+     "head": "뻘글",
+     "media": "pic"
+    },
+    {
+     "title": "엥? 문학에 또 돔구장?",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884921&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "789632145",
+     "time": "2027-01-01T14:01:41+09:00",
+     "comments": 1,
+     "head": "사회",
+     "media": ""
+    },
+    {
+     "title": "ABBA - Happy New Year",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884918&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "brianmay",
+     "time": "2027-01-01T14:01:38+09:00",
+     "comments": 0,
+     "head": "음악",
+     "media": ""
+    },
+    {
+     "title": "12월 득점순위",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884915&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "各自圖生",
+     "time": "2027-01-01T14:01:22+09:00",
+     "comments": 0,
+     "head": "NBA",
+     "media": "pic"
+    },
+    {
+     "title": "새해 1분전 뉴욕ㄷㄷ.jpg",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884909&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "넌나에게목욕값을줬어",
+     "time": "2027-01-01T13:59:41+09:00",
+     "comments": 1,
+     "head": "사회",
+     "media": "pic"
+    },
+    {
+     "title": "베란다가 그냥 거대한 냉장고네요",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884906&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "전국의계단",
+     "time": "2027-01-01T13:59:30+09:00",
+     "comments": 1,
+     "head": "문화",
+     "media": ""
+    },
+    {
+     "title": "50-60년대 한강 얼음 ㄷㄷㄷ",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884903&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
+     "author": "녹색침투",
+     "time": "2027-01-01T13:59:13+09:00",
+     "comments": 4,
+     "head": "짤방",
+     "media": "pic"
+    },
+    {
      "title": "닷사이가 집에 넉넉히 있으니 마음이 좋네요",
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884888&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "좋은걸어째",
      "time": "2027-01-01T13:57:07+09:00",
-     "comments": 0,
+     "comments": 3,
      "head": "일상",
      "media": ""
     },
@@ -947,7 +1020,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884885&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "롱기누스",
      "time": "2027-01-01T13:56:46+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "주번나",
      "media": "pic"
     },
@@ -965,7 +1038,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884879&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "shitfnice",
      "time": "2027-01-01T13:56:19+09:00",
-     "comments": 1,
+     "comments": 3,
      "head": "해축",
      "media": ""
     },
@@ -983,7 +1056,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884870&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "dooood",
      "time": "2027-01-01T13:55:16+09:00",
-     "comments": 2,
+     "comments": 6,
      "head": "뻘글",
      "media": "pic"
     },
@@ -992,16 +1065,25 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884867&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "가까운사람",
      "time": "2027-01-01T13:54:54+09:00",
-     "comments": 4,
+     "comments": 6,
      "head": "뻘글",
      "media": ""
+    },
+    {
+     "title": "에스앤비골든 카레 중간맛, 220g, 2개",
+     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120880394&b=bullpen&m=view&select=spf&query=%ED%95%AB%EB%94%9C",
+     "author": "볼보이2",
+     "time": "2027-01-01T00:00:00+09:00",
+     "comments": 0,
+     "head": "핫딜",
+     "media": "pic"
     },
     {
      "title": "부산 vs 경기남부(수원성남용인화성 등)",
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884864&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "불펜입니다",
      "time": "2027-01-01T13:54:39+09:00",
-     "comments": 2,
+     "comments": 3,
      "head": "질문",
      "media": ""
     },
@@ -1019,7 +1101,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884858&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "강슬기",
      "time": "2027-01-01T13:53:45+09:00",
-     "comments": 6,
+     "comments": 9,
      "head": "아이돌",
      "media": ""
     },
@@ -1037,7 +1119,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884849&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "베레타",
      "time": "2027-01-01T13:53:17+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "음식",
      "media": "pic"
     },
@@ -1046,7 +1128,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884846&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "Tenere",
      "time": "2027-01-01T13:53:17+09:00",
-     "comments": 1,
+     "comments": 2,
      "head": "아이돌",
      "media": ""
     },
@@ -1055,7 +1137,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884840&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "witcher",
      "time": "2027-01-01T13:52:37+09:00",
-     "comments": 1,
+     "comments": 5,
      "head": "후기",
      "media": "pic"
     },
@@ -1064,18 +1146,9 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884834&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "넌나에게목욕값을줬어",
      "time": "2027-01-01T13:52:23+09:00",
-     "comments": 5,
+     "comments": 7,
      "head": "일상",
      "media": ""
-    },
-    {
-     "title": "에스앤비골든 카레 중간맛, 220g, 2개",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120880394&b=bullpen&m=view&select=spf&query=%ED%95%AB%EB%94%9C",
-     "author": "볼보이2",
-     "time": "2027-01-01T00:00:00+09:00",
-     "comments": 0,
-     "head": "핫딜",
-     "media": "pic"
     },
     {
      "title": "47세가 되는, 데뷔 54년차 밴드의 기타리스트",
@@ -1100,7 +1173,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884819&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "알자지라",
      "time": "2027-01-01T13:49:26+09:00",
-     "comments": 3,
+     "comments": 4,
      "head": "동물",
      "media": "pic"
     },
@@ -1118,7 +1191,7 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884810&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "4040킹도영",
      "time": "2027-01-01T13:48:04+09:00",
-     "comments": 3,
+     "comments": 5,
      "head": "자동차",
      "media": ""
     },
@@ -1127,84 +1200,12 @@
      "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884804&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
      "author": "청율",
      "time": "2027-01-01T13:47:26+09:00",
-     "comments": 1,
+     "comments": 3,
      "head": "뻘글",
-     "media": ""
-    },
-    {
-     "title": "비트코인 질문인데요",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884798&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "청율",
-     "time": "2027-01-01T13:46:49+09:00",
-     "comments": 5,
-     "head": "코인",
-     "media": ""
-    },
-    {
-     "title": "쿠팡 오전9시 시켰는데 지금 배송왔네요",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884795&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "하올레이",
-     "time": "2027-01-01T13:46:02+09:00",
-     "comments": 4,
-     "head": "사회",
-     "media": ""
-    },
-    {
-     "title": "성산 시영아파트에 관해 아신분 알려주세요.",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884789&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "redd",
-     "time": "2027-01-01T13:45:38+09:00",
-     "comments": 1,
-     "head": "부동산",
-     "media": ""
-    },
-    {
-     "title": "ai 유료 쓰면 많이 다른가요?",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884786&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "가입하",
-     "time": "2027-01-01T13:45:19+09:00",
-     "comments": 2,
-     "head": "질문",
-     "media": ""
-    },
-    {
-     "title": "88년생 매력적인 유부녀.JPG ㄷㄷㄷ",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884783&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "에카드나",
-     "time": "2027-01-01T13:45:13+09:00",
-     "comments": 1,
-     "head": "연예",
-     "media": "pic"
-    },
-    {
-     "title": "작년에야 만들어진 일본판 국정원",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884780&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "아리용",
-     "time": "2027-01-01T13:45:12+09:00",
-     "comments": 2,
-     "head": "사회",
-     "media": "pic"
-    },
-    {
-     "title": "송우기 두아리파 트레이닝시즌 커버 라이브 ㄷㄷㄷ",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884774&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "1픽유망주",
-     "time": "2027-01-01T13:44:34+09:00",
-     "comments": 0,
-     "head": "아이돌",
-     "media": "pic"
-    },
-    {
-     "title": "마이애미 가드너는 대놓고 조작하네요 ㄷㄷ",
-     "url": "https://mlbpark.donga.com/mp/b.php?id=202701010120884771&p=1&b=bullpen&m=view&select=&query=&subselect=&subquery=&user=&site=donga.com",
-     "author": "goodener",
-     "time": "2027-01-01T13:44:21+09:00",
-     "comments": 2,
-     "head": "NBA",
      "media": ""
     }
    ],
-   "updatedAt": "2027-01-01T13:58:27+09:00"
+   "updatedAt": "2027-01-01T14:04:19+09:00"
   },
   {
    "id": "dc-ai_utilize",
@@ -1513,7 +1514,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:16+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함"
+   "error": "RuntimeError: PC마이너 HTTP 403"
   }
  ],
  "hot": [
@@ -1824,7 +1825,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:17+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함",
+   "error": "RuntimeError: PC마이너 HTTP 403",
    "verified": true
   },
   {
@@ -2134,7 +2135,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:19+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함",
+   "error": "RuntimeError: PC마이너 HTTP 403",
    "verified": true
   },
   {
@@ -2444,7 +2445,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:21+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함",
+   "error": "RuntimeError: PC마이너 HTTP 403",
    "verified": true
   },
   {
@@ -2754,7 +2755,7 @@
     }
    ],
    "updatedAt": "2026-12-29T08:50:23+09:00",
-   "error": "RuntimeError: 디시 목록을 찾지 못함",
+   "error": "RuntimeError: PC마이너 HTTP 403",
    "verified": true
   },
   {
@@ -2943,7 +2944,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2027-01-01T13:58:37+09:00"
+   "updatedAt": "2027-01-01T14:04:29+09:00"
   },
   {
    "id": "hot-mlb-view",
@@ -3131,7 +3132,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2027-01-01T13:58:38+09:00"
+   "updatedAt": "2027-01-01T14:04:31+09:00"
   },
   {
    "id": "hot-mlb-reply",
@@ -3319,7 +3320,7 @@
      "media": ""
     }
    ],
-   "updatedAt": "2027-01-01T13:58:40+09:00"
+   "updatedAt": "2027-01-01T14:04:33+09:00"
   }
  ]
 }
