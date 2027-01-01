@@ -555,6 +555,7 @@ html.reading body :is(.newbar,.totop){display:none}
 .bullPost .answer{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-wrap}
 .bullPost .answer b{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
 .bullPost .note{color:var(--muted);font-size:14px}
+.bullPost .postOriginal{display:flex;align-items:center;justify-content:center;min-height:46px;background:var(--soft);border:1px solid var(--line);color:var(--accent);font-size:14px;font-weight:650;border-radius:10px;margin:12px 0;text-decoration:none}
 .bullPost button{padding:10px 14px;background:var(--soft);color:var(--accent);font:inherit;border-radius:10px;cursor:pointer;border:1px solid var(--line);min-height:44px}
 
 .boardPref{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:44px;font-size:14px}
@@ -1247,7 +1248,7 @@ async function readPost(){
   const job=currentPost;if(!job)return;
   job.controller?.abort();
   const controller=job.controller=new AbortController(), p=job.p;
-  const timer=setTimeout(()=>controller.abort(),16000);
+  const timer=setTimeout(()=>controller.abort(),26000);
   function add(tag,text,cls){
     const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;
     postPane.append(el);return el;
@@ -1257,21 +1258,38 @@ async function readPost(){
   add("div",["MLBPARK 불펜",p.author,p.time&&Number.isFinite(Date.parse(p.time))?new Date(p.time).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join(" · "),"byline");
   const status=add("p","본문을 불러오는 중…","note");status.setAttribute("role","status");postPane.scrollTop=0;
   try{
-    const res=await fetch(apiBase()+"/api/bullpen?id="+job.id,{signal:controller.signal,cache:"no-store"});
+    const request=()=>fetch(apiBase()+"/api/bullpen?id="+job.id,{signal:controller.signal,cache:"no-store"});
+    let res=await request().catch(()=>null);
+    if(!res||[502,503,504].includes(res.status)){
+      if(controller.signal.aborted)throw Error();
+      if(currentPost!==job||controller!==job.controller)return;
+      status.textContent="연결이 늦어 한 번 더 불러오는 중…";
+      res=await request();
+    }
     if(!res.ok)throw Error();
     const data=await res.json();
     if(currentPost!==job||controller!==job.controller)return;
     if(!Array.isArray(data.parts)||!Array.isArray(data.comments))throw Error();
     status.remove();
+    const original=(title)=>{
+      const link=document.createElement("a");
+      link.className="postOriginal";link.href=job.url;link.textContent=title+" ↗";
+      link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)rememberFeed(controlsByKey.get("bullpen").btn)};
+      return link;
+    };
+    let photoLink=false;
     for(const part of data.parts){
       if(part.text)add("p",part.text);
       else if(part.image){
         const img=add("img","");img.loading="lazy";img.alt="본문 사진";img.referrerPolicy="no-referrer";
-        img.onerror=()=>img.replaceWith("사진은 위의 원문에서 확인해 주세요.");
+        img.onerror=()=>{
+          if(photoLink){img.remove();return}
+          photoLink=true;img.replaceWith(original("원문에서 사진 보기"));
+        };
         img.src=part.image;
       }
     }
-    if(data.media)add("p","영상이나 일부 첨부 자료는 위의 원문에서 확인해 주세요.","note");
+    if(data.media)postPane.append(original("원문에서 영상·첨부 자료 보기"));
     if(data.comments.length)add("h4","댓글 "+data.comments.length);
     for(const r of data.comments){
       const line=add("div","","answer"),b=document.createElement("b");
@@ -1913,7 +1931,7 @@ function bindPost(a,li,p){
 // 방문 기록엔 작은 표식만, 목록은 이 탭의 마지막 한 건만 보관한다.
 let returnPosition;
 window.addEventListener("pageshow",e=>{
-  if(e.persisted&&returnPosition)restorePosition(returnPosition);
+  if(e.persisted&&returnPosition){if(currentPost)hidePost();restorePosition(returnPosition)}
   if(e.persisted)resumeBoard();
   // 브라우저가 이전 픽셀 좌표로 덮어쓰지 않게 방문 기록 이동이 끝난 뒤 자동 복구를 켠다.
   if(history.state?.moaReturn)requestAnimationFrame(()=>{if(!returnPosition)history.scrollRestoration="auto"});
