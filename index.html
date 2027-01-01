@@ -530,10 +530,11 @@ html.reading body :is(.newbar,.totop){display:none}
   body:not(.editing) .cols{grid-template-columns:62px minmax(0,1fr);gap:12px;grid-template-rows:auto auto auto}
   body:not(.editing) .side{display:contents}
   body:not(.editing) .side .o1{grid-column:1;grid-row:1 / 4;position:sticky;top:calc(var(--hh,60px) + 10px);max-height:calc(100dvh - var(--hh,60px) - 20px);padding:8px 4px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
-  body:not(.editing) #slist{grid-template-columns:1fr;gap:6px}
-  body:not(.editing) #slist .name{display:none}
-  body:not(.editing) #slist a{align-items:center;justify-content:center;min-height:46px}
-  body:not(.editing) #slist .chip{width:42px;height:42px;font-size:20px}
+  body:not(.editing) #slist{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
+  body:not(.editing) #slist .name{display:block;width:100%;font-size:11px;font-weight:550;line-height:1.2;letter-spacing:-.055em;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;color:var(--muted)}
+  body:not(.editing) #slist a{align-items:center;justify-content:center;min-height:54px;padding:3px 0;gap:4px}
+  body:not(.editing) #slist .chip{width:32px;height:32px;border-radius:10px;font-size:17px}
+  body:not(.editing) #slist a:is(:hover,:focus-visible) .name{color:var(--fg)}
   body:not(.editing) #slist a:is(:hover,:focus-visible){background:var(--line)}
   body:not(.editing) .feedp{grid-column:2;grid-row:1}
   body:not(.editing) #hotSide{grid-column:2;grid-row:2}
