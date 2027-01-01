@@ -558,6 +558,42 @@ html.reading body :is(.newbar,.totop){display:none}
 .bullPost .postOriginal{display:flex;align-items:center;justify-content:center;min-height:46px;background:var(--soft);border:1px solid var(--line);color:var(--accent);font-size:14px;font-weight:650;border-radius:10px;margin:12px 0;text-decoration:none}
 .bullPost button{padding:10px 14px;background:var(--soft);color:var(--accent);font:inherit;border-radius:10px;cursor:pointer;border:1px solid var(--line);min-height:44px}
 
+/* 게시판 이동은 글과 별도로 유지한다. */
+.boardDock{display:none}
+.boardDock button,.readerNav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;margin:0;padding:3px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:650;line-height:1.15;letter-spacing:-.5px;white-space:nowrap;border-radius:10px;cursor:pointer}
+:is(.boardDock,.readerNav) button svg{width:23px;height:23px;color:var(--c)}
+:is(.boardDock,.readerNav) button:is(:hover,:focus-visible){background:var(--line)}
+:is(.boardDock,.readerNav) button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--c)}
+:is(.boardDock,.readerNav) button[aria-pressed=true]:before{content:"";position:absolute;left:0;top:22%;height:56%;width:3px;background:var(--c);border-radius:0 4px 4px 0}
+#boardStack.solo .foldCard:not(.isOpen){display:none}
+#boardStack.solo .isOpen:not(.reader) .dcBox{height:calc(100dvh - var(--hh,60px) - 133px);min-height:140px}
+@media(min-width:680px){
+  body:not(.editing) .side .o1{gap:8px;overflow:hidden;padding:6px 4px}
+  body:not(.editing) .boardDock{display:flex;flex-direction:column;flex:none;gap:3px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  body:not(.editing) #slist{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;gap:4px}
+  body:not(.editing) #slist li{min-height:46px}
+  body:not(.editing) .boardDock button,.reader .readerNav button{flex:none;width:100%;min-height:51px}
+  .reader.foldCard.isOpen{padding-left:calc(64px + env(safe-area-inset-left))}
+  .reader .readerNav{position:absolute;left:env(safe-area-inset-left);top:env(safe-area-inset-top);bottom:0;flex-direction:column;justify-content:flex-start;gap:4px;border:0;border-right:1px solid var(--line);width:64px;padding:8px 4px;overflow-y:auto}
+}
+@media(min-width:680px) and (max-height:480px){
+  body:not(.editing) .boardDock button,.reader .readerNav button{min-height:35px;font-size:10px;gap:1px}
+  :is(.boardDock,.readerNav) button svg{height:17px;width:17px}
+  body:not(.editing) .side .o1{overflow:auto}
+  body:not(.editing) #slist{flex:none;overflow:visible}
+}
+@media(max-width:679px){
+  body.docked:not(.editing,.v-ebook){--dock-h:calc(60px + env(safe-area-inset-bottom))}
+  html:not(.reading) body.docked:not(.editing,.v-ebook) .wrap{padding-bottom:calc(var(--dock-h) + 12px)}
+  html:not(.reading) body.docked:not(.editing,.v-ebook) .boardDock{display:flex;position:fixed;bottom:0;left:0;right:0;height:var(--dock-h);background:var(--card);padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);gap:2px;z-index:8}
+  .boardDock button,.reader .readerNav button{flex:1;min-height:49px;font-size:clamp(11px,3.25vw,13px)}
+  :is(.boardDock,.readerNav) button[aria-pressed=true]:before{top:0;left:28%;height:3px;width:44%;border-radius:0 0 4px 4px}
+  body.docked .totop{bottom:calc(var(--dock-h) + 10px)}
+  body.docked #boardStack.bullOnly{height:max(144px,calc(100dvh - var(--hh,60px) - 68px - var(--dock-h,0px)))}
+  body.docked #boardStack.bullOnly .bullCard{flex:1 0 0;height:auto;min-height:144px}
+  #boardStack.solo .isOpen:not(.reader) .dcBox{height:calc(100dvh - var(--hh,60px) - 120px - var(--dock-h,0px))}
+}
+
 .boardPref{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:44px;font-size:14px}
 .boardPref input{accent-color:var(--accent);width:18px;height:18px}
 
@@ -616,7 +652,7 @@ html.reading body :is(.newbar,.totop){display:none}
         <summary>게시판 읽기 설정</summary>
         <label class="boardPref"><input type="checkbox" id="preferFocus"> 디시를 한 곳씩 열 때 읽기 화면 사용</label>
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
-        <p>불펜은 게시판 버튼 사이에서 글만 스크롤해요. 크게를 누르면 읽기 화면으로 전환돼요. 읽기 화면에서는 아래에서 게시판을 바꾸고 위에서 접을 수 있어요. 여러 개를 열 때는 크게 버튼으로 전환하세요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
+        <p>왼쪽 아이콘으로 게시판을 바꿔요. 좁은 화면에서는 게시판을 열면 아래에 아이콘이 나와요. 위에서 크게 보거나 접을 수 있어요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
       <p class="smsg" id="setMsg"></p>
@@ -1126,6 +1162,40 @@ let reader="",readerStart=null,warmBody=null,warmTimer=0;
 const bullpenAt={new:0,hot:0},bullY={new:0,hot:0};
 const readerNav=document.createElement("nav");
 readerNav.className="readerNav";readerNav.setAttribute("aria-label","게시판 바꾸기");
+const boardDock=document.createElement("nav");
+boardDock.className="boardDock";boardDock.setAttribute("aria-label","게시판 바로가기");
+const dockKeys=new Map();
+function placeDock(){
+  if(wide.matches)panel.prepend(boardDock);else document.body.append(boardDock);
+}
+placeDock();wide.addEventListener("change",placeDock);
+function jumpBoard(key){
+  if(reader||editing||boardOff(key))return;
+  if(!document.getElementById("searchRow").hidden)closeSearch();
+  if(currentPost&&key==="bullpen"){backToList();return}
+  if(!opened.has(key))toggleFold(key);
+  if(reader)return;
+  const item=controlsByKey.get(key);
+  if(multiple){opened.delete(key);opened.add(key);paintDock()}
+  if(key==="bullpen"&&opened.size===1)frameBull();
+  else{
+    const top=header.offsetHeight+(wide.matches?60:stripHeight)+8;
+    window.scrollBy(0,item.card.getBoundingClientRect().top-top);
+  }
+  item.btn.focus({preventScroll:true});
+}
+function paintDock(){
+  const last=reader||Array.from(opened).pop();
+  for(const [key,b] of dockKeys){
+    b.hidden=controlsByKey.get(key).card.hidden;
+    b.setAttribute("aria-pressed",String(!query&&key===last));
+    if(!query&&key===last)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
+  }
+  boardDock.hidden=Array.from(dockKeys.values()).every(b=>b.hidden);
+  document.body.classList.toggle("docked",!!last&&!query&&!boardDock.hidden);
+  stack.classList.toggle("solo",!reader&&!multiple&&!query&&opened.size===1);
+}
+
 const navItems=new Map();
 const refreshIcon=refresh.querySelector("svg");
 for(const [key,{card,body,btn,name}] of controlsByKey){
@@ -1147,7 +1217,13 @@ for(const [key,{card,body,btn,name}] of controlsByKey){
   reload.setAttribute("aria-label",name+" 새로고침");
   reload.append(refreshIcon.cloneNode(true));
   action("접기","shut",()=>toggleFold(key));
-  const nav=document.createElement("button");nav.type="button";nav.textContent=name;
+  const nav=document.createElement("button");nav.type="button";nav.title=name;
+  nav.style.setProperty("--c","var(--c-"+key+")");
+  nav.append(btn.querySelector(".glyph svg").cloneNode(true),document.createTextNode(name));
+  const shortcut=nav.cloneNode(true);
+  shortcut.setAttribute("aria-controls",body.id);
+  shortcut.onclick=()=>jumpBoard(key);
+  boardDock.append(shortcut);dockKeys.set(key,shortcut);
   nav.onclick=()=>{if(reader!==key)beginReader(key)};
   navItems.set(key,nav);readerNav.append(nav);
 }
@@ -1171,6 +1247,7 @@ function captureRow(key){
 }
 function holdRow(anchor){
   if(!anchor||reader)return;
+  if(stack.classList.contains("solo")&&!opened.has(anchor.key))return;
   const {card}=controlsByKey.get(anchor.key);
   if(card.hidden)return;
   const top=Math.min(innerHeight-70,Math.max(header.offsetHeight+(compact?48:0)+6,anchor.top));
@@ -1307,7 +1384,7 @@ async function readPost(){
 function frameBull(){
   if(!inBull()||reader)return;
   // 펼친 줄 위아래로 다른 게시판이 보이도록 처음 한 번만 맞춘다.
-  const all=opened.size===1&&innerHeight>490;
+  const all=opened.size===1&&!multiple;
   const target=all?stack:controlsByKey.get("bullpen").card;
   const menu=header.offsetHeight+(wide.matches?0:stripHeight)+8;
   const start=all&&wide.matches?menu+60:menu;
@@ -1340,6 +1417,7 @@ function beginReader(key,restoring=false){
   }
   if(!reader){
     readerStart={...captureRow(key),prior:[...opened]};
+    if(!controlsByKey.get(key).card.getClientRects().length)readerStart.top=header.offsetHeight+60;
     if(!restoring){
       try{history[history.state?.moaFolded||history.state?.moaReader?"replaceState":"pushState"]({...history.state,moaReader:true,moaFolded:false},"",location.href)}catch{}
     }
@@ -1410,7 +1488,8 @@ function toggleFold(key){
   note("");if(!opened.has("bullpen")&&key!=="bullpen")shown=PAGE_SHOW;
   renderFeed();
   if(open&&key==="bullpen"){bullBox.scrollTop=bullY[mode];frameBull();updateBullpen();return}
-  if(open)anchor.top=Math.min(anchor.top,Math.max(72,innerHeight*.30));
+  if(open&&!multiple)anchor.top=header.offsetHeight+(wide.matches?60:stripHeight)+8;
+  else if(open)anchor.top=Math.min(anchor.top,Math.max(72,innerHeight*.30));
   holdRow(anchor);
 }
 
@@ -1449,7 +1528,8 @@ function syncFolds(force=false){
 
   }
   document.getElementById("noBoards").hidden=folds.some(([key])=>!boardOff(key));
-  stack.classList.toggle("bullOnly",!reader&&!query&&opened.size===1&&opened.has("bullpen"));
+  stack.classList.toggle("bullOnly",!reader&&!query&&!multiple&&opened.size===1&&opened.has("bullpen"));
+  paintDock();
   collapse.hidden=opened.size<2;
   refresh.disabled=!!query||!opened.size||Date.now()<refreshUntil;
   refresh.title=opened.size?"펼친 게시판 새로고침":"먼저 게시판을 펼쳐 주세요";
