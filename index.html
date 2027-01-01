@@ -418,6 +418,17 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
 .refresh-actions a:first-child{background:var(--accent);color:var(--bg);border-radius:10px;padding:0 12px}
 </style>
 
+<link rel="stylesheet" href="/panes.css">
+<script src="/panes.js"></script>
+<style>
+#dcPanes{scroll-margin-top:calc(var(--hh,70px) + 64px)}
+#dcTools{display:flex;align-items:center;gap:14px;min-height:40px}
+#dcTools span{margin-right:auto;font-size:13px;color:var(--muted)}
+#dcGrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(pointer:coarse) and (min-width:1020px){#dcGrid:not(.focus){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dcTools .linkbtn,.dc-originals button{min-height:40px;font-size:14px;text-decoration:none}
+.dc-originals button{border-radius:10px;background:var(--soft);padding:6px 12px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -469,14 +480,9 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
         <p>누른 게시판은 '전체'와 왼쪽 인기글 칸에서 빠져요. 그 게시판 탭을 누르면 따로 볼 수 있어요.</p>
         <div class="chips" id="hideBoards"></div></div>
       <details class="setrow">
-        <summary>디시 수동 수집 연결</summary>
-        <p><a class="linkbtn" href="/connect">기존 연결 확인 및 관리 →</a></p>
-        <details><summary>기존 서버 키 사용</summary>
-        <p>관리자가 설정한 새로고침 키만 입력하세요. GitHub 토큰은 입력하지 마세요. 키는 이 페이지를 새로 열면 지워져요.</p>
-        <form class="row" id="manualForm" autocomplete="off">
-          <input id="manualKey" type="password" autocomplete="off" maxlength="128" placeholder="새로고침 키" aria-label="새로고침 키">
-          <button class="btn" type="submit">적용</button>
-        </form><p class="smsg" id="manualMsg"></p></details>
+        <summary>디시 원본 보기</summary>
+        <p>↻을 누르면 선택한 갤러리의 원본을 불러와요. 최근 글과 인기글을 전환할 수 있어요. 접으면 원본을 닫고 저장된 목록으로 돌아와요. 검색과 숨김은 저장된 글에만 적용돼요.</p>
+        <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
       <p class="smsg" id="setMsg"></p>
       <p class="keys">PC 단축키: J/K 글 이동 · O 열기 · R 새로고침 · / 검색 · Esc 검색 닫기</p>
@@ -528,6 +534,10 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
     <p class="note" id="refreshNote" aria-live="polite" hidden></p>
     <div class="tabs" id="tabs" role="toolbar" aria-label="게시판 고르기"></div>
     <div class="filterbar" id="filterBar" hidden><span class="dot"></span><span id="filterName"></span><button class="btn" type="button" id="filterAll">전체 보기</button></div>
+    <div id="dcPanes" hidden>
+      <div id="dcTools"><span id="dcCaption"></span><a class="linkbtn" id="dcFull" href="/dc-view">넓게 보기</a><button class="linkbtn" id="dcClose" type="button">접기</button></div>
+      <div id="dcGrid"></div>
+    </div>
     <p class="updated" id="updated" hidden></p>
     <p class="note" id="feedErr" aria-live="polite" hidden></p>
     <ul class="feed" id="feed" hidden></ul>
@@ -933,7 +943,37 @@ function boardHome(id){const k=(id||"").replace(/^hot-/,"");
   if(k.startsWith("mlb-"))return "https://mlbpark.donga.com/mp/b.php?b=bullpen";return ""}
 // 디시 익명 기본 닉네임 'ㅇㅇ'은 거의 모든 글에 붙어 있어 빼고 보여준다
 const metaText=(a,t,l)=>[a==="ㅇㅇ"?"":a,ago(t),+l?"추천 "+l:""].filter(Boolean).join(" · ");
+const paneBox=document.getElementById("dcPanes"),paneGrid=document.getElementById("dcGrid");
+let paneEnabled=false,paneKey="";
+function paneIds(){
+  return IDS[mode].filter(id=>/^(hot-)?dc-/.test(id)&&inTab({id}));
+}
+function showPanes(force=false){
+  const ids=paneEnabled&&!query?paneIds():[];
+  const key=ids.join(",");
+  if(!force&&paneKey===key)return;
+  paneKey=key;
+  MoaPanes.clear(paneGrid);paneBox.hidden=!key;
+  if(!key)return;
+  document.getElementById("dcCaption").textContent=(mode==="new"?"최근 글":"개념글")+" · 원본 "+ids.length+"곳";
+  const expand=document.getElementById("dcFull");
+  expand.href="/dc-view"+(mode==="hot"?"#hot":"#new");
+  expand.hidden=ids.length<4;
+  paneGrid.classList.toggle("focus",ids.length===1);
+  for(const id of ids){
+    paneGrid.append(MoaPanes.card(id.replace(/^(hot-)?dc-/,""),short(NAMES[id]),mode==="hot",
+      ids.length===1?null:()=>{tab=id;shown=PAGE_SHOW;renderFeed();paneBox.scrollIntoView({block:"start"})}));
+  }
+}
+function closePanes(){
+  paneEnabled=false;
+  showPanes();note("");renderFeed();
+}
+document.getElementById("dcClose").onclick=closePanes;
+const paneActive=d=>paneEnabled&&!query&&/^(hot-)?dc-/.test(d.id);
+
 function renderFeed(){
+  showPanes();
   const tabs=document.getElementById("tabs");
   const tabKey=JSON.stringify([mode,feedDocs.map(d=>[d.id,d.name,!!d.error&&!d.posts?.length,boardOff(d.id)])]);
   const rebuild=tabs._key!==tabKey;
@@ -960,7 +1000,7 @@ function renderFeed(){
   // 모든 게시판의 글을 시간순으로 보여준다 (인기글에서 겹치는 불펜 글은 한 번만)
   const seen=new Set();
   hidN=0;
-  for(const d of feedDocs) if(inTab(d)){
+  for(const d of feedDocs) if(inTab(d)&&!paneActive(d)){
     for(const p of d.posts||[]) if(!seen.has(pkey(p.url))){seen.add(pkey(p.url));
       if(hiddenPost(p)){hidN++;continue}
       if(query&&!matchQuery(p))continue;
@@ -1003,7 +1043,7 @@ function renderFeed(){
   });
   while(next){const rest=next.nextElementSibling;next.remove();next=rest}
   ul.hidden=!posts.length;
-  const fe=document.getElementById("feedEmpty"); fe.hidden=!!posts.length;
+  const fe=document.getElementById("feedEmpty"); fe.hidden=!!posts.length||!!paneKey;
   if(!posts.length){
     // 비어 있는 이유를 나눠서 보여준다: 불러오는 중 / 못 불러옴 / 글 없음
     const bad=(cur?[cur]:feedDocs).filter(d=>d.error&&!(d.posts||[]).length);
@@ -1024,21 +1064,15 @@ function renderFeed(){
   mb.hidden=!(posts.length>shown||(mode==="new"&&(posts.length||query)&&olderBoards().length));
   mb.textContent=moreLoading?"지난 글 불러오는 중…":query&&posts.length<=shown?"지난 글에서 더 찾기":"더 보기";
   // 못 불러온 게시판 (이전 글이 남아 있으면 그 글은 그대로 보여준다)
-  const errs=feedDocs.filter(d=>inTab(d)&&d.error&&(/^(hot-)?dc-/.test(d.id)||!d._backup||Date.now()-stamp(d)>3600000));
+  const errs=feedDocs.filter(d=>inTab(d)&&!paneActive(d)&&d.error&&(/^(hot-)?dc-/.test(d.id)||!d._backup||Date.now()-stamp(d)>3600000));
   const dcFailed=errs.filter(d=>/^(hot-)?dc-/.test(d.id));
   const rest=errs.filter(d=>!dcFailed.includes(d));
   const er=document.getElementById("feedErr"); er.hidden=!errs.length; er.replaceChildren();
   if(dcFailed.length){
-    const denied=dcFailed.some(d=>/HTTP 403/.test(d.error));
-    er.append((denied?"디시 수집 거절(403)":"디시 갱신 실패")+(dcFailed.some(d=>d.posts?.length)?" · 이전 글 표시 중":""));
     const links=document.createElement("span");links.className="dc-originals";
-    links.append(mode==="hot"?"개념글 원문":"최근 글 원문");
-    for(const d of dcFailed){
-      const a=document.createElement("a");a.href=boardHome(d.id);a.rel="noreferrer";
-      a.textContent=short(NAMES[d.id]||d.name)+" ↗";
-      a.onclick=()=>rememberFeed(a);links.append(a);
-    }
-    er.append(links);
+    const show=document.createElement("button");show.className="linkbtn";show.type="button";
+    show.textContent=(mode==="hot"?"디시 개념글":"디시 최근 글")+(dcFailed.length>1?" 한눈에 보기":" 열기");
+    show.onclick=()=>refresh.click();links.append(show,"저장된 글 표시 중");er.append(links);
   }
   if(rest.length){
     er.append("지금 못 불러온 게시판: "+rest.map(d=>short(d.name||d.id)).join(", ")+" ");
@@ -1059,7 +1093,7 @@ function renderSide(){
   }
   Object.assign(ul,{_docs:docsBy.hot,_prefs:prefs,_target:sameTab,_cm:cmSeen,_reads:readSet,_loading:!!loadingM.hot});
   const seen=new Set(),posts=[];
-  for(const d of docsBy.hot)if(!boardOff(d.id))for(const p of d.posts||[]){const k=canon(p.url);if(!seen.has(k)&&!hiddenPost(p)){seen.add(k);posts.push(Object.assign({board:d.name||d.id,boardId:d.id},p))}}
+  for(const d of docsBy.hot)if(!boardOff(d.id)&&!(d.id.startsWith("hot-dc-")&&d.error))for(const p of d.posts||[]){const k=canon(p.url);if(!seen.has(k)&&!hiddenPost(p)){seen.add(k);posts.push(Object.assign({board:d.name||d.id,boardId:d.id},p))}}
   posts.sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));
   const loading=loadingM.hot||docsBy.hot.some(d=>d._loading);
   box.hidden=!posts.length&&!loading;
@@ -1103,7 +1137,7 @@ function tick(){
     const text=metaText(m.dataset.a,m.dataset.t,m.dataset.l);
     if(m.textContent!==text)m.textContent=text;
   }
-  const active=feedDocs.filter(inTab).filter(d=>d.posts?.length);
+  const active=feedDocs.filter(inTab).filter(d=>!paneActive(d)&&d.posts?.length);
   const dc=active.filter(d=>/^(hot-)?dc-/.test(d.id));
   // 다른 사이트만 갱신돼도 '방금'으로 바뀌지 않도록 가장 오래된 수집 기준으로 표시한다.
   const up=active.length?Math.min(...active.map(stamp)):0;
@@ -1123,7 +1157,7 @@ function tick(){
   if(up&&query)u.textContent+=(u.textContent?" · ":"")+"찾은 글 "+feedVisible+"개";
   if(up&&hidN)u.textContent+=(u.textContent?" · ":"")+"숨긴 글 "+hidN+"개";
   const rb=document.getElementById("refreshBtn");
-  rb.title="최근 글과 인기글 새로고침";
+  rb.title="선택한 게시판 원본 새로고침";
   u.hidden=!u.textContent;
 }
 
@@ -1135,7 +1169,7 @@ const pkey=canon;
 const oldest=d=>{let m=Infinity;for(const p of d.posts||[]){const t=Date.parse(p.time);if(t&&t<m)m=t}return m};
 const inTab=d=>tab==="all"?!boardOff(d.id):tab===d.id;
 // 아직 더 읽을 수 있는 게시판들
-function olderBoards(){return feedDocs.filter(d=>inTab(d)&&!d._done&&!d.error&&oldest(d)<Infinity)}
+function olderBoards(){return feedDocs.filter(d=>inTab(d)&&!paneActive(d)&&!d._done&&!d.error&&oldest(d)<Infinity)}
 function frontier(){let T=-Infinity;for(const d of olderBoards())T=Math.max(T,oldest(d));return T}
 async function loadMore(){
   if(moreLoading||!onBoard())return;
@@ -1590,159 +1624,29 @@ document.getElementById("hotAll").onclick=()=>{setMode("hot");
   if(t<0)window.scrollTo({top:window.scrollY+t,behavior:"smooth"})};
 
 // 자동 수집은 하지 않는다. 버튼으로 시작한 단일 작업만 완료 여부를 확인한다.
-let manualKey="",noteTimer;
-document.getElementById("manualForm").onsubmit=e=>{
-  e.preventDefault();
-  const input=document.getElementById("manualKey"),value=input.value.trim();
-  const m=document.getElementById("manualMsg");
-  input.value="";
-  if(value&&(!/^[!-~]{16,128}$/.test(value)||/^(github_pat_|gh[pousr]_)/i.test(value))){
-    m.textContent="서버에 설정한 새로고침 키를 입력하세요.";return;
-  }
-  manualKey=value;
-  m.textContent=value?"이 페이지에서 새로고침할 때 사용해요.":"키를 지웠어요.";
-};
-function note(text,action=false){
-  clearTimeout(noteTimer);
-  const n=document.getElementById("refreshNote");
-  n.hidden=!text;n.textContent=text;
-  if(!action)return;
-  const link=document.createElement("a");
-  link.href="https://github.com/copoon99-create/moa-board/actions/workflows/scrape.yml";
-  link.target="_blank";link.rel="noopener noreferrer";link.className="linkbtn";
-  link.textContent="GitHub에서 한 번만 수집 ↗";
-  const result=document.createElement("button");
-  result.className="linkbtn";result.type="button";result.textContent="결과 확인";
-  result.onclick=async()=>{
-    if(refresh.disabled)return;
-    result.disabled=true;
-    try{
-      const before=dcTimes();
-      const file=await readBackup();
-      await showStored();
-      const failures=[...(file.boards||[]),...(file.hot||[])].filter(d=>dcIds.includes(d.id)&&d.error);
-      if(failures.length){note(failureMessage(failures));return}
-      if(refresh.disabled)return;
-      if(advanced(before))note("디시 수집 결과를 반영했어요.");
-      else note("아직 새 수집 결과가 없어요. 배포 후 다시 확인하세요.",true);
-    }finally{result.disabled=false}
-  };
-  const setup=document.createElement("a");
-  setup.className="linkbtn";setup.href="/connect";setup.textContent="연결 확인";
-  const actions=document.createElement("span");
-  actions.className="refresh-actions";actions.append(setup,link,result);n.append(actions);
-}
-const dcIds=[...IDS.new,...IDS.hot].filter(id=>/^(hot-)?dc-/.test(id));
-const dcTimes=()=>new Map([...docsBy.new,...docsBy.hot].map(d=>[d.id,stamp(d)]));
-function advanced(before){
-  const now=dcTimes();
-  return dcIds.every(id=>now.get(id)>(before.get(id)||0));
-}
-const showStored=()=>Promise.all(["new","hot"].map(m=>loadFeed(false,m)));
-async function askCollector(){
-  if(API!=="/api")return {state:"unlinked"};
-  const r=await fetch("/api/refresh",{method:"POST",redirect:"error",cache:"no-store",
-    headers:manualKey?{Authorization:"Bearer "+manualKey}:{},signal:window.AbortSignal?.timeout?.(40000)});
-  return await r.json();
-}
-// 버튼으로 시작한 작업만 추적한다. 탭을 다시 열어도 POST는 반복하지 않는다.
-const jobKey="moa:pending-refresh:v1";
-let pendingJob=null,jobTimer,checkingJob=false;
-function saveJob(job){
-  pendingJob=job;
-  clearTimeout(jobTimer);
-  try{if(job)sessionStorage.setItem(jobKey,JSON.stringify(job));else sessionStorage.removeItem(jobKey)}catch{}
-}
-function nextCheck(ms=12000){
-  clearTimeout(jobTimer);
-  if(pendingJob&&!document.hidden)jobTimer=setTimeout(checkJob,ms);
-}
-function failureMessage(failures){
-  const codes=[...new Set(failures.map(d=>d.error.match(/HTTP (401|403|429|5\d\d)/)?.[1]).filter(Boolean))];
-  const why=codes.includes("403")?"디시가 수집 요청을 거절했어요 (403).":codes.includes("429")?"디시 요청 한도에 걸렸어요 (429).":"디시에서 목록을 읽지 못했어요."+(codes.length?" (HTTP "+codes.join(", ")+")":"");
-  return why+" 실패한 "+failures.length+"개 목록은 이전 글로 유지해요.";
-}
-async function checkJob(){
-  const job=pendingJob;
-  if(!job||checkingJob||document.hidden)return;
-  checkingJob=true;
-  try{
-    const before=new Map(job.before);
-    const file=await readBackup();
-    if(document.hidden||job!==pendingJob)return;
-    const rows=[...(file.boards||[]),...(file.hot||[])];
-    const changed=new Set(rows.filter(d=>dcIds.includes(d.id)&&d.posts?.length&&!d.error&&
-      (!d.id.startsWith("hot-")||d.verified)&&stamp(d)>Math.max(job.at-5000,before.get(d.id)||0)).map(d=>d.id));
-    const finished=Date.parse(file.startedAt)>=job.at-5000&&job.at>0;
-    const failures=rows.filter(d=>dcIds.includes(d.id)&&d.error);
-    if(finished&&failures.length){
-      saveJob(null);
-      await showStored();
-      note(failureMessage(failures));return;
-    }
-    if(changed.size>job.count){
-      await showStored();
-      job.count=changed.size;
-    }
-    if(changed.size===dcIds.length&&advanced(before)){
-      saveJob(null);
-      note("디시 최근 글과 인기글을 갱신했어요.");return;
-    }
-    if(Date.now()>=job.until){
-      saveJob(null);
-      note(changed.size?"디시 일부만 새로 확인했어요. 나머지는 이전 목록이에요.":"디시 수집 결과가 아직 도착하지 않았어요. 잠시 후 결과를 확인하세요.",true);
-      return;
-    }
-    note(changed.size?"디시 일부를 갱신했어요. 나머지 결과를 기다리고 있어요.":"디시 수집 결과를 기다리고 있어요. ↻을 누르면 진행 상황을 확인해요.");
-  }catch{
-    if(Date.now()>=job.until){saveJob(null);note("디시 수집 결과를 확인하지 못했어요.",true)}
-  }finally{checkingJob=false;nextCheck()}
-}
-try{
-  const job=JSON.parse(sessionStorage.getItem(jobKey));
-  if(job&&Array.isArray(job.before)&&job.until<=Date.now()+240000&&job.until>Date.now()-3600000)pendingJob=job;
-}catch{}
-document.addEventListener("visibilitychange",()=>nextCheck(100));
-window.addEventListener("pageshow",()=>nextCheck(100));
-nextCheck(100);
-async function collectorLinked(){
-  if(manualKey)return true;
-  if(API!=="/api")return false;
-  try{
-    const r=await fetch("/api/refresh",{cache:"no-store",redirect:"error",signal:window.AbortSignal?.timeout?.(3500)});
-    return r.ok&&(await r.json()).linked===true;
-  }catch{return false}
+function note(text){
+  const n=document.getElementById("refreshNote");n.hidden=!text;n.textContent=text;
 }
 refresh.onclick=async()=>{
   if(refresh.disabled)return;
-  if(pendingJob){note("디시 수집 결과를 확인하고 있어요.");await checkJob();return}
   refresh.disabled=true;
   seenBase=Object.assign({},seenBase,newestBy(docsBy.new));
-  note("최근 글과 인기글을 확인하고 있어요.");
   try{
-    const ok=new Set(),linked=await collectorLinked();
-    const before=dcTimes();
-    const feed=Promise.all(["new","hot"].map(m=>loadFeed(true,m,linked?IDS[m].filter(id=>id.includes("mlb-")):null,ok))).catch(()=>null);
-    if(!linked){
-      await feed;
-      if(dcIds.every(id=>ok.has(id))){
-        const mlb=[...IDS.new,...IDS.hot].filter(id=>id.includes("mlb-")).every(id=>ok.has(id));
-        note("디시 최근 글과 인기글을 확인했어요."+(mlb?"":" 불펜 일부는 이전 목록이에요."));
-        noteTimer=setTimeout(()=>note(""),4500);return;
-      }
+    if(query){document.getElementById("qClear").click()}
+    const ids=paneIds();
+    paneEnabled=ids.length>0;
+    showPanes(true);renderFeed();
+    if(ids.length) paneBox.scrollIntoView({block:"start"});
+    const ok=new Set(),mlb=[...IDS.new,...IDS.hot].filter(id=>id.includes("mlb-"));
+    if(tab==="all"||tab.includes("mlb-")){
+      note("불펜을 확인하고 있어요.");
+      await Promise.all(["new","hot"].map(m=>loadFeed(true,m,IDS[m].filter(id=>id.includes("mlb-")),ok)));
+      if(!mlb.every(id=>ok.has(id)))note("불펜 일부는 이전 글이에요.");
+      else note("");
+    }else{
+      note("");await new Promise(done=>setTimeout(done,1200));
     }
-    const result=await askCollector();
-    const state=result.state;
-    if(state!=="accepted"&&state!=="busy"){
-      const reason={reconnect:"GitHub 앱 설치 권한을 다시 확인해 주세요.",unlinked:"이 브라우저에 연결 기록이 없어 디시는 저장된 글을 보여드려요.",locked:"새로고침 키를 확인해 주세요.",
-        expired:"GitHub 인증이 만료됐거나 취소됐어요. 다시 연결하세요.",denied:"GitHub가 실행을 거절했어요. moa-board의 Actions 읽기·쓰기 권한을 확인하세요.",
-        missing:"moa-board 저장소 선택과 수집 워크플로를 확인하세요.",workflow:"GitHub가 수집 설정을 거절했어요.",throttled:"GitHub 요청이 많아요. 잠시 후 다시 시도하세요."};
-      note(reason[state]||"디시 수집 요청을 확인하지 못했어요.",true);return;
-    }
-    saveJob({before:[...before],at:result.at||0,until:Date.now()+240000,count:0});
-    note(state==="busy"?"방금 보낸 요청의 결과를 기다리고 있어요.":"디시 수집을 요청했어요. 결과가 도착하면 반영할게요.");
-    nextCheck();
-  }catch{note("수집 요청을 확인하지 못했어요. 이전 목록을 유지해요.",true)}
+  }catch{note("일부 목록을 열지 못했어요.")}
   finally{refresh.disabled=false}
 };
 /* 맨 위로 버튼: 많이 내려가면 오른쪽 아래에 나온다 */
