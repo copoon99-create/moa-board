@@ -1408,9 +1408,13 @@ function syncReaderMenu(){
   panel.inert=!!reader&&(!wide.matches||editing);
 }
 wide.addEventListener("change",syncReaderMenu);
+let railAtEnd=false;
 function changeReader(key){
   if(reader===key)return;
-  const keepEnd=wide.matches&&!!reader!==!!key&&grid.scrollTop>0&&grid.scrollHeight-grid.clientHeight-grid.scrollTop<2;
+  const switchLayout=wide.matches&&!!reader!==!!key;
+  if(switchLayout&&(!reader||grid.scrollHeight>grid.clientHeight)){
+    railAtEnd=grid.scrollTop>0&&grid.scrollHeight-grid.clientHeight-grid.scrollTop<2;
+  }
   saveBullY();
   reader=key;
   document.documentElement.classList.toggle("reading",!!key);
@@ -1422,7 +1426,8 @@ function changeReader(key){
   syncReaderMenu();
   if(key)controlsByKey.get(key).card.append(readerNav);
   else readerNav.remove();
-  if(keepEnd)grid.scrollTop=grid.scrollHeight;
+  if(switchLayout&&railAtEnd)grid.scrollTop=grid.scrollHeight;
+  if(!key)railAtEnd=false;
 }
 function beginReader(key,restoring=false){
   if(currentPost&&key!=="bullpen")hidePost();
