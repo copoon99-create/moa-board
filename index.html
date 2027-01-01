@@ -416,7 +416,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
 </style>
 
 <link rel="stylesheet" href="/panes.css">
-<script src="/panes.js"></script>
+<script src="/panes.js?v=list-start1"></script>
 <style>
 .feedp>.phead{padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:5px}
 .feedp>.phead .segb[aria-pressed=true]{border-radius:0;box-shadow:0 2px var(--accent)}
@@ -598,6 +598,16 @@ html.reading body :is(.newbar,.totop){display:none}
   #boardStack.solo .isOpen:not(.reader) .dcBox{height:calc(100dvh - var(--hh,60px) - 120px - var(--dock-h,0px))}
 }
 
+.tools .dcPosition{padding-inline:7px;color:var(--accent);font-size:13px}
+@media(max-width:405px){
+  .isOpen .foldLabel .glyph{display:none}
+  .reader .tools .onlyReader,.reader .tools a,.tools .dcPosition{padding-inline:5px;font-size:13px}
+  .reader .tools .shut{padding-inline:5px;margin-inline:2px}
+}
+@media(max-width:355px){
+  .reader .tools a,.reader .tools .onlyReader,.reader .tools .dcPosition{font-size:12px;padding-inline:4px}
+  .reader .foldLabel{padding-left:6px;font-size:14px}
+}
 .boardPref{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:44px;font-size:14px}
 .boardPref input{accent-color:var(--accent);width:18px;height:18px}
 
@@ -1218,6 +1228,7 @@ for(const [key,{card,body,btn,name}] of controlsByKey){
   const item=action("크게","inlineExpand",()=>beginReader(key));
   item.title="읽기 화면으로 보기";
   for(const m of ["new","hot"])action(m==="new"?"최근":"인기","onlyReader",()=>setMode(m)).dataset.kind=m;
+  if(key!=="bullpen")action("상단","dcPosition",null);
   const link=document.createElement("a");
   link.textContent="원문";link.rel="noreferrer";link.setAttribute("aria-label",name+" 원문 열기");
   link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)rememberFeed(btn)};
@@ -1543,7 +1554,7 @@ function syncFolds(force=false){
     if(force!==true&&force!==key&&body.dataset.mode===want&&body.firstElementChild)continue;
     MoaPanes.clear(body);
     body.dataset.mode=want;
-    const content=MoaPanes.card(key,name,mode==="hot");
+    const content=MoaPanes.card(key,name,mode==="hot",null,card.querySelector(".dcPosition"));
     link.href=content.querySelector("a").href;
     body.append(content);
 

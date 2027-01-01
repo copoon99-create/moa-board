@@ -5,7 +5,7 @@
     if(mobile)return "https://m.dcinside.com/board/"+key+(hot?"?recommend=1":"");
     return "https://gall.dcinside.com/mgallery/board/lists/?id="+key+(hot?"&exception_mode=recommend":"")+"#container";
   }
-  function card(key,name,hot,zoom){
+  function card(key,name,hot,zoom,positionButton){
     const root=document.createElement("section"),head=document.createElement("div"),title=document.createElement("strong");
     const link=document.createElement("a"),box=document.createElement("div"),frame=document.createElement("iframe");
     root.className="dcCard";head.className="dcBar";box.className="dcBox";
@@ -19,23 +19,42 @@
     frame.title=name+(hot?" 개념글":" 최근 글");
     frame.referrerPolicy="no-referrer";
     frame.sandbox="allow-scripts allow-same-origin allow-forms";
+    // 모아의 목록 칸만 이동한다. 원본 페이지의 내부 스크롤과 방문 기록은 건드리지 않는다.
+    let listStart=!!positionButton,loaded=false;
+    const fit=()=>{
+      const width=box.clientWidth,height=box.clientHeight;
+      if(!width||!height)return;
+      const scale=mobile?1:Math.min(1,Math.max(.68,width/1160));
+      const skip=listStart?Math.round((mobile?268:312)*scale):0;
+      frame.style.width=mobile?"100%":Math.round(width/scale)+"px";
+      frame.style.height=Math.ceil((height+skip)/scale)+"px";
+      frame.style.transform=mobile?"none":"scale("+scale+")";
+      box.scrollTop=skip;
+    };
+    const place=()=>{
+      if(positionButton){
+        positionButton.textContent=listStart?"상단":"목록";
+        positionButton.title=listStart?"디시 상단 메뉴 보기":"디시 상단 메뉴 건너뛰기";
+        positionButton.setAttribute("aria-label",positionButton.title);
+      }
+      fit();
+    };
+    if(positionButton)positionButton.onclick=()=>{listStart=!listStart;place()};
+    // 다른 문서(글 본문 등)로 넘어가면 위쪽을 가리지 않는다.
+    frame.addEventListener("load",()=>{
+      if(loaded)listStart=false;
+      loaded=true;
+      place();
+    });
     frame.src=link.href;
     box.append(frame);root.append(head,box);
-    if(!mobile){
-      const fit=()=>{
-        const width=box.clientWidth;
-        if(!width)return;
-        const scale=Math.min(1,Math.max(.68,width/1160));
-        frame.style.width=Math.round(width/scale)+"px";
-        frame.style.height=Math.round(box.clientHeight/scale)+"px";
-        frame.style.transform="scale("+scale+")";
-      };
-      if(window.ResizeObserver){
-        const observer=new ResizeObserver(fit);
-        observer.observe(box);root.release=()=>observer.disconnect();
-      }
-      requestAnimationFrame(fit);
-    }
+    const observer=window.ResizeObserver?new ResizeObserver(fit):null;
+    observer?.observe(box);
+    const pending=requestAnimationFrame(place);
+    root.release=()=>{
+      observer?.disconnect();cancelAnimationFrame(pending);
+      if(positionButton)positionButton.onclick=null;
+    };
     return root;
   }
   window.MoaPanes={card,clear(grid){for(const el of grid.children)el.release?.();grid.replaceChildren()}};
