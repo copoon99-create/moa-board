@@ -574,8 +574,11 @@ html.reading body :is(.newbar,.totop){display:none}
   body:not(.editing) #slist{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;gap:4px}
   body:not(.editing) #slist li{min-height:46px}
   body:not(.editing) .boardDock button,.reader .readerNav button{flex:none;width:100%;min-height:51px}
-  .reader.foldCard.isOpen{padding-left:calc(64px + env(safe-area-inset-left))}
-  .reader .readerNav{position:absolute;left:env(safe-area-inset-left);top:env(safe-area-inset-top);bottom:0;flex-direction:column;justify-content:flex-start;gap:4px;border:0;border-right:1px solid var(--line);width:64px;padding:8px 4px;overflow-y:auto}
+  /* 읽기 화면에서도 메인 바로가기와 게시판을 그대로 사용한다. */
+  html.reading body:not(.editing){--rail-start:calc(12px + env(safe-area-inset-left))}
+  html.reading body:not(.editing) .side .o1{position:fixed;z-index:21;left:var(--rail-start);top:calc(8px + env(safe-area-inset-top));width:62px;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  html.reading body:not(.editing) .reader.foldCard.isOpen{padding-left:calc(var(--rail-start) + 74px)}
+  body:not(.editing) .reader .readerNav{display:none}
 }
 @media(min-width:680px) and (max-height:480px){
   body:not(.editing) .boardDock button,.reader .readerNav button{min-height:35px;font-size:10px;gap:1px}
@@ -1171,7 +1174,12 @@ function placeDock(){
 }
 placeDock();wide.addEventListener("change",placeDock);
 function jumpBoard(key){
-  if(reader||editing||boardOff(key))return;
+  if(editing||boardOff(key))return;
+  if(reader){
+    if(reader!==key)beginReader(key);
+    else if(key==="bullpen"&&currentPost)backToList();
+    return;
+  }
   if(!document.getElementById("searchRow").hidden)closeSearch();
   if(currentPost&&key==="bullpen"){backToList();return}
   if(!opened.has(key))toggleFold(key);
@@ -1396,8 +1404,13 @@ function frameBull(){
 function saveBullY(){
   if(inBull()&&!bullBox.hidden)bullY[mode]=currentPost?.y??bullBox.scrollTop;
 }
+function syncReaderMenu(){
+  panel.inert=!!reader&&(!wide.matches||editing);
+}
+wide.addEventListener("change",syncReaderMenu);
 function changeReader(key){
   if(reader===key)return;
+  const keepEnd=wide.matches&&!!reader!==!!key&&grid.scrollTop>0&&grid.scrollHeight-grid.clientHeight-grid.scrollTop<2;
   saveBullY();
   reader=key;
   document.documentElement.classList.toggle("reading",!!key);
@@ -1405,9 +1418,11 @@ function changeReader(key){
     card.classList.toggle("reader",id===key);
     card.inert=!!key&&id!==key;
   }
-  for(const el of document.querySelectorAll("header,.side,.feedp>.phead,#foldFooter,#refreshNote,#searchRow,.totop"))el.inert=!!key;
+  for(const el of document.querySelectorAll("header,.side > :not(.o1),.feedp>.phead,#foldFooter,#refreshNote,#searchRow,.totop"))el.inert=!!key;
+  syncReaderMenu();
   if(key)controlsByKey.get(key).card.append(readerNav);
   else readerNav.remove();
+  if(keepEnd)grid.scrollTop=grid.scrollHeight;
 }
 function beginReader(key,restoring=false){
   if(currentPost&&key!=="bullpen")hidePost();
@@ -1758,6 +1773,7 @@ const LIBS=[
     a.querySelector(".name").textContent=l.name;li.appendChild(a);ul.appendChild(li)}}
 /* 게시판 / 전자책 메뉴 바꾸기 (주소 끝 #ebook 으로도 열린다) */
 function setView(v){
+  if(v==="ebook"&&reader)leaveReader();
   document.body.classList.toggle("v-ebook",v==="ebook");
   document.getElementById("ebookView").hidden=v!=="ebook";
   for(const b of document.querySelectorAll(".vbtn[data-view]")) b.setAttribute("aria-pressed",String(b.dataset.view===v));
