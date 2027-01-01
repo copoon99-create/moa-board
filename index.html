@@ -183,6 +183,8 @@ li.read .hd{opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.refresh[disabled] .spin{animation:none}}
 .note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.dc-originals{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 6px}
+.dc-originals a{padding:8px 6px;text-decoration:none;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .note a{color:var(--accent);font-weight:600}
 .foot{color:var(--faint);font-size:12px;text-align:center;margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .footp{margin:0}
@@ -927,7 +929,7 @@ function boardColor(id){const k=bkey(id);
   return ["marvelsnap","bh","thesingularity","ai_utilize","bullpen"].includes(k)?"var(--c-"+k+")":"";}
 // 게시판 원래 주소 (못 불러왔을 때 바로 가 볼 수 있게)
 function boardHome(id){const k=(id||"").replace(/^hot-/,"");
-  if(k.startsWith("dc-"))return "https://m.dcinside.com/board/"+k.slice(3);
+  if(k.startsWith("dc-"))return "https://m.dcinside.com/board/"+k.slice(3)+(id.startsWith("hot-")?"?recommend=1":"");
   if(k.startsWith("mlb-"))return "https://mlbpark.donga.com/mp/b.php?b=bullpen";return ""}
 // 디시 익명 기본 닉네임 'ㅇㅇ'은 거의 모든 글에 붙어 있어 빼고 보여준다
 const metaText=(a,t,l)=>[a==="ㅇㅇ"?"":a,ago(t),+l?"추천 "+l:""].filter(Boolean).join(" · ");
@@ -1022,10 +1024,24 @@ function renderFeed(){
   mb.hidden=!(posts.length>shown||(mode==="new"&&(posts.length||query)&&olderBoards().length));
   mb.textContent=moreLoading?"지난 글 불러오는 중…":query&&posts.length<=shown?"지난 글에서 더 찾기":"더 보기";
   // 못 불러온 게시판 (이전 글이 남아 있으면 그 글은 그대로 보여준다)
-  const errs=feedDocs.filter(d=>d.error&&(!d._backup||Date.now()-Date.parse(d.updatedAt)>3600000));
-  const er=document.getElementById("feedErr"); er.hidden=!errs.length; er.innerHTML="";
-  if(errs.length){
-    er.append("지금 못 불러온 게시판: "+errs.map(d=>short(d.name||d.id)+((d.posts||[]).length?"(이전 글 표시 중)":"")).join(", ")+" ");
+  const errs=feedDocs.filter(d=>inTab(d)&&d.error&&(/^(hot-)?dc-/.test(d.id)||!d._backup||Date.now()-stamp(d)>3600000));
+  const dcFailed=errs.filter(d=>/^(hot-)?dc-/.test(d.id));
+  const rest=errs.filter(d=>!dcFailed.includes(d));
+  const er=document.getElementById("feedErr"); er.hidden=!errs.length; er.replaceChildren();
+  if(dcFailed.length){
+    const denied=dcFailed.some(d=>/HTTP 403/.test(d.error));
+    er.append((denied?"디시 수집 거절(403)":"디시 갱신 실패")+(dcFailed.some(d=>d.posts?.length)?" · 이전 글 표시 중":""));
+    const links=document.createElement("span");links.className="dc-originals";
+    links.append(mode==="hot"?"개념글 원문":"최근 글 원문");
+    for(const d of dcFailed){
+      const a=document.createElement("a");a.href=boardHome(d.id);a.rel="noreferrer";
+      a.textContent=short(NAMES[d.id]||d.name)+" ↗";
+      a.onclick=()=>rememberFeed(a);links.append(a);
+    }
+    er.append(links);
+  }
+  if(rest.length){
+    er.append("지금 못 불러온 게시판: "+rest.map(d=>short(d.name||d.id)).join(", ")+" ");
     const rb=document.createElement("button");rb.type="button";rb.className="linkbtn";rb.textContent="다시 시도";rb.onclick=()=>document.getElementById("refreshBtn").click();er.appendChild(rb);
   }
   tabs.hidden=!feedDocs.length;
@@ -1374,7 +1390,9 @@ async function loadFeedNow(fresh,m,ids,token,report){
       if(d.id.startsWith("hot-dc-")&&!d.verified)continue;
       const copy={...d,_backup:true};
       const prev=got[d.id]||docsBy[m].find(o=>o.id===d.id);
-      if(m==="hot"?preferHot(copy,prev):newerBoard(copy,prev))got[d.id]=merge(d.id,copy);
+      if(copy.error&&prev?.posts?.length&&stamp(copy)===stamp(prev)&&prev.error!==copy.error)
+        got[d.id]={...prev,error:copy.error};
+      else if(m==="hot"?preferHot(copy,prev):newerBoard(copy,prev))got[d.id]=merge(d.id,copy);
     }
     show();
   }):null;
