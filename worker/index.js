@@ -11,6 +11,7 @@
 import { connect, linkedToken, isLinked } from "./github.js";
 import { BOARDS, HOT, collectOne, bullpenPost, bullpenPhoto } from "./boards.js";
 import { LIBS, searchLib } from "./ebook.js";
+import { photos } from "./dc-photos.js";
 import { DurableObject } from "cloudflare:workers";
 
 const CACHE_SECONDS = 60; // 1분 안에 다시 열면 같은 결과를 바로 보여준다
@@ -102,6 +103,7 @@ export default {
     if (url.pathname === "/api/refresh") return manualBackup(request,env);
     if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
     if (url.pathname === "/status") return statusPage(env,request);
+    if (url.pathname === "/api/dc/photos") return photos(request,url);
     if (url.pathname === "/api/bullpen/photo") return bullpenPhoto(request,url);
     if (url.pathname === "/api/bullpen") return bullpenPost(request,url);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
