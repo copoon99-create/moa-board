@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>디시 한눈에 · 모아</title>
+<link rel="icon" href="/icons/icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;word-break:keep-all}
+:root{--bg:#f3f7f5;--card:white;--fg:#172a24;--muted:#51645f;--line:#d5e3df;--mint:#00775b;--soft:#dcf5ec}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101514;--card:#18201e;--fg:#f0f6f4;--muted:#b0c0bd;--line:#31413d;--mint:#77e3ca;--soft:#164637}}
+header{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line)}
+nav,main{max-width:1380px;margin:auto;padding:10px 14px}
+nav,section div,aside{display:flex;align-items:center;gap:6px}
+nav a{margin-right:auto;font-weight:800;font-size:19px}
+a,button{border:0;color:inherit;font:inherit;text-decoration:none;font-weight:650;cursor:pointer;background:none;padding:8px;border-radius:10px}
+button[aria-pressed=true],#reload{background:var(--soft);color:var(--mint)}
+#reload{display:grid;place-items:center;height:40px;width:40px}
+aside{justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+section div{padding:3px 8px 3px 14px;justify-content:space-between}
+section a{color:var(--mint);font-size:14px}iframe{display:block;width:100%;height:max(440px,58dvh);border:none;border-top:1px solid var(--line);background:white}
+#grid.focus{grid-template-columns:1fr}.focus iframe{height:calc(100dvh - 175px)}
+[hidden]{display:none!important}
+@media(max-width:719px){#grid{grid-template-columns:1fr}nav,main{padding:7px}nav a{font-size:16px}nav{gap:2px}button{font-size:14px}}
+</style>
+<header><nav><a href="/">← 모아</a><button id="recent">최근 글</button><button id="hot">개념글</button><button id="reload" aria-label="모두 새로고침"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8.5 8.5 0 1 0 0 5"/></svg></button></nav></header>
+<main><aside><span id="status" role="status">디시 원본 화면</span><button id="all" hidden>전체 보기</button></aside><div id="grid"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const boards=[["marvelsnap","마블 스냅"],["bh","보호직"],["thesingularity","특이점"],["ai_utilize","AI 활용"]];
+const grid=$("grid");
+let hot=location.hash==="#hot",focusKey="",last=0;
+function draw(){
+  $("recent").setAttribute("aria-pressed",String(!hot));
+  $("hot").setAttribute("aria-pressed",String(hot));
+  grid.replaceChildren();
+  grid.classList.toggle("focus",!!focusKey);
+  $("all").hidden=!focusKey;
+  $("status").textContent=focusKey?"한 곳만 보기":"디시 원본 화면 · 4곳";
+  for(const [key,name] of boards){
+    if(focusKey&&key!==focusKey)continue;
+    const url="https://m.dcinside.com/board/"+key+(hot?"?recommend=1":"");
+    const item=document.createElement("section"),bar=document.createElement("div"),title=document.createElement("b"),open=document.createElement("a"),frame=document.createElement("iframe");
+    title.textContent=name;
+    open.href=url;open.rel="noreferrer";open.textContent="원문 ↗";
+    bar.append(title);
+    if(!focusKey){
+      const zoom=document.createElement("button");zoom.textContent="크게 보기";zoom.onclick=()=>{focusKey=key;draw()};
+      bar.append(zoom);
+    }
+    bar.append(open);
+    frame.title=name+(hot?" 개념글":" 최근 글");
+    frame.referrerPolicy="no-referrer";
+    frame.sandbox="allow-scripts allow-same-origin allow-forms";
+    frame.src=url;item.append(bar,frame);grid.append(item);
+  }
+  window.scrollTo(0,0);last=Date.now();
+}
+$("all").onclick=()=>{focusKey="";draw()};
+$("recent").onclick=()=>{if(hot){hot=false;history.replaceState(null,"","#new");draw()}};
+$("hot").onclick=()=>{if(!hot){hot=true;history.replaceState(null,"","#hot");draw()}};
+$("reload").onclick=()=>{if(Date.now()-last>2000)draw()};
+draw();
+</script></html>
