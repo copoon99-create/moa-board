@@ -416,7 +416,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
 </style>
 
 <link rel="stylesheet" href="/panes.css">
-<script src="/panes.js?v=article3"></script>
+<script src="/panes.js?v=media4"></script>
 <style>
 .feedp>.phead{padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:5px}
 .feedp>.phead .segb[aria-pressed=true]{border-radius:0;box-shadow:0 2px var(--accent)}
@@ -609,6 +609,13 @@ html.reading body :is(.newbar,.totop){display:none}
   .reader .tools a,.reader .tools .onlyReader,.reader .tools .dcPosition{font-size:12px;padding-inline:4px}
   .reader .foldLabel{padding-left:6px;font-size:14px}
 }
+.tools .dcSwitch{color:var(--accent);border:1px solid var(--line);border-radius:9px;min-height:34px;padding-inline:9px;white-space:nowrap}
+@media(max-width:560px){
+  .reader.linkedPost .tools [data-kind]{display:none}
+  .linkedPost .tools .dcSwitch{font-size:12px;padding-inline:6px}
+  .linkedPost .tools a{white-space:nowrap}
+  .linkedPost .foldLabel{overflow:hidden;white-space:nowrap}
+}
 .boardPref{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:44px;font-size:14px}
 .boardPref input{accent-color:var(--accent);width:18px;height:18px}
 
@@ -669,7 +676,7 @@ html.reading body :is(.newbar,.totop){display:none}
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
         <label class="boardPref"><input type="checkbox" id="dcDesktop"> 디시 PC 화면으로 보기</label>
         <label class="boardPref"><input type="checkbox" id="dcDirect"> 디시 원문으로 바로 열기</label>
-        <p>모아 안에서 사진이 안 뜨면 ‘디시 원문으로 바로 열기’를 켜고 게시판 아이콘을 누르세요. 같은 탭에서 디시가 열리고 뒤로 가면 모아로 돌아와요.</p>
+        <p>사진이 안 뜨면 ‘디시 PC 화면으로 보기’를 켜세요. 모아 안에서 열려요. ‘디시 원문으로 바로 열기’를 켜면 모아를 벗어나 같은 탭으로 이동해요.</p>
         <p>왼쪽 아이콘으로 게시판을 바꿔요. 좁은 화면에서는 게시판을 열면 아래에 아이콘이 나와요. 위에서 크게 보거나 접을 수 있어요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
@@ -1179,6 +1186,7 @@ option(quickReturn,"moa-quick-return",true);
 const dcDesktop=document.getElementById("dcDesktop");
 option(dcDesktop,"moa-dc-desktop",false);
 dcDesktop.addEventListener("change",()=>{
+  if(linkedDC){linkedDC.view=dcDesktop.checked?"pc":"mobile";saveDCView()}
   discardWarm();
   for(const [key,{body}] of controlsByKey)if(key!=="bullpen")body.dataset.mode="";
   syncFolds();
@@ -1238,6 +1246,11 @@ function paintDock(){
 
 // 명시적으로 공유된 디시 글만 직접 연다. 외부 프레임 안의 주소는 읽을 수 없다.
 let linkedDC=null;
+function saveDCView(){
+  if(!linkedDC)return;
+  const {key,id,view}=linkedDC;
+  history.replaceState(history.state,"","#dc/"+key+"/"+id+(view?"/"+view:""));
+}
 function forgetDC(){
   linkedDC=null;
   if(location.hash.startsWith("#dc/"))history.replaceState(history.state,"",location.pathname+location.search);
@@ -1259,7 +1272,16 @@ for(const [key,{card,body,btn,name}] of controlsByKey){
   const item=action("크게","inlineExpand",()=>beginReader(key));
   item.title="읽기 화면으로 보기";
   for(const m of ["new","hot"])action(m==="new"?"최근":"인기","onlyReader",()=>setMode(m)).dataset.kind=m;
-  if(key!=="bullpen")action("상단","dcPosition",null);
+  if(key!=="bullpen"){
+    action("상단","dcPosition",null);
+    const swap=action("PC","dcSwitch",()=>{
+      if(linkedDC?.key!==key)return;
+      linkedDC.view=swap.dataset.target;
+      saveDCView();
+      syncFolds(key);
+    });
+    swap.hidden=true;
+  }
   const link=document.createElement("a");
   link.textContent="원문";link.rel="noreferrer";link.setAttribute("aria-label",name+" 원문 열기");
   link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)rememberFeed(btn)};
@@ -1635,16 +1657,30 @@ function syncFolds(force=false){
     MoaPanes.clear(body);
     body.dataset.mode=want;
     const position=card.querySelector(".dcPosition");
+    const swap=card.querySelector(".dcSwitch");
+    const view=article?linkedDC.view:"";
+    const desktop=view?view==="pc":dcDesktop.checked;
+    swap.hidden=!article;
+    if(article){
+      const pc=desktop||(!view&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+      swap.dataset.target=pc?"mobile":"pc";
+      swap.textContent=pc?"모바일":"PC";
+      swap.title=name+" 같은 글 "+swap.textContent+" 화면으로 보기";
+      swap.setAttribute("aria-label",swap.title);
+    }
+    card.classList.toggle("linkedPost",!!article);
     const home=boardHome((mode==="hot"?"hot-":"")+"dc-"+key);
     const normalLink=()=>{
       link.href=home;link.textContent="원문";link.setAttribute("aria-label",name+" 게시판 원문 열기");
     };
-    const content=MoaPanes.card(key,name,mode==="hot",null,article?null:position,dcDesktop.checked,article,()=>{
+    const content=MoaPanes.card(key,name,mode==="hot",null,article?null:position,desktop,article,()=>{
       if(!content.isConnected||body.firstElementChild!==content)return;
       normalLink();
+      swap.hidden=true;
+      card.classList.remove("linkedPost");
       if(linkedDC?.key===key)forgetDC();
       body.dataset.mode=mode;
-    });
+    },view);
     if(article){
       position.textContent="목록";position.title=name+" 목록으로";
       position.setAttribute("aria-label",position.title);
@@ -2241,9 +2277,9 @@ function resumeBoard(){
     if(!restoreFeed()){
       seenBase=readLast();
       renderFeed();
-      const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})$/);
+      const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})(?:\/(pc|mobile))?$/);
       if(shared&&!boardOff(shared[1])){
-        linkedDC={key:shared[1],id:shared[2],mode};
+        linkedDC={key:shared[1],id:shared[2],mode,view:shared[3]||""};
         beginReader(shared[1],true);
       }
     }

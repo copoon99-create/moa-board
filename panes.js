@@ -5,8 +5,8 @@
     if(mobile)return "https://m.dcinside.com/board/"+key+(hot?"?recommend=1":"");
     return "https://gall.dcinside.com/mgallery/board/lists/?id="+key+(hot?"&exception_mode=recommend":"")+"#container";
   }
-  function card(key,name,hot,zoom,positionButton,desktop=false,post="",onNavigate=null){
-    const mobile=mobileDevice&&!desktop;
+  function card(key,name,hot,zoom,positionButton,desktop=false,post="",onNavigate=null,view=""){
+    const mobile=view==="mobile"||(!view&&mobileDevice&&!desktop);
     const root=document.createElement("section"),head=document.createElement("div"),title=document.createElement("strong");
     const link=document.createElement("a"),box=document.createElement("div"),frame=document.createElement("iframe");
     root.className="dcCard";head.className="dcBar";box.className="dcBox";
@@ -44,6 +44,17 @@
     };
     if(positionButton&&!article)positionButton.onclick=()=>{listStart=!listStart;place()};
     // 다른 문서(글 본문 등)로 넘어가면 위쪽을 가리지 않는다.
+    // 모바일 페이지에서 처음 보이는 사진의 위치를 다시 계산할 수 있도록
+    // 프레임 높이만 한 번 조정한다. 글의 스크롤 위치와 URL은 유지한다.
+    let settle=0,restore=0;
+    function settleFrame(){
+      cancelAnimationFrame(settle);cancelAnimationFrame(restore);
+      settle=requestAnimationFrame(()=>{
+        if(!mobile||!box.isConnected||!box.clientHeight||listStart)return;
+        frame.style.height=(box.clientHeight+1)+"px";
+        restore=requestAnimationFrame(fit);
+      });
+    }
     frame.addEventListener("load",()=>{
       if(loaded){
         listStart=false;
@@ -51,6 +62,7 @@
       }
       loaded=true;
       place();
+      if(mobile&&!listStart)settleFrame();
     });
     frame.src=link.href;
     box.append(frame);root.append(head,box);
@@ -59,6 +71,7 @@
     const pending=requestAnimationFrame(place);
     root.release=()=>{
       observer?.disconnect();cancelAnimationFrame(pending);
+      cancelAnimationFrame(settle);cancelAnimationFrame(restore);
       if(positionButton)positionButton.onclick=null;
     };
     return root;
