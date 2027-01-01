@@ -551,6 +551,7 @@ html.reading body :is(.newbar,.totop){display:none}
 .bullPost h3{font-size:1.16em;line-height:1.48;margin:0 0 6px;word-break:keep-all}
 .bullPost .byline{font-size:13px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin:0 0 15px}
 .bullPost p{margin:0 0 14px;white-space:pre-wrap}
+.bullPost .photoSlot{min-height:48px;margin:10px 0;color:var(--muted);font-size:14px;text-align:center}
 .bullPost img{display:block;height:auto;max-width:100%;margin:10px auto;border-radius:6px}
 .bullPost h4{margin:23px 0 0;padding:12px 0 0;font-size:15px;border-top:1px solid var(--line)}
 .bullPost .answer{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-wrap}
@@ -667,7 +668,8 @@ html.reading body :is(.newbar,.totop){display:none}
         <label class="boardPref"><input type="checkbox" id="preferFocus"> 디시를 한 곳씩 열 때 읽기 화면 사용</label>
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
         <label class="boardPref"><input type="checkbox" id="dcDesktop"> 디시 PC 화면으로 보기</label>
-        <p>모바일에서 본문 사진이 안 보일 때 켜 보세요. 열려 있는 디시 게시판은 목록부터 다시 열려요.</p>
+        <label class="boardPref"><input type="checkbox" id="dcDirect"> 디시 원문으로 바로 열기</label>
+        <p>모아 안에서 사진이 안 뜨면 ‘디시 원문으로 바로 열기’를 켜고 게시판 아이콘을 누르세요. 같은 탭에서 디시가 열리고 뒤로 가면 모아로 돌아와요.</p>
         <p>왼쪽 아이콘으로 게시판을 바꿔요. 좁은 화면에서는 게시판을 열면 아래에 아이콘이 나와요. 위에서 크게 보거나 접을 수 있어요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
@@ -1192,8 +1194,18 @@ function placeDock(){
   if(wide.matches)panel.prepend(boardDock);else document.body.append(boardDock);
 }
 placeDock();wide.addEventListener("change",placeDock);
+const dcDirect=document.getElementById("dcDirect");
+option(dcDirect,"moa-dc-direct",false);
+function directBoard(key){
+  if(!dcDirect.checked||key==="bullpen"||!controlsByKey.has(key))return false;
+  const home=boardHome((mode==="hot"?"hot-":"")+"dc-"+key);
+  rememberFeed(controlsByKey.get(key).btn);
+  location.assign(home);
+  return true;
+}
 function jumpBoard(key){
   if(editing||boardOff(key))return;
+  if(directBoard(key))return;
   if(reader){
     if(reader!==key)beginReader(key);
     else if(key==="bullpen"&&currentPost)backToList();
@@ -1253,7 +1265,7 @@ for(const [key,{card,body,btn,name}] of controlsByKey){
   shortcut.setAttribute("aria-controls",body.id);
   shortcut.onclick=()=>jumpBoard(key);
   boardDock.append(shortcut);dockKeys.set(key,shortcut);
-  nav.onclick=()=>{if(reader!==key)beginReader(key)};
+  nav.onclick=()=>{if(!directBoard(key)&&reader!==key)beginReader(key)};
   navItems.set(key,nav);readerNav.append(nav);
 }
 function discardWarm(){
@@ -1384,29 +1396,64 @@ async function readPost(){
       return link;
     };
     let photoCount=0;
+    const pending=new Map();
+    const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        observer.unobserve(entry.target);
+        pending.get(entry.target)?.();
+        pending.delete(entry.target);
+      }
+    },{root:postPane,rootMargin:"500px 0px"}):null;
+    controller.signal.addEventListener("abort",()=>{
+      observer?.disconnect();pending.clear();
+    },{once:true});
     for(const part of data.parts){
       if(part.text)add("p",part.text);
       else if(part.image){
         const slot=add("div","","photoSlot"),number=++photoCount;
-        const backup=part.photo&&!apiBase()?"/api/bullpen/photo?id="+job.id+"&path="+encodeURIComponent(part.photo):"";
-        function showPhoto(src){
-          if(currentPost!==job||controller!==job.controller||!slot.isConnected)return;
-          const img=document.createElement("img");
-          img.loading="lazy";img.decoding="async";img.alt="본문 사진 "+number;img.referrerPolicy="no-referrer";
-          img.onerror=()=>{
-            if(!slot.isConnected||currentPost!==job||controller!==job.controller)return;
-            if(backup&&src!==backup){showPhoto(backup);return}
+        const local=part.photo&&!apiBase()?"/api/bullpen/photo?id="+job.id+"&path="+encodeURIComponent(part.photo):"";
+        const sources=local?[local,part.image]:[part.image];
+        const label="본문 사진 "+number;
+        slot.textContent=label;
+        function showPhoto(index=0){
+          if(controller.signal.aborted||currentPost!==job||!slot.isConnected)return;
+          const img=document.createElement("img"),note=document.createElement("span");
+          img.alt=label;img.referrerPolicy="no-referrer";img.decoding="async";
+          note.textContent="사진 불러오는 중…";note.className="note";
+          let ended=false;
+          const timeout=setTimeout(()=>finish(false),18000);
+          function cancel(){
+            clearTimeout(timeout);img.onerror=img.onload=null;
+            controller.signal.removeEventListener("abort",cancel);
+            img.removeAttribute("src");
+          }
+          function finish(ok){
+            if(ended)return;
+            ended=true;
+            clearTimeout(timeout);img.onerror=img.onload=null;
+            controller.signal.removeEventListener("abort",cancel);
+            if(controller.signal.aborted||currentPost!==job||!slot.isConnected)return;
+            if(ok&&img.naturalWidth>1&&img.naturalHeight>1){
+              slot.replaceChildren(img);return;
+            }
+            img.removeAttribute("src");
+            if(index+1<sources.length){showPhoto(index+1);return}
             const retry=document.createElement("button");
             retry.type="button";retry.textContent="사진 "+number+" 다시 불러오기";
-            retry.onclick=()=>showPhoto(part.image);
+            retry.onclick=()=>showPhoto();
             slot.replaceChildren(retry,original("원문에서 사진 보기"));
-          };
-          slot.replaceChildren(img);img.src=src;
+          }
+          slot.replaceChildren(note);
+          controller.signal.addEventListener("abort",cancel,{once:true});
+          img.onload=()=>finish(true);img.onerror=()=>finish(false);
+          img.src=sources[index];
         }
-        showPhoto(part.image);
+        if(number===1||!observer)showPhoto();
+        else{pending.set(slot,showPhoto);observer.observe(slot)}
       }
     }
     if(data.media)postPane.append(original("원문에서 영상·첨부 자료 보기"));
+    else if(!photoCount&&p.media==="pic")postPane.append(original("원문에서 사진 확인"));
     if(data.comments.length)add("h4","댓글 "+data.comments.length);
     for(const r of data.comments){
       const line=add("div","","answer"),b=document.createElement("b");
@@ -1532,6 +1579,7 @@ function refreshOne(key,button){
 function toggleFold(key){
   if(reader){leaveReader();return}
   const open=!opened.has(key);
+  if(open&&directBoard(key))return;
   saveBullY();
   if(open&&key!=="bullpen"&&preferFocus.checked&&!multiple){beginReader(key);return}
   const anchor=captureRow(key);
