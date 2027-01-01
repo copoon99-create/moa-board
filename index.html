@@ -609,10 +609,6 @@ html.reading body :is(.newbar,.totop){display:none}
   .reader .tools a,.reader .tools .onlyReader,.reader .tools .dcPosition{font-size:12px;padding-inline:4px}
   .reader .foldLabel{padding-left:6px;font-size:14px}
 }
-.dcPhotos{height:66dvh;overflow:auto;overscroll-behavior:contain;text-align:center;color:var(--muted);padding:0 12px 20px}
-.reader .dcPhotos{height:100%}
-.dcPhotos img{display:block;max-width:100%;height:auto;margin:12px auto}
-.tools .dcPics{color:var(--accent);padding-inline:6px}
 .tools .dcSwitch{color:var(--accent);border:1px solid var(--line);border-radius:9px;min-height:34px;padding-inline:9px;white-space:nowrap}
 @media(max-width:560px){
   .reader.linkedPost .tools [data-kind]{display:none}
@@ -680,7 +676,7 @@ html.reading body :is(.newbar,.totop){display:none}
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
         <label class="boardPref"><input type="checkbox" id="dcDesktop"> 디시 PC 화면으로 보기</label>
         <label class="boardPref"><input type="checkbox" id="dcDirect"> 디시 원문으로 바로 열기</label>
-        <p>사진이 안 뜨면 ‘디시 PC 화면으로 보기’를 켜세요. 모아 안에서 열려요. ‘디시 원문으로 바로 열기’를 켜면 모아를 벗어나 같은 탭으로 이동해요.</p>
+        <p>모아 안에서 사진이 계속 로딩되면 ‘디시 원문으로 바로 열기’를 켜세요. 디시 게시판이 같은 탭에서 열려요. 뒤로 가면 모아로 돌아와요.</p>
         <p>왼쪽 아이콘으로 게시판을 바꿔요. 좁은 화면에서는 게시판을 열면 아래에 아이콘이 나와요. 위에서 크게 보거나 접을 수 있어요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
@@ -1250,37 +1246,6 @@ function paintDock(){
 
 // 명시적으로 공유된 디시 글만 직접 연다. 외부 프레임 안의 주소는 읽을 수 없다.
 let linkedDC=null;
-// 원본 창과 독립적으로 글에 첨부된 사진만 보는 화면
-function viewDCPhotos(key,id,body,name){
-  const controller=new AbortController();
-  const pane=document.createElement("section");
-  pane.className="dcPhotos";
-  pane.release=()=>controller.abort();
-  pane.setAttribute("aria-label",name+" 본문 사진");
-  const note=document.createElement("p");
-  note.setAttribute("role","status");
-  note.textContent="사진을 불러오는 중…";
-  pane.append(note);body.append(pane);
-  const endpoint="/api/dc/photos?board="+key+"&id="+id;
-  fetch(endpoint,{signal:controller.signal,cache:"no-store"}).then(async res=>{
-    const data=await res.json();
-    if(controller.signal.aborted)return;
-    if(!res.ok){note.textContent="사진을 불러올 수 없어요. 글 원문에서 확인해 주세요. ("+data.error+")";return}
-    if(!data.count){note.textContent="이 글에서 표시할 사진을 찾지 못했어요.";return}
-    note.textContent="본문 사진 "+data.count+"개";
-    for(let n=0;n<data.count;n++){
-      const img=document.createElement("img");
-      img.alt="사진 "+(n+1);img.loading=n<2?"eager":"lazy";
-      img.onerror=()=>{
-        const error=document.createElement("p");
-        error.textContent="사진 "+(n+1)+"을 불러오지 못했어요.";
-        img.replaceWith(error);
-      };
-      img.src=endpoint+"&n="+n;
-      pane.append(img);
-    }
-  }).catch(()=>{if(!controller.signal.aborted)note.textContent="사진을 불러오지 못했어요. 글 원문에서 확인해 주세요."});
-}
 function saveDCView(){
   if(!linkedDC)return;
   const {key,id,view}=linkedDC;
@@ -1316,12 +1281,6 @@ for(const [key,{card,body,btn,name}] of controlsByKey){
       syncFolds(key);
     });
     swap.hidden=true;
-    const pictures=action("사진","dcPics",()=>{
-      if(linkedDC?.key!==key)return;
-      linkedDC.view=linkedDC.view==="photos"?"":"photos";
-      saveDCView();syncFolds(key);
-    });
-    pictures.hidden=true;
   }
   const link=document.createElement("a");
   link.textContent="원문";link.rel="noreferrer";link.setAttribute("aria-label",name+" 원문 열기");
@@ -1701,10 +1660,7 @@ function syncFolds(force=false){
     const swap=card.querySelector(".dcSwitch");
     const view=article?linkedDC.view:"";
     const desktop=view?view==="pc":dcDesktop.checked;
-    const pictures=card.querySelector(".dcPics");
-    pictures.hidden=!article;
-    pictures.textContent=view==="photos"?"본문":"사진";
-    swap.hidden=!article||view==="photos";
+    swap.hidden=!article;
     if(article){
       const pc=desktop||(!view&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
       swap.dataset.target=pc?"mobile":"pc";
@@ -1717,19 +1673,10 @@ function syncFolds(force=false){
     const normalLink=()=>{
       link.href=home;link.textContent="원문";link.setAttribute("aria-label",name+" 게시판 원문 열기");
     };
-    if(article&&view==="photos"){
-      position.textContent="목록";position.title=name+" 목록으로";
-      position.setAttribute("aria-label",position.title);
-      position.onclick=()=>showDCList(key);
-      link.href="https://m.dcinside.com/board/"+key+"/"+article;
-      link.textContent="글 원문";link.setAttribute("aria-label",name+" 글 원문 열기");
-      viewDCPhotos(key,article,body,name);
-      continue;
-    }
     const content=MoaPanes.card(key,name,mode==="hot",null,article?null:position,desktop,article,()=>{
       if(!content.isConnected||body.firstElementChild!==content)return;
       normalLink();
-      swap.hidden=pictures.hidden=true;
+      swap.hidden=true;
       card.classList.remove("linkedPost");
       if(linkedDC?.key===key)forgetDC();
       body.dataset.mode=mode;
@@ -2285,6 +2232,8 @@ function restoreFeed(){
     query=s.search.trim().toLowerCase();
   }
   if(s.bullY)Object.assign(bullY,s.bullY);
+  const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})(?:\/(pc|mobile))?$/);
+  if(shared&&opened.has(shared[1])&&!boardOff(shared[1]))linkedDC={key:shared[1],id:shared[2],mode,view:shared[3]||""};
   if(s.reader&&opened.has(s.reader)&&!query){beginReader(s.reader,true);readerStart=s.readerStart||readerStart}
   else renderFeed();
   restorePosition(s);
@@ -2330,7 +2279,7 @@ function resumeBoard(){
     if(!restoreFeed()){
       seenBase=readLast();
       renderFeed();
-      const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})(?:\/(pc|mobile|photos))?$/);
+      const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})(?:\/(pc|mobile))?$/);
       if(shared&&!boardOff(shared[1])){
         linkedDC={key:shared[1],id:shared[2],mode,view:shared[3]||""};
         beginReader(shared[1],true);
@@ -2455,6 +2404,19 @@ function showPrefs(){
   document.getElementById("footNote").textContent=syncCode?"바로가기 편집과 숨길 단어도 연동 코드로 다른 기기와 맞춰져요.":"편집한 내용은 이 기기 브라우저에만 저장돼요. 연동 코드를 쓰면 다른 기기와 맞춰져요.";
 }
 const prefsPanel=document.getElementById("prefsPanel");
+function showDCOptions(){
+  if(location.hash!=="#dc-settings")return;
+  showPrefs();
+  dcDirect.closest("details").open=true;
+  if(!prefsPanel.open)prefsPanel.showModal();
+  dcDirect.focus({preventScroll:true});
+  dcDirect.scrollIntoView({block:"center"});
+}
+window.addEventListener("hashchange",showDCOptions);
+prefsPanel.addEventListener("close",()=>{
+  if(location.hash==="#dc-settings")history.replaceState(history.state,"",location.pathname+location.search);
+});
+window.addEventListener("DOMContentLoaded",showDCOptions,{once:true});
 document.getElementById("setBtn").onclick=()=>{showPrefs();prefsPanel.showModal()};
 document.getElementById("closePrefs").onclick=()=>prefsPanel.close();
 for(const b of document.querySelectorAll("#themeSeg .segb"))b.onclick=()=>{try{localStorage.setItem(THEME_KEY,b.dataset.v)}catch(e){}applyTheme(b.dataset.v);showPrefs()};
