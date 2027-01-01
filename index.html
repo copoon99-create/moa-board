@@ -416,7 +416,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
 </style>
 
 <link rel="stylesheet" href="/panes.css">
-<script src="/panes.js?v=photos2"></script>
+<script src="/panes.js?v=article3"></script>
 <style>
 .feedp>.phead{padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:5px}
 .feedp>.phead .segb[aria-pressed=true]{border-radius:0;box-shadow:0 2px var(--accent)}
@@ -1236,6 +1236,16 @@ function paintDock(){
   stack.classList.toggle("solo",!reader&&!multiple&&!query&&opened.size===1);
 }
 
+// 명시적으로 공유된 디시 글만 직접 연다. 외부 프레임 안의 주소는 읽을 수 없다.
+let linkedDC=null;
+function forgetDC(){
+  linkedDC=null;
+  if(location.hash.startsWith("#dc/"))history.replaceState(history.state,"",location.pathname+location.search);
+}
+function showDCList(key){
+  forgetDC();
+  syncFolds(key);
+}
 const navItems=new Map();
 const refreshIcon=refresh.querySelector("svg");
 for(const [key,{card,body,btn,name}] of controlsByKey){
@@ -1614,7 +1624,9 @@ function syncFolds(force=false){
       postTools();
       continue;
     }
-    const want=open&&!query?mode:"";
+    if(linkedDC?.key===key&&(!open||linkedDC.mode!==mode))forgetDC();
+    const article=linkedDC?.key===key?linkedDC.id:"";
+    const want=open&&!query?(article?"post:"+article:mode):"";
     if(!want){
       if(body.firstElementChild)park(body);
       continue;
@@ -1622,8 +1634,27 @@ function syncFolds(force=false){
     if(force!==true&&force!==key&&body.dataset.mode===want&&body.firstElementChild)continue;
     MoaPanes.clear(body);
     body.dataset.mode=want;
-    const content=MoaPanes.card(key,name,mode==="hot",null,card.querySelector(".dcPosition"),dcDesktop.checked);
-    link.href=content.querySelector("a").href;
+    const position=card.querySelector(".dcPosition");
+    const home=boardHome((mode==="hot"?"hot-":"")+"dc-"+key);
+    const normalLink=()=>{
+      link.href=home;link.textContent="원문";link.setAttribute("aria-label",name+" 게시판 원문 열기");
+    };
+    const content=MoaPanes.card(key,name,mode==="hot",null,article?null:position,dcDesktop.checked,article,()=>{
+      if(!content.isConnected||body.firstElementChild!==content)return;
+      normalLink();
+      if(linkedDC?.key===key)forgetDC();
+      body.dataset.mode=mode;
+    });
+    if(article){
+      position.textContent="목록";position.title=name+" 목록으로";
+      position.setAttribute("aria-label",position.title);
+      position.onclick=()=>showDCList(key);
+      link.href=content.querySelector("a").href;link.textContent="글 원문";
+      link.setAttribute("aria-label",name+" 글 원문 열기");
+    }else{
+      normalLink();
+      link.href=content.querySelector("a").href;
+    }
     body.append(content);
 
   }
@@ -2210,6 +2241,11 @@ function resumeBoard(){
     if(!restoreFeed()){
       seenBase=readLast();
       renderFeed();
+      const shared=location.hash.match(/^#dc\/(marvelsnap|bh|thesingularity|ai_utilize)\/(\d{1,12})$/);
+      if(shared&&!boardOff(shared[1])){
+        linkedDC={key:shared[1],id:shared[2],mode};
+        beginReader(shared[1],true);
+      }
     }
     syncRead();pullPrefs();
   }

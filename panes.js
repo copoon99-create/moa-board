@@ -5,7 +5,7 @@
     if(mobile)return "https://m.dcinside.com/board/"+key+(hot?"?recommend=1":"");
     return "https://gall.dcinside.com/mgallery/board/lists/?id="+key+(hot?"&exception_mode=recommend":"")+"#container";
   }
-  function card(key,name,hot,zoom,positionButton,desktop=false){
+  function card(key,name,hot,zoom,positionButton,desktop=false,post="",onNavigate=null){
     const mobile=mobileDevice&&!desktop;
     const root=document.createElement("section"),head=document.createElement("div"),title=document.createElement("strong");
     const link=document.createElement("a"),box=document.createElement("div"),frame=document.createElement("iframe");
@@ -15,13 +15,15 @@
       const b=document.createElement("button");b.type="button";b.textContent="크게 보기";
       b.onclick=zoom;head.append(b);
     }
-    link.href=url(key,hot,mobile);link.rel="noreferrer";link.textContent="원문 ↗";
+    const article=/^\d{1,12}$/.test(post);
+    link.href=article?(mobile?"https://m.dcinside.com/board/"+key+"/"+post:
+      "https://gall.dcinside.com/mgallery/board/view/?id="+key+"&no="+post):url(key,hot,mobile);link.rel="noreferrer";link.textContent="원문 ↗";
     head.append(link);
-    frame.title=name+(hot?" 개념글":" 최근 글");
+    frame.title=name+(article?" 본문":hot?" 개념글":" 최근 글");
     frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.sandbox="allow-scripts allow-same-origin allow-forms";
     // 모아의 목록 칸만 이동한다. 원본 페이지의 내부 스크롤과 방문 기록은 건드리지 않는다.
-    let listStart=!!positionButton,loaded=false;
+    let listStart=!!positionButton&&!article,loaded=false;
     const fit=()=>{
       const width=box.clientWidth,height=box.clientHeight;
       if(!width||!height)return;
@@ -40,10 +42,13 @@
       }
       fit();
     };
-    if(positionButton)positionButton.onclick=()=>{listStart=!listStart;place()};
+    if(positionButton&&!article)positionButton.onclick=()=>{listStart=!listStart;place()};
     // 다른 문서(글 본문 등)로 넘어가면 위쪽을 가리지 않는다.
     frame.addEventListener("load",()=>{
-      if(loaded)listStart=false;
+      if(loaded){
+        listStart=false;
+        if(article)onNavigate?.();
+      }
       loaded=true;
       place();
     });
