@@ -468,7 +468,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
         <div class="chips" id="hideBoards"></div></div>
       <details class="setrow">
         <summary>디시 수동 수집 연결</summary>
-        <p><a class="linkbtn" href="/connect">이 브라우저 연결 및 확인 →</a></p>
+        <p><a class="linkbtn" href="/connect">기존 연결 확인 및 관리 →</a></p>
         <details><summary>기존 서버 키 사용</summary>
         <p>관리자가 설정한 새로고침 키만 입력하세요. GitHub 토큰은 입력하지 마세요. 키는 이 페이지를 새로 열면 지워져요.</p>
         <form class="row" id="manualForm" autocomplete="off">
@@ -1292,7 +1292,7 @@ function hotSnapshot(d,old){
 // 펼친 화면에서 최근 글과 인기글이 동시에 필요해도 백업 파일은 한 번만 받는다.
 let backupRequest;
 function readBackup(){
-  if(!backupRequest)backupRequest=fetch("posts.json",{cache:"no-cache",signal:window.AbortSignal?.timeout?.(6500)})
+  if(!backupRequest)backupRequest=fetch("posts.json",{cache:"no-store",signal:window.AbortSignal?.timeout?.(6500)})
     .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{backupRequest=null});
   return backupRequest;
 }
@@ -1600,14 +1600,17 @@ function note(text,action=false){
     result.disabled=true;
     try{
       const before=dcTimes();
+      const file=await readBackup();
       await showStored();
+      const failures=[...(file.boards||[]),...(file.hot||[])].filter(d=>dcIds.includes(d.id)&&d.error);
+      if(failures.length){note(failureMessage(failures));return}
       if(refresh.disabled)return;
       if(advanced(before))note("디시 수집 결과를 반영했어요.");
       else note("아직 새 수집 결과가 없어요. 배포 후 다시 확인하세요.",true);
     }finally{result.disabled=false}
   };
   const setup=document.createElement("a");
-  setup.className="linkbtn";setup.href="/connect";setup.textContent="이 브라우저 연결";
+  setup.className="linkbtn";setup.href="/connect";setup.textContent="연결 확인";
   const actions=document.createElement("span");
   actions.className="refresh-actions";actions.append(setup,link,result);n.append(actions);
 }
@@ -1619,47 +1622,109 @@ function advanced(before){
 }
 const showStored=()=>Promise.all(["new","hot"].map(m=>loadFeed(false,m)));
 async function askCollector(){
-  if(API!=="/api")return "unlinked";
+  if(API!=="/api")return {state:"unlinked"};
   const r=await fetch("/api/refresh",{method:"POST",redirect:"error",cache:"no-store",
     headers:manualKey?{Authorization:"Bearer "+manualKey}:{},signal:window.AbortSignal?.timeout?.(40000)});
-  return (await r.json()).state;
+  return await r.json();
+}
+// 버튼으로 시작한 작업만 추적한다. 탭을 다시 열어도 POST는 반복하지 않는다.
+const jobKey="moa:pending-refresh:v1";
+let pendingJob=null,jobTimer,checkingJob=false;
+function saveJob(job){
+  pendingJob=job;
+  clearTimeout(jobTimer);
+  try{if(job)sessionStorage.setItem(jobKey,JSON.stringify(job));else sessionStorage.removeItem(jobKey)}catch{}
+}
+function nextCheck(ms=12000){
+  clearTimeout(jobTimer);
+  if(pendingJob&&!document.hidden)jobTimer=setTimeout(checkJob,ms);
+}
+function failureMessage(failures){
+  const codes=[...new Set(failures.map(d=>d.error.match(/HTTP (401|403|429|5\d\d)/)?.[1]).filter(Boolean))];
+  const why=codes.includes("403")?"디시가 수집 요청을 거절했어요 (403).":codes.includes("429")?"디시 요청 한도에 걸렸어요 (429).":"디시에서 목록을 읽지 못했어요."+(codes.length?" (HTTP "+codes.join(", ")+")":"");
+  return why+" 실패한 "+failures.length+"개 목록은 이전 글로 유지해요.";
+}
+async function checkJob(){
+  const job=pendingJob;
+  if(!job||checkingJob||document.hidden)return;
+  checkingJob=true;
+  try{
+    const before=new Map(job.before);
+    const file=await readBackup();
+    if(document.hidden||job!==pendingJob)return;
+    const rows=[...(file.boards||[]),...(file.hot||[])];
+    const changed=new Set(rows.filter(d=>dcIds.includes(d.id)&&d.posts?.length&&!d.error&&
+      (!d.id.startsWith("hot-")||d.verified)&&stamp(d)>Math.max(job.at-5000,before.get(d.id)||0)).map(d=>d.id));
+    const finished=Date.parse(file.startedAt)>=job.at-5000&&job.at>0;
+    const failures=rows.filter(d=>dcIds.includes(d.id)&&d.error);
+    if(finished&&failures.length){
+      saveJob(null);
+      await showStored();
+      note(failureMessage(failures));return;
+    }
+    if(changed.size>job.count){
+      await showStored();
+      job.count=changed.size;
+    }
+    if(changed.size===dcIds.length&&advanced(before)){
+      saveJob(null);
+      note("디시 최근 글과 인기글을 갱신했어요.");return;
+    }
+    if(Date.now()>=job.until){
+      saveJob(null);
+      note(changed.size?"디시 일부만 새로 확인했어요. 나머지는 이전 목록이에요.":"디시 수집 결과가 아직 도착하지 않았어요. 잠시 후 결과를 확인하세요.",true);
+      return;
+    }
+    note(changed.size?"디시 일부를 갱신했어요. 나머지 결과를 기다리고 있어요.":"디시 수집 결과를 기다리고 있어요. ↻을 누르면 진행 상황을 확인해요.");
+  }catch{
+    if(Date.now()>=job.until){saveJob(null);note("디시 수집 결과를 확인하지 못했어요.",true)}
+  }finally{checkingJob=false;nextCheck()}
+}
+try{
+  const job=JSON.parse(sessionStorage.getItem(jobKey));
+  if(job&&Array.isArray(job.before)&&job.until<=Date.now()+240000&&job.until>Date.now()-3600000)pendingJob=job;
+}catch{}
+document.addEventListener("visibilitychange",()=>nextCheck(100));
+window.addEventListener("pageshow",()=>nextCheck(100));
+nextCheck(100);
+async function collectorLinked(){
+  if(manualKey)return true;
+  if(API!=="/api")return false;
+  try{
+    const r=await fetch("/api/refresh",{cache:"no-store",redirect:"error",signal:window.AbortSignal?.timeout?.(3500)});
+    return r.ok&&(await r.json()).linked===true;
+  }catch{return false}
 }
 refresh.onclick=async()=>{
   if(refresh.disabled)return;
+  if(pendingJob){note("디시 수집 결과를 확인하고 있어요.");await checkJob();return}
   refresh.disabled=true;
   seenBase=Object.assign({},seenBase,newestBy(docsBy.new));
   note("최근 글과 인기글을 확인하고 있어요.");
   try{
-    const ok=new Set();
-    await Promise.all(["new","hot"].map(m=>loadFeed(true,m,null,ok)));
-    const mlb=[...IDS.new,...IDS.hot].filter(id=>id.includes("mlb-")).every(id=>ok.has(id));
-    const other=mlb?"":" 불펜 일부는 이전 목록이에요.";
-    if(dcIds.every(id=>ok.has(id))){
-      note("디시 최근 글과 인기글을 확인했어요."+other);
-      noteTimer=setTimeout(()=>note(""),4500);return;
-    }
+    const ok=new Set(),linked=await collectorLinked();
     const before=dcTimes();
-    const state=await askCollector();
-    if(state!=="accepted"){
-      const reason={reconnect:"GitHub 설치 권한을 다시 확인해 주세요.",unlinked:"GitHub 수집 연결이 필요해요.",locked:"새로고침 키를 확인해 주세요.",busy:"방금 요청했어요. 잠시 후 결과를 확인해 주세요."};
-      if(state==="unlinked")note("이 브라우저에 연결 기록이 없어 디시는 저장된 글을 보여드려요."+other,true);
-      else note((reason[state]||"디시 수집 요청에 실패했어요.")+other,true);
-      return;
+    const feed=Promise.all(["new","hot"].map(m=>loadFeed(true,m,linked?IDS[m].filter(id=>id.includes("mlb-")):null,ok))).catch(()=>null);
+    if(!linked){
+      await feed;
+      if(dcIds.every(id=>ok.has(id))){
+        const mlb=[...IDS.new,...IDS.hot].filter(id=>id.includes("mlb-")).every(id=>ok.has(id));
+        note("디시 최근 글과 인기글을 확인했어요."+(mlb?"":" 불펜 일부는 이전 목록이에요."));
+        noteTimer=setTimeout(()=>note(""),4500);return;
+      }
     }
-    note("디시 수집을 요청했어요. 결과가 도착하면 반영할게요.");
-    const until=Date.now()+150000;
-    for(let i=0;i<9&&Date.now()<until;i++){
-      await new Promise(done=>setTimeout(done,15000));
-      if(document.hidden||Date.now()>until)break;
-      const file=await readBackup();
-      const rows=[...(file.boards||[]),...(file.hot||[])];
-      if(!dcIds.some(id=>stamp(rows.find(d=>d.id===id))>(before.get(id)||0)))continue;
-      await showStored();
-      if(advanced(before)){note("디시 최근 글과 인기글을 갱신했어요.");return}
-      note("디시 일부만 새로 수집됐어요. 나머지는 이전 목록이에요.",true);return;
+    const result=await askCollector();
+    const state=result.state;
+    if(state!=="accepted"&&state!=="busy"){
+      const reason={reconnect:"GitHub 앱 설치 권한을 다시 확인해 주세요.",unlinked:"이 브라우저에 연결 기록이 없어 디시는 저장된 글을 보여드려요.",locked:"새로고침 키를 확인해 주세요.",
+        expired:"GitHub 인증이 만료됐거나 취소됐어요. 다시 연결하세요.",denied:"GitHub가 실행을 거절했어요. moa-board의 Actions 읽기·쓰기 권한을 확인하세요.",
+        missing:"moa-board 저장소 선택과 수집 워크플로를 확인하세요.",workflow:"GitHub가 수집 설정을 거절했어요.",throttled:"GitHub 요청이 많아요. 잠시 후 다시 시도하세요."};
+      note(reason[state]||"디시 수집 요청을 확인하지 못했어요.",true);return;
     }
-    note("아직 디시 수집 완료를 확인하지 못했어요.",true);
-  }catch{note("새 글을 확인하지 못했어요. 이전 목록을 유지해요.",true)}
+    saveJob({before:[...before],at:result.at||0,until:Date.now()+240000,count:0});
+    note(state==="busy"?"방금 보낸 요청의 결과를 기다리고 있어요.":"디시 수집을 요청했어요. 결과가 도착하면 반영할게요.");
+    nextCheck();
+  }catch{note("수집 요청을 확인하지 못했어요. 이전 목록을 유지해요.",true)}
   finally{refresh.disabled=false}
 };
 /* 맨 위로 버튼: 많이 내려가면 오른쪽 아래에 나온다 */

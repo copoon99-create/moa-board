@@ -61,7 +61,7 @@ async function backupInfo(env) {
 }
 // 개인용 버튼: GitHub 실행 토큰은 서버에만 보관한다.
 async function manualBackup(request,env) {
-  const reply=(state,status=200)=>Response.json({state},{status,headers:{"Cache-Control":"no-store"}});
+  const reply=(state,status=200,at)=>Response.json({state,at},{status,headers:{"Cache-Control":"no-store"}});
   if(request.method!=="POST")return reply("method",405);
   if(request.headers.get("Origin")!==new URL(request.url).origin)return reply("origin",403);
   let token;
@@ -72,7 +72,8 @@ async function manualBackup(request,env) {
     if(!token)return reply(request.headers.has("Authorization")?"locked":"unlinked",401);
   }
   const db=feedStore(env),at=Date.now();
-  if(!await db.reserveBackup(at))return reply("busy",429);
+  const reservation=await db.reserveBackup(at);
+  if(!reservation.ok)return reply("busy",429,reservation.at);
   let http = 0;
   try {
     const r = await fetch("https://api.github.com/repos/copoon99-create/moa-board/actions/workflows/scrape.yml/dispatches",{
@@ -83,8 +84,12 @@ async function manualBackup(request,env) {
     });
     http = r.status;
   } catch {}
-  await db.recordStatus("__backup",{at,http,count:http>=200&&http<300?1:0});
-  return http>=200&&http<300?reply("accepted",202):reply("failed",502);
+  const ok=http>=200&&http<300;
+  await db.recordStatus("__backup",{at,http,count:ok?1:0}).catch(()=>{});
+  if(ok)return reply("accepted",202,at);
+  if([401,403,404,422].includes(http))await db.releaseBackup(at).catch(()=>{});
+  const state={401:"expired",403:"denied",404:"missing",422:"workflow",429:"throttled"};
+  return reply(state[http]||"failed",502);
 }
 
 export default {
@@ -92,6 +97,8 @@ export default {
     const url = new URL(request.url);
     const headers = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" };
     if (url.pathname==="/connect"||url.pathname.startsWith("/connect/")) return connect(request,env);
+    if (url.pathname === "/api/refresh" && request.method==="GET")
+      return Response.json({linked:await isLinked(request,env)}, {headers:{"Cache-Control":"private, no-store"}});
     if (url.pathname === "/api/refresh") return manualBackup(request,env);
     if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
     if (url.pathname === "/status") return statusPage(env,request);
@@ -316,12 +323,17 @@ export class ReadStore extends DurableObject {
       return count;
     });
   }
+  async releaseBackup(at){
+    await this.ctx.storage.transaction(async tx=>{
+      if(await tx.get("dispatch:at")===at)await tx.delete("dispatch:at");
+    });
+  }
   async reserveBackup(at) {
     return this.ctx.storage.transaction(async tx=>{
       const last=await tx.get("dispatch:at");
-      if (last && at-last<60000) return false;
+      if (last && at-last<60000) return {ok:false,at:last};
       await tx.put("dispatch:at",at);
-      return true;
+      return {ok:true,at};
     });
   }
   async recordStatus(id, info) {

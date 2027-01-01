@@ -1,7 +1,7 @@
 """모아의 최근 글 5개 목록과 인기글 7개 목록을 posts.json에 따로 보관한다."""
 import json, re, sys, time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
@@ -46,6 +46,8 @@ def get(url, **kw):
     r.raise_for_status()
     if kw.get("params", {}).get("exception_mode") == "recommend" and "exception_mode=recommend" not in r.url:
         raise RuntimeError("개념글 필터가 해제된 주소")
+    if kw.get("params", {}).get("recommend") == "1" and parse_qs(urlsplit(r.url).query).get("recommend") != ["1"]:
+        raise RuntimeError("모바일 개념글 필터 해제")
     if not r.encoding or r.encoding.lower() == "iso-8859-1":
         r.encoding = r.apparent_encoding
     return BeautifulSoup(r.text, "html.parser")
@@ -95,7 +97,49 @@ def parse_time(s):
     return ""
 
 
+def dc_mobile(soup, key):
+    posts, seen = [], set()
+    for a in soup.select(".gall-detail-lst a.lt[href]"):
+        path = urlsplit(urljoin("https://m.dcinside.com/", a["href"]))
+        match = re.fullmatch(r"/board/" + re.escape(key) + r"/(\d+)/?", path.path)
+        if path.hostname != "m.dcinside.com" or not match or match[1] in seen:
+            continue
+        row = a.find_parent("li") or a
+        title = txt(a.select_one(".subjectin"))
+        if not title or row.select_one(".sp-lst-notice, .icon_notice, .notice"):
+            continue
+        info = [txt(n) for n in row.select(".ginfo li")]
+        i = next((i for i, t in enumerate(info) if re.fullmatch(
+            r"\d{1,2}:\d{2}(?::\d{2})?|(?:\d{2,4}[.-])?\d{1,2}[.-]\d{1,2}|\d+\s*(?:분|시간)\s*전", t)), None)
+        if i is None:
+            continue
+        seen.add(match[1])
+        posts.append({
+            "title": title, "url": f"https://m.dcinside.com/board/{key}/{match[1]}",
+            "author": re.sub(r"\([\d.]+\)$", "", info[i-1]) if i else "",
+            "time": parse_time(info[i]), "comments": num(txt(row.select_one("span.ct, span.cton"))),
+            "head": "", "media": "", "likes": num(next((t for t in info if "추천" in t), "")),
+        })
+    return posts
+
+
+def dc_read(label, url, params, errors):
+    try:
+        return get(url, params=params)
+    except requests.HTTPError as e:
+        status = e.response.status_code
+        if status in (401, 403, 429):
+            raise RuntimeError(f"{label} HTTP {status}") from e
+        errors.append(f"{label} HTTP {status}")
+    except requests.RequestException as e:
+        errors.append(f"{label} {type(e).__name__}")
+    except RuntimeError as e:
+        errors.append(f"{label} {e}")
+    return None
+
+
 def dc(b):
+    errors = []
     key = b["key"]
     params = {"id": key}
     if b.get("recommend"):
@@ -104,12 +148,13 @@ def dc(b):
     for base in ("https://gall.dcinside.com/mgallery/board/lists/",
                  "https://gall.dcinside.com/board/lists/",
                  "https://gall.dcinside.com/mini/board/lists/"):
-        try:
-            soup = get(base, params=params)
-        except (requests.HTTPError, RuntimeError):
+        label = "PC마이너" if "/mgallery/" in base else "PC미니" if "/mini/" in base else "PC일반"
+        soup = dc_read(label, base, params, errors)
+        if soup is None:
             continue
-        rows = soup.select("tr.ub-content")
+        rows = soup.select("tr.ub-content, tr:has(td.gall_num):has(td.gall_tit)")
         if not rows:
+            errors.append(f"{label} 목록 없음")
             continue
         posts = []
         for tr in rows:
@@ -141,7 +186,15 @@ def dc(b):
             if t:
                 print(f"    갤러리 이름: {t}")
             return posts
-    raise RuntimeError("디시 목록을 찾지 못함")
+        errors.append(f"{label} 글 형식 불일치")
+    mobile = dc_read("모바일", f"https://m.dcinside.com/board/{key}",
+                     {"recommend": "1"} if b.get("recommend") else {}, errors)
+    if mobile is not None:
+        posts = dc_mobile(mobile, key)
+        if posts:
+            return posts
+        errors.append("모바일 목록 없음")
+    raise RuntimeError(", ".join(errors))
 
 
 MOBILE_UA = ("Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
@@ -311,12 +364,16 @@ def main(out="posts.json"):
         old = {x["id"]: x for k in ("boards", "hot") for x in saved.get(k, [])}
     except (OSError, ValueError, KeyError):
         old = {}
+    started = datetime.now(KST).replace(microsecond=0).isoformat()
     boards = collect(BOARDS, old)
     recent = {d["id"]: {p["url"] for p in d["posts"]} for d in boards}
     result = {"boards": boards, "hot": collect(HOT, old, recent)}
     now = datetime.now(KST).replace(microsecond=0).isoformat()
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": now, **result}, f, ensure_ascii=False, indent=1)
+        json.dump({"startedAt": started, "updatedAt": now, **result}, f, ensure_ascii=False, indent=1)
+    failed = [b["id"] for group in result.values() for b in group if "dc-" in b["id"] and b.get("error")]
+    if failed:
+        print("::warning::디시 수집 실패 (이전 목록 유지): " + ", ".join(failed), flush=True)
 
 
 if __name__ == "__main__":
