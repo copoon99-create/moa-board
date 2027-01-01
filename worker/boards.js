@@ -388,13 +388,20 @@ export async function bullpenPost(request, url) {
         if(["br","p","div","li","tr","blockquote"].includes(tag))buffer+="\n";
         if(["video","iframe","embed","object"].includes(tag))media=true;
         if(tag!=="img")return;
-        try{
-          const path=el.getAttribute("data-src")||el.getAttribute("data-original")||el.getAttribute("src");
-          if(!path||path.length>2048)throw Error();
-          const u=new URL(decode(path),source);
-          if(!/^https?:$/.test(u.protocol)||!/(^|\.)donga\.com$/i.test(u.hostname)||u.username||u.password||u.port||parts.length>=100)throw Error();
-          u.protocol="https:";flush();parts.push({image:u.href});
-        }catch{media=true}
+        if(parts.length>=100){media=true;return}
+        for(const attr of ["data-src","data-original","src"]){
+          const path=el.getAttribute(attr)?.trim();
+          if(!path||path.length>2048)continue;
+          try{
+            const u=new URL(decode(path),source);
+            if(!/^https?:$/.test(u.protocol)||!/(^|\.)donga\.com$/i.test(u.hostname)||u.username||u.password||u.port)continue;
+            u.protocol="https:";
+            const part={image:u.href};
+            if(u.hostname==="simg.donga.com"&&!u.search&&photoPath.test(u.pathname))part.photo=u.pathname;
+            flush();parts.push(part);return;
+          }catch{}
+        }
+        media=true;
       }})
       .on(".reply_list .other_reply .txt",{element(el){
         current=comments.length<100?{author:"",text:""}:null;
@@ -416,5 +423,36 @@ export async function bullpenPost(request, url) {
     flush();
     if(!found||(!parts.length&&!media))return fail(404);
     return Response.json({parts,comments,media},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  }catch{return fail(502)}
+}
+
+
+// 불펜 본문에서 확인한 공개 사진 경로만 처리한다. 외부 주소와 리디렉션은 받지 않는다.
+const photoPath=/^\/ugc\/MLBPARK\/Board\/(?:\d{2}\/){4}\d{8,32}(?:[._-][a-z0-9_-]{1,30})?\.(?:jpe?g|png|gif|webp|avif)$/i;
+export async function bullpenPhoto(request,url){
+  const fail=status=>new Response(null,{status,headers:{"Cache-Control":"no-store"}});
+  const path=url.searchParams.get("path")||"";
+  if(request.method!=="GET")return fail(405);
+  if(!photoPath.test(path))return fail(400);
+  if(request.headers.get("Sec-Fetch-Site")==="cross-site")return fail(403);
+  try{
+    const r=await fetch("https://simg.donga.com"+path,{redirect:"manual",signal:wait(15000)});
+    const type=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+    const max=16*1024*1024;
+    if(r.status!==200||!r.body||!/^image\/(jpeg|png|gif|webp|avif)$/.test(type)||Number(r.headers.get("content-length"))>max){
+      r.body?.cancel().catch(()=>{});
+      return fail(502);
+    }
+    let size=0;
+    const limited=r.body.pipeThrough(new TransformStream({
+      transform(chunk,out){
+        if((size+=chunk.byteLength)>max)throw Error("photo too large");
+        out.enqueue(chunk);
+      }
+    }));
+    return new Response(limited,{headers:{
+      "Content-Type":type,"X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin",
+      "Cache-Control":"private, max-age=3600","Content-Security-Policy":"default-src 'none'; sandbox"
+    }});
   }catch{return fail(502)}
 }

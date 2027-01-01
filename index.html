@@ -416,7 +416,7 @@ body:not(.editing) #slist .chip, #strip .chip{width:42px;height:42px;border-radi
 </style>
 
 <link rel="stylesheet" href="/panes.css">
-<script src="/panes.js?v=list-start1"></script>
+<script src="/panes.js?v=photos2"></script>
 <style>
 .feedp>.phead{padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:5px}
 .feedp>.phead .segb[aria-pressed=true]{border-radius:0;box-shadow:0 2px var(--accent)}
@@ -666,6 +666,8 @@ html.reading body :is(.newbar,.totop){display:none}
         <summary>게시판 읽기 설정</summary>
         <label class="boardPref"><input type="checkbox" id="preferFocus"> 디시를 한 곳씩 열 때 읽기 화면 사용</label>
         <label class="boardPref"><input type="checkbox" id="quickReturn"> 마지막 디시 화면 45초 유지</label>
+        <label class="boardPref"><input type="checkbox" id="dcDesktop"> 디시 PC 화면으로 보기</label>
+        <p>모바일에서 본문 사진이 안 보일 때 켜 보세요. 열려 있는 디시 게시판은 목록부터 다시 열려요.</p>
         <p>왼쪽 아이콘으로 게시판을 바꿔요. 좁은 화면에서는 게시판을 열면 아래에 아이콘이 나와요. 위에서 크게 보거나 접을 수 있어요. ↻은 보고 있는 목록을 갱신해요. 검색과 숨길 단어는 저장된 글에만 적용돼요.</p>
         <a class="linkbtn" href="/dc-view">네 갤러리 넓게 보기 →</a>
       </details>
@@ -1172,6 +1174,13 @@ function option(box,key,fallback){
 }
 option(preferFocus,"moa-reader",touchLayout.matches);
 option(quickReturn,"moa-quick-return",true);
+const dcDesktop=document.getElementById("dcDesktop");
+option(dcDesktop,"moa-dc-desktop",false);
+dcDesktop.addEventListener("change",()=>{
+  discardWarm();
+  for(const [key,{body}] of controlsByKey)if(key!=="bullpen")body.dataset.mode="";
+  syncFolds();
+});
 let reader="",readerStart=null,warmBody=null,warmTimer=0;
 const bullpenAt={new:0,hot:0},bullY={new:0,hot:0};
 const readerNav=document.createElement("nav");
@@ -1374,16 +1383,27 @@ async function readPost(){
       link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)rememberFeed(controlsByKey.get("bullpen").btn)};
       return link;
     };
-    let photoLink=false;
+    let photoCount=0;
     for(const part of data.parts){
       if(part.text)add("p",part.text);
       else if(part.image){
-        const img=add("img","");img.loading="lazy";img.alt="본문 사진";img.referrerPolicy="no-referrer";
-        img.onerror=()=>{
-          if(photoLink){img.remove();return}
-          photoLink=true;img.replaceWith(original("원문에서 사진 보기"));
-        };
-        img.src=part.image;
+        const slot=add("div","","photoSlot"),number=++photoCount;
+        const backup=part.photo&&!apiBase()?"/api/bullpen/photo?path="+encodeURIComponent(part.photo):"";
+        function showPhoto(src){
+          if(currentPost!==job||controller!==job.controller||!slot.isConnected)return;
+          const img=document.createElement("img");
+          img.loading="lazy";img.decoding="async";img.alt="본문 사진 "+number;img.referrerPolicy="no-referrer";
+          img.onerror=()=>{
+            if(!slot.isConnected||currentPost!==job||controller!==job.controller)return;
+            if(backup&&src!==backup){showPhoto(backup);return}
+            const retry=document.createElement("button");
+            retry.type="button";retry.textContent="사진 "+number+" 다시 불러오기";
+            retry.onclick=()=>showPhoto(part.image);
+            slot.replaceChildren(retry,original("원문에서 사진 보기"));
+          };
+          slot.replaceChildren(img);img.src=src;
+        }
+        showPhoto(part.image);
       }
     }
     if(data.media)postPane.append(original("원문에서 영상·첨부 자료 보기"));
@@ -1554,7 +1574,7 @@ function syncFolds(force=false){
     if(force!==true&&force!==key&&body.dataset.mode===want&&body.firstElementChild)continue;
     MoaPanes.clear(body);
     body.dataset.mode=want;
-    const content=MoaPanes.card(key,name,mode==="hot",null,card.querySelector(".dcPosition"));
+    const content=MoaPanes.card(key,name,mode==="hot",null,card.querySelector(".dcPosition"),dcDesktop.checked);
     link.href=content.querySelector("a").href;
     body.append(content);
 

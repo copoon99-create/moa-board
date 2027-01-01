@@ -1,11 +1,12 @@
 // No page access or scraping. Each pane is an independent document on its original site.
 (function(){
-  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  function url(key,hot){
+  const mobileDevice=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  function url(key,hot,mobile){
     if(mobile)return "https://m.dcinside.com/board/"+key+(hot?"?recommend=1":"");
     return "https://gall.dcinside.com/mgallery/board/lists/?id="+key+(hot?"&exception_mode=recommend":"")+"#container";
   }
-  function card(key,name,hot,zoom,positionButton){
+  function card(key,name,hot,zoom,positionButton,desktop=false){
+    const mobile=mobileDevice&&!desktop;
     const root=document.createElement("section"),head=document.createElement("div"),title=document.createElement("strong");
     const link=document.createElement("a"),box=document.createElement("div"),frame=document.createElement("iframe");
     root.className="dcCard";head.className="dcBar";box.className="dcBox";
@@ -14,17 +15,17 @@
       const b=document.createElement("button");b.type="button";b.textContent="크게 보기";
       b.onclick=zoom;head.append(b);
     }
-    link.href=url(key,hot);link.rel="noreferrer";link.textContent="원문 ↗";
+    link.href=url(key,hot,mobile);link.rel="noreferrer";link.textContent="원문 ↗";
     head.append(link);
     frame.title=name+(hot?" 개념글":" 최근 글");
-    frame.referrerPolicy="no-referrer";
+    frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.sandbox="allow-scripts allow-same-origin allow-forms";
     // 모아의 목록 칸만 이동한다. 원본 페이지의 내부 스크롤과 방문 기록은 건드리지 않는다.
     let listStart=!!positionButton,loaded=false;
     const fit=()=>{
       const width=box.clientWidth,height=box.clientHeight;
       if(!width||!height)return;
-      const scale=mobile?1:Math.min(1,Math.max(.68,width/1160));
+      const scale=mobile?1:Math.min(1,Math.max(desktop ? .35 : .68,width/1160));
       const skip=listStart?Math.round((mobile?268:312)*scale):0;
       frame.style.width=mobile?"100%":Math.round(width/scale)+"px";
       frame.style.height=Math.ceil((height+skip)/scale)+"px";
