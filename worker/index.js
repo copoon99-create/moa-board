@@ -9,7 +9,7 @@
 //   /api/ebook?lib=<id>&q=<책 제목>  전자도서관 한 곳에서 책 찾기 (/api/ebook 만 부르면 도서관 목록)
 // 나머지 주소는 저장소의 index.html 같은 정적 파일을 그대로 보여준다(wrangler.toml의 assets).
 import { connect, linkedToken, isLinked } from "./github.js";
-import { BOARDS, HOT, collectOne } from "./boards.js";
+import { BOARDS, HOT, collectOne, bullpenPost } from "./boards.js";
 import { LIBS, searchLib } from "./ebook.js";
 import { DurableObject } from "cloudflare:workers";
 
@@ -102,6 +102,7 @@ export default {
     if (url.pathname === "/api/refresh") return manualBackup(request,env);
     if (url.pathname === "/api/seoul") return receiveSeoul(request,env);
     if (url.pathname === "/status") return statusPage(env,request);
+    if (url.pathname === "/api/bullpen") return bullpenPost(request,url);
     if (url.pathname === "/api/ebook") return ebook(url, headers, ctx);
     if (url.pathname === "/api/read") return reads(request, url, env, headers);
     if (url.pathname === "/api/prefs") return prefs(request, url, env, headers);

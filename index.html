@@ -525,6 +525,38 @@ html.reading body :is(.newbar,.totop){display:none}
   .reader .tools .onlyReader{padding-inline:4px}
   .reader .tools a{font-size:12px}
 }
+/* 폴드·PC에서는 바로가기 한 열만 두고 보조 목록은 글 아래에 배치한다. */
+@media(min-width:680px){
+  body:not(.editing) .cols{grid-template-columns:62px minmax(0,1fr);gap:12px;grid-template-rows:auto auto auto}
+  body:not(.editing) .side{display:contents}
+  body:not(.editing) .side .o1{grid-column:1;grid-row:1 / 4;position:sticky;top:calc(var(--hh,60px) + 10px);max-height:calc(100dvh - var(--hh,60px) - 20px);padding:8px 4px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+  body:not(.editing) #slist{grid-template-columns:1fr;gap:6px}
+  body:not(.editing) #slist .name{display:none}
+  body:not(.editing) #slist a{align-items:center;justify-content:center;min-height:46px}
+  body:not(.editing) #slist .chip{width:42px;height:42px;font-size:20px}
+  body:not(.editing) #slist a:is(:hover,:focus-visible){background:var(--line)}
+  body:not(.editing) .feedp{grid-column:2;grid-row:1}
+  body:not(.editing) #hotSide{grid-column:2;grid-row:2}
+  body:not(.editing) #boardsBox{grid-column:2;grid-row:3}
+}
+.bullCard.hasPost .foldHead .foldLabel{display:none}
+.bullCard.hasPost .tools{flex:1;gap:3px}
+.tools .postBack{background:var(--soft);border-radius:9px;color:var(--accent);margin-right:auto;font-size:15px;white-space:nowrap}
+.bullCard.hasPost .onlyReader{display:none}
+.bullCard.hasPost:not(.reader) .foldHead{min-height:46px}
+.bullCard.hasPost.reader .foldHead{min-height:48px}
+.bullCard.hasPost .foldBody{display:none}
+.bullPost{min-width:0;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:14px clamp(13px,2vw,24px) 22px;border-top:1px solid var(--line);font-size:16px;line-height:1.73;user-select:text}
+.bullPost h3{font-size:1.16em;line-height:1.48;margin:0 0 6px;word-break:keep-all}
+.bullPost .byline{font-size:13px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin:0 0 15px}
+.bullPost p{margin:0 0 14px;white-space:pre-wrap}
+.bullPost img{display:block;height:auto;max-width:100%;margin:10px auto;border-radius:6px}
+.bullPost h4{margin:23px 0 0;padding:12px 0 0;font-size:15px;border-top:1px solid var(--line)}
+.bullPost .answer{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-wrap}
+.bullPost .answer b{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
+.bullPost .note{color:var(--muted);font-size:14px}
+.bullPost button{padding:10px 14px;background:var(--soft);color:var(--accent);font:inherit;border-radius:10px;cursor:pointer;border:1px solid var(--line);min-height:44px}
+
 .boardPref{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:44px;font-size:14px}
 .boardPref input{accent-color:var(--accent);width:18px;height:18px}
 
@@ -568,7 +600,7 @@ html.reading body :is(.newbar,.totop){display:none}
     <div class="syncbox" id="setBox">
       <div class="setrow"><b>화면 밝기</b>
         <div class="seg small" id="themeSeg" role="group" aria-label="화면 밝기"><button type="button" class="segb" data-v="auto">자동</button><button type="button" class="segb" data-v="light">밝게</button><button type="button" class="segb" data-v="dark">어둡게</button></div></div>
-      <div class="setrow"><b>글 열기 (이 기기만)</b>
+      <div class="setrow"><b>외부 글 열기 (불펜은 목록 안에서 열림)</b>
         <div class="seg small" id="openSeg" role="group" aria-label="글 열기"><button type="button" class="segb" data-v="new">새 탭</button><button type="button" class="segb" data-v="same">같은 탭</button></div></div>
       <div class="setrow" id="ytRow" hidden><b>유튜브 링크 (이 휴대폰만)</b>
         <p>브레이브를 고르면 유튜브 앱 대신 브레이브 브라우저에서 열려요. 브레이브가 없으면 지금 브라우저로 열려요.</p>
@@ -1145,7 +1177,115 @@ function holdRow(anchor){
 }
 const bullBox=controlsByKey.get("bullpen").body;
 const inBull=()=>!query&&opened.has("bullpen")&&(!reader||reader==="bullpen");
-const feedScroll=()=>inBull()?bullBox.scrollTop:window.scrollY;
+const feedScroll=()=>inBull()?(currentPost?.y??bullBox.scrollTop):window.scrollY;
+
+// 본문과 목록을 같은 높이의 형제 영역으로 전환한다. 원문 HTML은 삽입하지 않는다.
+const bullCard=controlsByKey.get("bullpen").card;
+const postPane=document.createElement("article"), postBack=document.createElement("button");
+postPane.className="bullPost";postPane.tabIndex=0;postPane.hidden=true;
+postPane.setAttribute("aria-label","불펜 본문");
+bullCard.append(postPane);
+postBack.className="postBack";postBack.type="button";postBack.textContent="← 목록";postBack.hidden=true;
+bullCard.querySelector(".tools").prepend(postBack);
+let currentPost=null;
+function articleId(s){
+  try{
+    const u=new URL(s), id=u.searchParams.get("id")||"";
+    if(u.hostname==="mlbpark.donga.com"&&u.searchParams.get("b")==="bullpen"&&/^\d{12,22}$/.test(id))return id;
+  }catch{}
+  return "";
+}
+function postTools(){
+  const link=bullCard.querySelector(".tools a"),reload=bullCard.querySelector(".spinBtn");
+  link.href=currentPost?currentPost.url:boardHome("mlb-bullpen");
+  link.hidden=!currentPost&&mode==="hot";
+  link.setAttribute("aria-label",currentPost?"불펜 글 원문 열기":"불펜 원문 열기");
+  reload.setAttribute("aria-label",currentPost?"본문 새로고침":"불펜 새로고침");
+  reload.title=reload.getAttribute("aria-label");
+}
+function hidePost(focus=false,fromBack=false){
+  const saved=currentPost;if(!saved)return;
+  currentPost=null;saved.controller?.abort();
+  if(saved.expanded&&reader==="bullpen"){changeReader("");readerStart=null;renderFeed();bullY[mode]=saved.y}
+  postPane.hidden=postBack.hidden=true;postPane.replaceChildren();
+  bullCard.classList.remove("hasPost");postTools();
+  if(!fromBack&&history.state?.moaPost){
+    const {moaPost,...s}=history.state;
+    history.replaceState(s,"");
+  }
+  bullBox.scrollTop=saved.y;
+  if(focus){
+    const row=Array.from(document.querySelectorAll("#feed li")).find(x=>x.dataset.u===saved.url);
+    const a=saved.anchor.isConnected?saved.anchor:row?.querySelector("a");
+    (a||bullBox).focus({preventScroll:true});
+  }
+}
+function backToList(){
+  if(!currentPost)return;
+  if(history.state?.moaPost===currentPost.id&&currentPost.entry)history.back();
+  else hidePost(true);
+}
+postBack.onclick=backToList;
+function openPost(p,a,id){
+  if(!inBull())return;
+  const url=canon(p.url),y=currentPost?.y??bullBox.scrollTop;
+  const replace=!!currentPost||history.state?.moaPost===id;
+  currentPost?.controller?.abort();
+  bullY[mode]=y;
+  currentPost={p,url,id,y,anchor:a,entry:false};
+  try{
+    history[replace?"replaceState":"pushState"]({...history.state,moaPost:id},"");
+    currentPost.entry=true;
+  }catch{}
+  if(!bullBox.contains(a))frameBull();
+  bullCard.classList.add("hasPost");
+  postPane.hidden=postBack.hidden=false;
+  document.getElementById("newBar").hidden=true;
+  postTools();postBack.focus({preventScroll:true});readPost();
+}
+async function readPost(){
+  const job=currentPost;if(!job)return;
+  job.controller?.abort();
+  const controller=job.controller=new AbortController(), p=job.p;
+  const timer=setTimeout(()=>controller.abort(),16000);
+  function add(tag,text,cls){
+    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;
+    postPane.append(el);return el;
+  }
+  postPane.replaceChildren();
+  add("h3",p.title||"불펜");
+  add("div",["MLBPARK 불펜",p.author,p.time&&Number.isFinite(Date.parse(p.time))?new Date(p.time).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join(" · "),"byline");
+  const status=add("p","본문을 불러오는 중…","note");status.setAttribute("role","status");postPane.scrollTop=0;
+  try{
+    const res=await fetch(apiBase()+"/api/bullpen?id="+job.id,{signal:controller.signal,cache:"no-store"});
+    if(!res.ok)throw Error();
+    const data=await res.json();
+    if(currentPost!==job||controller!==job.controller)return;
+    if(!Array.isArray(data.parts)||!Array.isArray(data.comments))throw Error();
+    status.remove();
+    for(const part of data.parts){
+      if(part.text)add("p",part.text);
+      else if(part.image){
+        const img=add("img","");img.loading="lazy";img.alt="본문 사진";img.referrerPolicy="no-referrer";
+        img.onerror=()=>img.replaceWith("사진은 위의 원문에서 확인해 주세요.");
+        img.src=part.image;
+      }
+    }
+    if(data.media)add("p","영상이나 일부 첨부 자료는 위의 원문에서 확인해 주세요.","note");
+    if(data.comments.length)add("h4","댓글 "+data.comments.length);
+    for(const r of data.comments){
+      const line=add("div","","answer"),b=document.createElement("b");
+      b.textContent=r.author||"댓글";line.append(b,r.text);
+    }
+    if(+p.comments>data.comments.length)add("p","나머지 댓글은 원문에서 볼 수 있어요.","note");
+    add("button","← 목록으로").onclick=backToList;
+  }catch{
+    if(currentPost!==job||controller!==job.controller)return;
+    status.textContent="본문을 불러오지 못했어요. 위의 원문을 누르면 이 탭에서 열려요.";
+    add("button","다시 시도").onclick=readPost;
+  }finally{clearTimeout(timer)}
+}
+
 function frameBull(){
   if(!inBull()||reader)return;
   // 펼친 줄 위아래로 다른 게시판이 보이도록 처음 한 번만 맞춘다.
@@ -1158,7 +1298,7 @@ function frameBull(){
     window.scrollBy(0,rect.top-(all?start:menu+54));
 }
 function saveBullY(){
-  if(inBull()&&!bullBox.hidden)bullY[mode]=bullBox.scrollTop;
+  if(inBull()&&!bullBox.hidden)bullY[mode]=currentPost?.y??bullBox.scrollTop;
 }
 function changeReader(key){
   if(reader===key)return;
@@ -1174,6 +1314,12 @@ function changeReader(key){
   else readerNav.remove();
 }
 function beginReader(key,restoring=false){
+  if(currentPost&&key!=="bullpen")hidePost();
+  if(currentPost&&!reader&&key==="bullpen"){
+    readerStart={...captureRow(key),prior:[...opened]};
+    currentPost.expanded=true;
+    changeReader(key);renderFeed();postBack.focus({preventScroll:true});return;
+  }
   if(!reader){
     readerStart={...captureRow(key),prior:[...opened]};
     if(!restoring){
@@ -1195,6 +1341,7 @@ function beginReader(key,restoring=false){
 function leaveReader(fromBack=false){
   if(!reader)return;
   const key=reader,anchor=readerStart;
+  if(currentPost)hidePost();
   changeReader("");readerStart=null;
   opened.delete(key);
   if(!fromBack&&history.state?.moaReader){
@@ -1209,9 +1356,19 @@ function leaveReader(fromBack=false){
   }
 }
 window.addEventListener("popstate",e=>{
+  if(currentPost&&e.state?.moaPost!==currentPost.id){hidePost(true,true);return}
+  if(e.state?.moaPost&&!currentPost&&inBull()){
+    const a=Array.from(bullBox.querySelectorAll("#feed li a")).find(a=>articleId(a.href)===e.state.moaPost);
+    if(a){a.click();return}
+  }
   if(reader&&!e.state?.moaReader)leaveReader(true);
 });
 document.addEventListener("keydown",e=>{
+  if(currentPost&&!prefsPanel.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+    if(e.key==="Escape"){e.preventDefault();backToList()}
+    if(e.code==="KeyR"){e.preventDefault();readPost()}
+    return;
+  }
   if(!reader)return;
   if(e.key==="Escape"){e.preventDefault();leaveReader()}
   if(e.code==="KeyR"&&!e.ctrlKey&&!e.metaKey)controlsByKey.get(reader).card.querySelector(".spinBtn").click();
@@ -1219,7 +1376,8 @@ document.addEventListener("keydown",e=>{
 function refreshOne(key,button){
   if(!opened.has(key))return;
   button.disabled=true;
-  if(key==="bullpen")updateBullpen(true);
+  if(key==="bullpen"&&currentPost)readPost();
+  else if(key==="bullpen")updateBullpen(true);
   else syncFolds(key);
   setTimeout(()=>button.disabled=false,1100);
 }
@@ -1255,8 +1413,8 @@ function syncFolds(force=false){
     for(const b of card.querySelectorAll("[data-kind]"))b.setAttribute("aria-pressed",String(b.dataset.kind===mode));
     const link=card.querySelector(".tools a");
     if(key==="bullpen"){
-      link.href=boardHome("mlb-bullpen");
-      link.hidden=mode==="hot";
+      if(currentPost&&(!inBull()||!open||force===true))hidePost();
+      postTools();
       continue;
     }
     const want=open&&!query?mode:"";
@@ -1444,7 +1602,7 @@ const inTab=d=>!boardOff(d.id)&&(!!query||opened.has("bullpen")&&bkey(d.id)==="b
 function olderBoards(){return feedDocs.filter(d=>inTab(d)&&bkey(d.id)==="bullpen"&&!d._done&&!d.error&&oldest(d)<Infinity)}
 function frontier(){let T=-Infinity;for(const d of olderBoards())T=Math.max(T,oldest(d));return T}
 async function loadMore(){
-  if(moreLoading||!onBoard()||(reader&&reader!=="bullpen")||(!query&&!opened.has("bullpen")))return;
+  if(currentPost||moreLoading||!onBoard()||(reader&&reader!=="bullpen")||(!query&&!opened.has("bullpen")))return;
   if(feedVisible>shown){shown+=PAGE_SHOW;renderFeed();keepGoing();return}
   if(mode!=="new"||!API||loadingM.new) return;
   const selection=tab, search=query;
@@ -1738,14 +1896,17 @@ let started=false, clock=0;
 function ensureHot(){if(onBoard())renderSide()}
 // 새 탭·길게 누르기는 브라우저 기본 동작을 유지한다.
 function bindPost(a,li,p){
+  if(articleId(a.href))a.target="_self";
   const read=()=>markRead(p.url,li,p.comments);
   a.addEventListener("auxclick",e=>{if(e.button===1)read()});
   if(matchMedia("(pointer:coarse)").matches)a.addEventListener("contextmenu",read);
   a.addEventListener("click",e=>{
     if(e.defaultPrevented)return;
     read();
-    if(a.target==="_self"&&!e.button&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)
-      rememberFeed(li);
+    if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    const id=articleId(a.href);
+    if(id&&inBull()){e.preventDefault();openPost(p,a,id);return}
+    if(a.target==="_self")rememberFeed(li);
   });
 }
 
@@ -1865,6 +2026,7 @@ wide.addEventListener?.("change",ensureHot);
 /* 새 글 알림 띠: 아래를 보고 있을 때 새 글이 들어오면 띄우고, 누르면 맨 위로 */
 let newCount=0;
 function newBar(n){
+  if(currentPost)return;
   const b=document.getElementById("newBar");
   if(feedScroll()<300){b.hidden=true;newCount=0;return}
   if(!opened.has("bullpen")||mode!=="new"||query)return;
@@ -1894,6 +2056,7 @@ document.getElementById("syncForm").onsubmit=async e=>{
 };
 showSync();
 function setMode(m){
+  if(currentPost)hidePost(true);
   if(m===mode) return;
   saveBullY();
   const anchor=!reader&&Array.from(opened).map(captureRow).find(r=>r.top>=0&&r.top<innerHeight);
@@ -1996,7 +2159,7 @@ document.getElementById("q").addEventListener("input",e=>{
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 /* ===== PC 단축키: J/K 글 이동, O 열기, R 새로고침, / 찾기 (한글 자판이어도 같은 자리 키로) ===== */
 document.addEventListener("keydown",e=>{
-  if(reader||prefsPanel.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  if(currentPost||reader||prefsPanel.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(document.body.classList.contains("v-ebook"))return;
   if(e.code==="KeyJ"||e.code==="KeyK"){

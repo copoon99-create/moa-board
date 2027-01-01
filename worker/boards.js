@@ -342,3 +342,79 @@ export async function collect(list = BOARDS) {
   const boards = await Promise.all(list.map(b => collectOne(b, updatedAt)));
   return { updatedAt, boards };
 }
+
+// 클릭한 불펜 공개 글 한 건만 읽는다. 원문 HTML, 스크립트, 쿠키는 전달하지 않는다.
+export async function bullpenPost(request, url) {
+  const id=url.searchParams.get("id")||"";
+  const fail=status=>Response.json({error:"unavailable"},{status,headers:{"Cache-Control":"no-store"}});
+  if(request.method!=="GET")return fail(405);
+  if(!/^\d{12,22}$/.test(id))return fail(400);
+  const source="https://mlbpark.donga.com/mp/b.php?b=bullpen&id="+id+"&m=view";
+  try {
+    const signal=wait(12000);
+    let next=new URL(source), r;
+    for(let n=0;n<4;n++){
+      r=await fetch(next.href,{redirect:"manual",signal,headers:{"User-Agent":UA,"Accept-Language":"ko-KR,ko;q=0.9"}});
+      if(![301,302,303,307,308].includes(r.status))break;
+      r.body?.cancel().catch(()=>{});
+      next=new URL(r.headers.get("location"),next);
+      if(next.origin!=="https://mlbpark.donga.com"||next.pathname!=="/mp/b.php"||next.searchParams.get("id")!==id||next.searchParams.get("b")!=="bullpen")return fail(404);
+    }
+    if(!r.ok||!r.body||!r.headers.get("content-type")?.includes("text/html"))return fail(r.status===404?404:502);
+    const parts=[],comments=[];
+    let found=false,blocked=0,current=null,buffer="",media=false;
+    const decode=s=>s.replace(/&(#x?[\da-f]+|\w+);/gi,(raw,k)=>{
+      if(Object.hasOwn(ENT,k))return ENT[k];
+      if(k[0]!=="#")return raw;
+      const cp=/^#x/i.test(k)?parseInt(k.slice(2),16):Number(k.slice(1));
+      return cp>=0&&cp<=0x10ffff?String.fromCodePoint(cp):raw;
+    });
+    function flush(){
+      const text=decode(buffer).replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+      if(text)parts.push({text});
+      buffer="";
+    }
+    const parser=new HTMLRewriter()
+      .on("#contentDetail",{
+        element(){found=true},
+        text(t){if(!blocked&&buffer.length<100000)buffer+=t.text}
+      })
+      .on("#contentDetail *",{element(el){
+        const tag=el.tagName;
+        if(blocked)return;
+        if(["script","style","noscript","button","template"].includes(tag)||/(^|\s)tool_cont(\s|$)/.test(el.getAttribute("class")||"")){
+          blocked++;el.onEndTag(()=>blocked--);return;
+        }
+        if(["br","p","div","li","tr","blockquote"].includes(tag))buffer+="\n";
+        if(["video","iframe","embed","object"].includes(tag))media=true;
+        if(tag!=="img")return;
+        try{
+          const path=el.getAttribute("data-src")||el.getAttribute("data-original")||el.getAttribute("src");
+          if(!path||path.length>2048)throw Error();
+          const u=new URL(decode(path),source);
+          if(!/^https?:$/.test(u.protocol)||!/(^|\.)donga\.com$/i.test(u.hostname)||u.username||u.password||u.port||parts.length>=100)throw Error();
+          u.protocol="https:";flush();parts.push({image:u.href});
+        }catch{media=true}
+      }})
+      .on(".reply_list .other_reply .txt",{element(el){
+        current=comments.length<100?{author:"",text:""}:null;
+        el.onEndTag(()=>{
+          if(current&&current.text.trim())comments.push({author:decode(current.author.trim()),text:decode(current.text.trim())});
+          current=null;
+        });
+      }})
+      .on(".reply_list .other_reply .txt .name",{text(t){if(current&&current.author.length<120)current.author+=t.text}})
+      .on(".reply_list .other_reply .txt .re_txt",{text(t){if(current&&current.text.length<5000)current.text+=t.text}})
+      .on(".reply_list .other_reply .txt .re_txt br",{element(){if(current)current.text+="\n"}});
+    const stream=parser.transform(r).body.getReader();
+    let size=0;
+    while(true){
+      const chunk=await stream.read();
+      if(chunk.done)break;
+      if((size+=chunk.value.byteLength)>3000000){stream.cancel().catch(()=>{});return fail(502)}
+    }
+    flush();
+    if(!found||(!parts.length&&!media))return fail(404);
+    return Response.json({parts,comments,media},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  }catch{return fail(502)}
+}
