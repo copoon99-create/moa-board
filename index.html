@@ -1388,7 +1388,7 @@ async function readPost(){
       if(part.text)add("p",part.text);
       else if(part.image){
         const slot=add("div","","photoSlot"),number=++photoCount;
-        const backup=part.photo&&!apiBase()?"/api/bullpen/photo?path="+encodeURIComponent(part.photo):"";
+        const backup=part.photo&&!apiBase()?"/api/bullpen/photo?id="+job.id+"&path="+encodeURIComponent(part.photo):"";
         function showPhoto(src){
           if(currentPost!==job||controller!==job.controller||!slot.isConnected)return;
           const img=document.createElement("img");

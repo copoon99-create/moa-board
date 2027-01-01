@@ -349,7 +349,7 @@ export async function bullpenPost(request, url) {
   const fail=status=>Response.json({error:"unavailable"},{status,headers:{"Cache-Control":"no-store"}});
   if(request.method!=="GET")return fail(405);
   if(!/^\d{12,22}$/.test(id))return fail(400);
-  const source="https://mlbpark.donga.com/mp/b.php?b=bullpen&id="+id+"&m=view";
+  const source=postSource(id);
   try {
     const signal=wait(12000);
     let next=new URL(source), r;
@@ -422,21 +422,39 @@ export async function bullpenPost(request, url) {
     }
     flush();
     if(!found||(!parts.length&&!media))return fail(404);
+    const photos=parts.map(p=>p.photo).filter(Boolean);
+    if(photos.length&&typeof caches!=="undefined"){
+      await caches.default.put(photoKey(url,id),new Response(JSON.stringify(photos),{headers:{"Cache-Control":"public, max-age=300"}})).catch(()=>{});
+    }
     return Response.json({parts,comments,media},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
   }catch{return fail(502)}
 }
 
 
 // 불펜 본문에서 확인한 공개 사진 경로만 처리한다. 외부 주소와 리디렉션은 받지 않는다.
+const photoKey=(url,id)=>new URL("/_bullpen/photos/"+id,url.origin).href;
+const postSource=id=>"https://mlbpark.donga.com/mp/b.php?b=bullpen&id="+id+"&m=view";
 const photoPath=/^\/ugc\/MLBPARK\/Board\/(?:\d{2}\/){4}\d{8,32}(?:[._-][a-z0-9_-]{1,30})?\.(?:jpe?g|png|gif|webp|avif)$/i;
 export async function bullpenPhoto(request,url){
   const fail=status=>new Response(null,{status,headers:{"Cache-Control":"no-store"}});
   const path=url.searchParams.get("path")||"";
   if(request.method!=="GET")return fail(405);
-  if(!photoPath.test(path))return fail(400);
+  const id=url.searchParams.get("id")||"";
+  if(!/^\d{12,22}$/.test(id)||!photoPath.test(path))return fail(400);
   if(request.headers.get("Sec-Fetch-Site")==="cross-site")return fail(403);
   try{
-    const r=await fetch("https://simg.donga.com"+path,{redirect:"manual",signal:wait(15000)});
+    // 원문에서 실제로 참조하는 사진인지 확인하고 그 문서 주소로 출처를 표시한다.
+    const saved=await caches.default.match(photoKey(url,id)).catch(()=>null);
+    let paths;
+    if(saved)paths=await saved.json();
+    else{
+      const article=await bullpenPost(request,url);
+      if(!article.ok)return fail(404);
+      paths=(await article.json()).parts.map(p=>p.photo).filter(Boolean);
+    }
+    if(!paths.includes(path))return fail(404);
+    const r=await fetch("https://simg.donga.com"+path,{redirect:"manual",signal:wait(15000),
+      headers:{Referer:postSource(id),Accept:"image/avif,image/webp,image/png,image/jpeg,image/gif"}});
     const type=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
     const max=16*1024*1024;
     if(r.status!==200||!r.body||!/^image\/(jpeg|png|gif|webp|avif)$/.test(type)||Number(r.headers.get("content-length"))>max){
@@ -444,12 +462,16 @@ export async function bullpenPhoto(request,url){
       return fail(502);
     }
     let size=0;
-    const limited=r.body.pipeThrough(new TransformStream({
-      transform(chunk,out){
-        if((size+=chunk.byteLength)>max)throw Error("photo too large");
-        out.enqueue(chunk);
-      }
-    }));
+    const reader=r.body.getReader();
+    const limited=new ReadableStream({
+      async pull(out){
+        const {done,value}=await reader.read();
+        if(done){out.close();return}
+        if((size+=value.byteLength)>max){out.error(Error("photo too large"));await reader.cancel();return}
+        out.enqueue(value);
+      },
+      cancel(reason){return reader.cancel(reason)}
+    });
     return new Response(limited,{headers:{
       "Content-Type":type,"X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin",
       "Cache-Control":"private, max-age=3600","Content-Security-Policy":"default-src 'none'; sandbox"
